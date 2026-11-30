@@ -8,7 +8,7 @@ import { generateRefreshToken, hashRefreshToken } from "../utils/refreshToken.js
 import { userService } from "./user.service.js";
 
 /*
- * Las sesiones largas (refresh tokens). Ver ESTRUCTURACION_REFRESH_TOKEN.md, §4.
+ * Las sesiones largas (refresh tokens). Ver prompts/09-refresh-token/01_ESTRUCTURACION_REFRESH_TOKEN.md, §4.
  *
  * - issue:  emite uno (al hacer login abre una familia nueva).
  * - rotate: lo cambia por otro de la misma familia. Un refresh solo sirve UNA vez: si aparece uno ya usado, hay dos

@@ -37,6 +37,9 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
             </a>
           </div>
 
+          <!-- Lo que el layout quiera poner junto a la sesión (el carrito): el navbar no depende de ninguna feature. -->
+          <ng-content select="[navbarActions]" />
+
           <!-- La sesión se ve siempre, también en móvil (solo la foto). -->
           <app-user-menu tone="dark" (click)="close()" />
 

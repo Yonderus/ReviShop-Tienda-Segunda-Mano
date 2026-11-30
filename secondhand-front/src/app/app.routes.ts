@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard } from './core/auth/admin.guard';
 import { APP_NAME } from './core/config/app.constants';
 import AUTH_ROUTES from './features/auth/auth.routes';
+import CART_ROUTES from './features/cart/cart.routes';
 import PROFILE_ROUTES from './features/profile/profile.routes';
 import REVIEWS_ROUTES from './features/reviews/reviews.routes';
 import SALES_ROUTES from './features/sales/sales.routes';
@@ -27,6 +28,7 @@ export const routes: Routes = [
       ...AUTH_ROUTES,
       ...PROFILE_ROUTES,
       ...SALES_ROUTES,
+      ...CART_ROUTES,
       ...REVIEWS_ROUTES,
       { path: '', loadChildren: () => import('./features/products/products.routes') },
       {

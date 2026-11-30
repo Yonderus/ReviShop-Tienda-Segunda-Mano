@@ -23,14 +23,15 @@ import { StarRatingComponent } from '../../../reviews/components/star-rating/sta
 import { formatRating } from '../../../reviews/models/review.model';
 import { ProductQuestionsComponent } from '../../../questions/components/product-questions/product-questions.component';
 import { responseTimeText } from '../../../questions/models/question.model';
+import { AddToCartButtonComponent } from '../../../cart/components/add-to-cart-button/add-to-cart-button.component';
 
 type Status = 'loading' | 'ready' | 'not-found' | 'error';
 
 /**
  * Details de la tienda (`/shop/:slug`): el producto y sus variantes, con los dos endpoints del details pedidos
  * en paralelo. Solo productos a la venta (uno inactivo da 404; su vendedor lo ve en `/products/:slug`).
- * Vendedor, categoría y ubicación llevan al shop filtrado. Preparado para reservar: la variante elegida es
- * la que se reservará cuando llegue esa fase.
+ * Vendedor, categoría y ubicación llevan al shop filtrado. La variante elegida es la que se añade al carrito
+ * (y desde el carrito se pide la reserva al vendedor).
  */
 @Component({
   selector: 'app-shop-detail-page',
@@ -50,6 +51,7 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
     SkeletonComponent,
     ErrorStateComponent,
     PageNotFoundComponent,
+    AddToCartButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -176,11 +178,10 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                 <app-product-questions [productId]="p._id" [slug]="p.slug" [sellerId]="sellerOf(p)" [sellerName]="p.seller.name" />
 
                 <div class="mt-8 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:flex-wrap">
-                  <!-- Las reservas llegan en otra fase: el botón queda preparado con la variante elegida. -->
-                  <button type="button" class="btn btn-accent" disabled aria-describedby="reserve-soon">
-                    <app-icon name="calendarCheck" [size]="18" />
-                    Reservar
-                  </button>
+                  <!-- Lo tuyo no se compra: el vendedor ve sus botones de gestión. -->
+                  @if (!isOwner()) {
+                    <app-add-to-cart-button [variant]="selectedVariant()" />
+                  }
                   @if (canManage()) {
                     <a [routerLink]="['/products', p.slug, 'edit']" class="btn btn-secondary">
                       <app-icon name="pencil" [size]="18" />
@@ -194,7 +195,9 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                     </a>
                   }
                 </div>
-                <p id="reserve-soon" class="mt-2 text-xs text-ink-muted">Las reservas estarán disponibles próximamente.</p>
+                @if (!isOwner()) {
+                  <p class="mt-2 text-xs text-ink-muted">El pago y la entrega se acuerdan con el vendedor: desde el carrito podrás pedirle la reserva.</p>
+                }
               </div>
             </article>
           } @else {

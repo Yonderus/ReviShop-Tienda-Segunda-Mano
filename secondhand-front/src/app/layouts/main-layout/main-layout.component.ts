@@ -4,11 +4,12 @@ import { APP_NAME } from '../../core/config/app.constants';
 import { LoaderComponent } from '../../shared/components/loader/loader.component';
 import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
 import { AssistantWidgetComponent } from '../../features/assistant/components/assistant-widget/assistant-widget.component';
+import { CartNavButtonComponent } from '../../features/cart/components/cart-nav-button/cart-nav-button.component';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, NavbarComponent, LoaderComponent, AssistantWidgetComponent],
+  imports: [RouterOutlet, RouterLink, NavbarComponent, LoaderComponent, AssistantWidgetComponent, CartNavButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Globales a propósito: los pseudo-elementos de View Transitions viven en la raíz del documento.
   encapsulation: ViewEncapsulation.None,
@@ -32,7 +33,9 @@ import { AssistantWidgetComponent } from '../../features/assistant/components/as
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-700 focus:shadow-lift"
     >Saltar al contenido</a>
     <app-loader />
-    <app-navbar />
+    <app-navbar>
+      <app-cart-nav-button navbarActions />
+    </app-navbar>
 
     <main id="contenido" class="flex-1" tabindex="-1">
       <router-outlet />

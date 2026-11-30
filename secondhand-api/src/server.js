@@ -21,6 +21,7 @@ import questionRoutes, { productQuestionsRoutes } from "./routes/question.routes
 import reportRoutes from "./routes/report.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
 import cartRoutes from "./routes/cart.routes.js";
+import reservationRoutes from "./routes/reservation.routes.js";
 import saleRoutes, { meRoutes } from "./routes/sale.routes.js";
 import shopRoutes from "./routes/shop.routes.js";
 import userRoutes, { sellerRoutes } from "./routes/user.routes.js";
@@ -68,8 +69,9 @@ app.use("/api/roles", roleRoutes);
 // Ventas entre usuarios (la prueba que exigen las valoraciones) y lo pendiente del usuario de la sesión.
 app.use("/api/sales", saleRoutes);
 app.use("/api/me", meRoutes);
-// El carrito del usuario de la sesión (solo con login).
+// El carrito del usuario de la sesión (solo con login) y las reservas que se piden desde él.
 app.use("/api/cart", cartRoutes);
+app.use("/api/reservations", reservationRoutes);
 // Valoraciones ya escritas (responder, denunciar). Valorar va en /api/sales/:id/review y lo público en /api/shop.
 app.use("/api/reviews", reviewRoutes);
 // Preguntas en los anuncios: responder, ocultar, borrar y denunciar (preguntar va en /api/products/:id/questions).

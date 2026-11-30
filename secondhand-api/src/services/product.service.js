@@ -6,6 +6,7 @@ import { productVariantRepository } from "../repositories/productVariant.reposit
 import { saleRepository } from "../repositories/sale.repository.js";
 import { userRepository } from "../repositories/user.repository.js";
 import { AUTH_MESSAGES } from "../constants/auth.constants.js";
+import { RESERVATION_CLOSE_REASON } from "../constants/reservation.constants.js";
 import { SALE_CLOSE_REASON, SALE_MESSAGES } from "../constants/sale.constants.js";
 import { isAdmin, isOwnerOrAdmin } from "../utils/access.js";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../utils/AppError.js";
@@ -13,6 +14,8 @@ import { imagePosition } from "../utils/image.utils.js";
 import { DEFAULT_OPTIONS_KEY, buildSku, variantSlugBase } from "../utils/productVariant.utils.js";
 import { slugify, withNumericSuffix } from "../utils/slugify.js";
 import { categoryService } from "./category.service.js";
+import { recalculateProductStatus } from "./productStatus.service.js";
+import { assertNoAcceptedReservation, cancelLiveReservations } from "./reservationHold.service.js";
 import { userService } from "./user.service.js";
 
 const WRITABLE_FIELDS = ["title", "description", "basePrice", "condition", "location", "categoryId", "sellerId"];
@@ -35,6 +38,8 @@ function assertCanModify(actor, product) {
 export async function assertNoLiveSale(variantId) {
   await saleRepository.expireOverdue({ variantId }, new Date());
   if (await saleRepository.findLiveByVariant(variantId)) throw new ConflictError(SALE_MESSAGES.HAS_LIVE_SALE);
+  // Lo mismo con una reserva aceptada: la variante está retenida para un comprador.
+  await assertNoAcceptedReservation(variantId);
 }
 
 /** ¿Puede verlo? Activo: cualquiera. Inactivo: solo su vendedor o un admin. */
@@ -205,16 +210,9 @@ export const productService = {
     return productRepository.findDetailById(id);
   },
 
-  /** disponible si queda alguna disponible; reservado si no y hay alguna reservada; si no, vendido. */
-  async recalculateStatus(productId) {
-    const variants = await productVariantRepository.findLiveByProduct(productId);
-    const statuses = variants.map((v) => v.status);
-    let status = "vendido";
-    if (statuses.includes("disponible") || statuses.length === 0) status = "disponible";
-    else if (statuses.includes("reservado")) status = "reservado";
-    // También en la papelera: el seed crea productos ya eliminados y después les calcula el estado.
-    await productRepository.updateIncludingDeleted(productId, { status, variantsCount: variants.length });
-    return status;
+  /** disponible si queda alguna disponible; reservado si no y hay alguna reservada; si no, vendido (productStatus.service). */
+  recalculateStatus(productId) {
+    return recalculateProductStatus(productId);
   },
 
   async changeStatus(id, status, actor) {
@@ -240,6 +238,8 @@ export const productService = {
       throw new ConflictError("El producto está eliminado. Restáuralo antes de cambiar su visibilidad");
     }
     await productRepository.updateById(id, { isActive });
+    // Retirado de la tienda: sus reservas vivas ya no pueden seguir (las aceptadas liberan sus variantes).
+    if (!isActive) await cancelLiveReservations({ "items.productId": product._id }, RESERVATION_CLOSE_REASON.VARIANT_UNAVAILABLE);
     return productRepository.findDetailById(id);
   },
 
@@ -252,6 +252,8 @@ export const productService = {
     await cascadeSoftDelete(product._id, date, actor.id);
     // Sus ventas pendientes ya no se pueden confirmar; las confirmadas se quedan (el historial no se borra).
     await saleRepository.cancelPending({ productId: product._id }, SALE_CLOSE_REASON.PRODUCT_DELETED, date);
+    // Y sus reservas vivas, también.
+    await cancelLiveReservations({ "items.productId": product._id }, RESERVATION_CLOSE_REASON.VARIANT_UNAVAILABLE, date);
   },
 
   /** Restaura el producto y solo los hijos que se borraron con él (misma fecha). */

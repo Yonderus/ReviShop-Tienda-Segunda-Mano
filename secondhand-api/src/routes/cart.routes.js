@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   addCartItem,
+  checkoutCart,
   clearCart,
   getCart,
   removeCartItem,
@@ -8,10 +9,11 @@ import {
   updateCartItem,
 } from "../controllers/cart.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
-import { cartRateLimit } from "../middlewares/rateLimit.middleware.js";
+import { cartRateLimit, reservationRateLimit } from "../middlewares/rateLimit.middleware.js";
 import { validate } from "../middlewares/validate.js";
 import { addCartItemSchema, removeCartItemsQuerySchema, updateCartItemSchema } from "../validators/cart.validator.js";
 import { idParamsSchema } from "../validators/common.validator.js";
+import { checkoutSchema } from "../validators/reservation.validator.js";
 
 /**
  * El carrito: se monta en /api/cart. **Todo con sesión** (sin login no hay carrito) y cada usuario solo ve y toca el
@@ -124,6 +126,34 @@ router.delete("/items", validate({ query: removeCartItemsQuerySchema }), removeU
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
+/**
+ * @openapi
+ * /cart/checkout:
+ *   post:
+ *     tags: [Carrito, Reservas]
+ *     summary: Pedir reserva de lo que hay en el carrito
+ *     security: [{ cookieAuth: [] }]
+ *     description: |
+ *       Lo **disponible** (de un vendedor con `sellerId`, o de todos) pasa a reservas `pending`, **una por vendedor**,
+ *       con el precio de ahora, y sale del carrito. Lo no disponible se queda. El vendedor tiene 48 h para contestar.
+ *       Pedirla **no** bloquea nada: la variante pasa a reservada cuando el vendedor la acepta.
+ *
+ *       - **409**: ya has pedido la reserva de alguno de esos artículos.
+ *       - **422**: no hay nada disponible que reservar (o `sellerId` / `message` no son válidos).
+ *       - **429**: más de 10 por hora.
+ *     requestBody:
+ *       content: { application/json: { schema: { $ref: '#/components/schemas/CheckoutInput' } } }
+ *     responses:
+ *       201:
+ *         description: Las reservas creadas y el carrito como queda
+ *         content: { application/json: { schema: { $ref: '#/components/schemas/CheckoutResponse' } } }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       409: { $ref: '#/components/responses/Conflict' }
+ *       422: { $ref: '#/components/responses/ValidationError' }
+ *       429: { $ref: '#/components/responses/TooManyRequests' }
+ */
+router.post("/checkout", reservationRateLimit, validate({ body: checkoutSchema }), checkoutCart);
+
 router.patch("/items/:id", validate({ params: idParamsSchema, body: updateCartItemSchema }), updateCartItem);
 router.delete("/items/:id", validate({ params: idParamsSchema }), removeCartItem);
 

@@ -5,6 +5,7 @@ import {
   UNAVAILABLE_REASON,
   UNAVAILABLE_REASON_LABELS,
 } from "../constants/cart.constants.js";
+import { RESERVATION_MESSAGES } from "../constants/reservation.constants.js";
 import { USER_STATUS } from "../constants/user.constants.js";
 import { cartRepository } from "../repositories/cart.repository.js";
 import { productRepository } from "../repositories/product.repository.js";
@@ -12,6 +13,8 @@ import { productVariantRepository } from "../repositories/productVariant.reposit
 import { ConflictError, NotFoundError, ValidationError } from "../utils/AppError.js";
 import { variantLabelOf } from "../utils/productVariant.utils.js";
 import { publicAuthor } from "../utils/publicAuthor.js";
+import { reservationService } from "./reservation.service.js";
+import { expireOverdueReservations } from "./reservationHold.service.js";
 
 /*
  * El carrito: solo con sesión y uno por usuario. No reserva nada (eso llega con las reservas): lo que tienes en el
@@ -150,6 +153,8 @@ export function totals(items) {
 async function recalculate(cart, user) {
   const items = await cartRepository.findItems(cart._id);
   if (!items.length) return [];
+  // Una reserva aceptada que ya caducó deja de retener su variante: que el carrito no la siga viendo «Reservado».
+  await expireOverdueReservations({ "items.variantId": { $in: items.map((item) => item.variantId) } });
   const catalog = await cartRepository.findCatalogFor(items);
   return items.map((item) => recalculateItem(item, catalog, user));
 }
@@ -228,6 +233,22 @@ export const cartService = {
     const removed = unavailable.length ? await cartRepository.deleteItems(cart._id, unavailable) : 0;
     if (removed) await cartRepository.touch(cart._id);
     return { ...(await this.find(user)), removed };
+  },
+
+  /**
+   * ⭐ «Pedir reserva»: lo **disponible** del carrito (de un vendedor con `sellerId`, o de todos) pasa a reservas
+   * `pending`, una por vendedor, y sale del carrito. Lo no disponible se queda. Si no hay nada que reservar, 422.
+   * Devuelve las reservas creadas y el carrito como queda.
+   */
+  async checkout(user, { sellerId, message } = {}) {
+    const cart = await cartRepository.findOrCreateByUser(user.id);
+    const chosen = (await recalculate(cart, user)).filter((item) => item.available && (!sellerId || item.seller._id === sellerId));
+    if (!chosen.length) throw new ValidationError(RESERVATION_MESSAGES.NOTHING_TO_RESERVE);
+
+    const reservations = await reservationService.createFromCart(user, chosen, message);
+    await cartRepository.deleteItems(cart._id, chosen.map((item) => item._id));
+    await cartRepository.touch(cart._id);
+    return { reservations, cart: await this.find(user) };
   },
 
   /** Vacía el carrito. */

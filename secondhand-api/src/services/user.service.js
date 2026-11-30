@@ -1,4 +1,5 @@
 import { AUTH_MESSAGES, REFRESH_REVOKE_REASON } from "../constants/auth.constants.js";
+import { RESERVATION_CLOSE_REASON } from "../constants/reservation.constants.js";
 import { ROLE } from "../constants/role.constants.js";
 import { USER_STATUS } from "../constants/user.constants.js";
 import { cartRepository } from "../repositories/cart.repository.js";
@@ -10,6 +11,7 @@ import { userRepository } from "../repositories/user.repository.js";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../utils/AppError.js";
 import { hashPassword } from "../utils/password.js";
 import { profileService } from "./profile.service.js";
+import { cancelLiveReservations } from "./reservationHold.service.js";
 import { roleService } from "./role.service.js";
 
 /*
@@ -39,6 +41,13 @@ const closeSessions = () => ({ tokensValidAfter: new Date() });
  * sesión al momento y deja constancia del motivo.)
  */
 const revokeRefreshSessions = (userId, reason) => refreshTokenRepository.revokeAllForUser(userId, reason);
+
+/**
+ * Una cuenta que ya no puede entrar (suspendida, desactivada o borrada) no puede seguir en reservas vivas, ni como
+ * comprador ni como vendedor: se cancelan y las variantes retenidas vuelven a la venta.
+ */
+const cancelUserReservations = (userId) =>
+  cancelLiveReservations({ $or: [{ buyerId: userId }, { sellerId: userId }] }, RESERVATION_CLOSE_REASON.USER_UNAVAILABLE);
 
 async function findLiveUser(id) {
   const user = await userRepository.findRawById(id);
@@ -193,6 +202,7 @@ export const userService = {
 
     if (Object.keys(account).length) await userRepository.updateById(id, account);
     if (suspending) await revokeRefreshSessions(id, REFRESH_REVOKE_REASON.ADMIN);
+    if (suspending) await cancelUserReservations(id);
     else if (data.password) await revokeRefreshSessions(id, REFRESH_REVOKE_REASON.PASSWORD_CHANGE);
     await profileService.updateFor({ _id: current._id, name: account.name ?? current.name }, data, actor?.id ?? null);
     return this.getById(id);
@@ -206,6 +216,7 @@ export const userService = {
     // Desactivar cierra sus sesiones: al reactivarlo tendrá que volver a iniciar sesión.
     await userRepository.updateById(id, isActive ? { isActive } : { isActive, ...closeSessions() });
     if (!isActive) await revokeRefreshSessions(id, REFRESH_REVOKE_REASON.ADMIN);
+    if (!isActive) await cancelUserReservations(id);
     await profileService.setActiveFor(id, isActive);
     return this.getById(id);
   },
@@ -230,6 +241,7 @@ export const userService = {
     await profileService.softDeleteFor(id, date, actor?.id ?? null);
     // Su carrito no se guarda en la papelera: es un espacio de trabajo, no algo que haya que restaurar.
     await cartRepository.deleteByUser(id);
+    await cancelUserReservations(id);
   },
 
   /** Vuelve inactivo salvo que se pida isActive true. Con su perfil y su avatar, si se borraron con él. */

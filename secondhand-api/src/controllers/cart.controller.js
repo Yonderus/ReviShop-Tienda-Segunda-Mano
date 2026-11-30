@@ -46,6 +46,15 @@ export const removeUnavailableCartItems = async (req, res, next) => {
   }
 };
 
+/** Pedir reserva: 201 con las reservas creadas y el carrito como queda. */
+export const checkoutCart = async (req, res, next) => {
+  try {
+    sendCreated(res, await cartService.checkout(req.user, req.body));
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const clearCart = async (req, res, next) => {
   try {
     sendSuccess(res, await cartService.clear(req.user));

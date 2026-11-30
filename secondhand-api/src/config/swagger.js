@@ -2,6 +2,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import swaggerJSDoc from "swagger-jsdoc";
 import { UNAVAILABLE_REASONS } from "../constants/cart.constants.js";
+import { RESERVATION_CLOSE_REASONS, RESERVATION_STATES } from "../constants/reservation.constants.js";
 import { CATEGORY_STATUSES } from "../constants/category.constants.js";
 import { IMAGE_KINDS } from "../constants/image.constants.js";
 import { PRODUCT_CONDITIONS, SALE_STATUSES } from "../constants/product.constants.js";
@@ -65,6 +66,7 @@ export const swaggerSpec = swaggerJSDoc({
       { name: "Preguntas", description: "Preguntas públicas en los anuncios: preguntar, responder (el vendedor, una vez), ocultar, borrar y denunciar" },
       { name: "Valoraciones", description: "Valoraciones ciegas entre comprador y vendedor (72 h, sin edición), respuesta, denuncias y perfil público" },
       { name: "Carrito", description: "Mi carrito (solo con sesión): disponibilidad y precio recalculados al leerlo, totales generales y por vendedor" },
+      { name: "Reservas", description: "Lo que se pide desde el carrito, una por vendedor: aceptar retiene las variantes y «Marcar como vendida» crea las ventas" },
     ],
     components: {
       securitySchemes: {
@@ -576,6 +578,76 @@ export const swaggerSpec = swaggerJSDoc({
           },
         },
         CartResponse: success({ $ref: "#/components/schemas/Cart" }),
+        CheckoutInput: {
+          type: "object",
+          properties: {
+            sellerId: { ...objectId, description: "Solo lo de este vendedor. Sin él, una reserva por cada vendedor del carrito" },
+            message: { type: "string", maxLength: 300, example: "¿Te va bien el sábado por la mañana en Valencia?" },
+          },
+        },
+        ReservationParty: {
+          type: "object",
+          description: "Comprador o vendedor. Si su cuenta ya no está activa: «Usuario de Revishop», sin slug ni avatar. Nunca el email.",
+          properties: { _id: objectId, name: { type: "string" }, slug: { type: "string", nullable: true }, avatarUrl: { type: "string", nullable: true } },
+        },
+        Reservation: {
+          type: "object",
+          description: "Una reserva vista por una de sus partes, con lo que puede hacer (`can`).",
+          properties: {
+            _id: objectId,
+            status: { type: "string", enum: RESERVATION_STATES },
+            role: { type: "string", enum: ["buyer", "seller"] },
+            buyer: { $ref: "#/components/schemas/ReservationParty" },
+            seller: { $ref: "#/components/schemas/ReservationParty" },
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                description: "La foto del anuncio de cuando se pidió",
+                properties: {
+                  variantId: objectId,
+                  productId: objectId,
+                  quantity: { type: "integer", example: 1 },
+                  unitPrice: { type: "number", example: 85 },
+                  title: { type: "string" },
+                  slug: { type: "string" },
+                  variantLabel: { type: "string", nullable: true },
+                  imageUrl: { type: "string", nullable: true },
+                },
+              },
+            },
+            total: { type: "number", example: 85 },
+            totalItems: { type: "integer", example: 1 },
+            message: { type: "string", nullable: true },
+            createdAt: { type: "string", format: "date-time" },
+            expiresAt: { type: "string", format: "date-time", description: "pending: hasta cuándo puede contestar el vendedor · accepted: hasta cuándo dura" },
+            respondedAt: nullableDate,
+            completedAt: nullableDate,
+            closedAt: nullableDate,
+            closeReason: { type: "string", nullable: true, enum: [...RESERVATION_CLOSE_REASONS, null] },
+            closeReasonText: { type: "string", nullable: true, example: "Se ha reservado para otra persona" },
+            saleIds: { type: "array", items: objectId, description: "Las ventas creadas al marcarla como vendida" },
+            can: {
+              type: "object",
+              properties: { accept: { type: "boolean" }, reject: { type: "boolean" }, complete: { type: "boolean" }, cancel: { type: "boolean" } },
+            },
+          },
+        },
+        ReservationResponse: success({ $ref: "#/components/schemas/Reservation" }),
+        ReservationPageResponse: success({
+          type: "object",
+          properties: {
+            items: { type: "array", items: { $ref: "#/components/schemas/Reservation" } },
+            pagination: { $ref: "#/components/schemas/Pagination" },
+          },
+        }),
+        CheckoutResponse: success({
+          type: "object",
+          properties: {
+            reservations: { type: "array", items: { $ref: "#/components/schemas/Reservation" } },
+            cart: { $ref: "#/components/schemas/Cart" },
+          },
+        }),
         SaleInput: {
           type: "object",
           required: ["variantId", "buyerEmail"],
@@ -798,6 +870,8 @@ export const swaggerSpec = swaggerJSDoc({
             reviewsToWrite: { type: "integer", description: "Ventas confirmadas que aún puedo valorar", example: 0 },
             othersReviewedMe: { type: "integer", description: "Ventas en las que la otra parte ya me ha valorado y yo no", example: 0 },
             questionsToAnswer: { type: "integer", description: "Preguntas sin responder en mis anuncios", example: 2 },
+            reservationsToAnswer: { type: "integer", description: "Reservas que me han pedido y tengo que contestar", example: 1 },
+            reservationsToComplete: { type: "integer", description: "Reservas que he aceptado y me falta marcar como vendidas", example: 1 },
           },
         }),
       },
@@ -806,6 +880,7 @@ export const swaggerSpec = swaggerJSDoc({
         VariantId: { name: "id", in: "path", required: true, schema: objectId },
         SaleId: { name: "id", in: "path", required: true, schema: objectId },
         CartItemId: { name: "id", in: "path", required: true, description: "El `_id` del artículo del carrito (no el de la variante)", schema: objectId },
+        ReservationId: { name: "id", in: "path", required: true, schema: objectId },
         ReviewId: { name: "id", in: "path", required: true, schema: objectId },
         ReportId: { name: "id", in: "path", required: true, schema: objectId },
         QuestionId: { name: "id", in: "path", required: true, schema: objectId },

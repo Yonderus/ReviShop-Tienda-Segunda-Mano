@@ -2,6 +2,7 @@ import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { AUTH_MESSAGES, LOGIN_RATE_LIMIT, REFRESH_RATE_LIMIT } from "../constants/auth.constants.js";
 import { CART_MESSAGES, CART_RATE_LIMIT } from "../constants/cart.constants.js";
 import { QUESTION_MESSAGES, QUESTION_RATE_LIMIT } from "../constants/question.constants.js";
+import { RESERVATION_MESSAGES, RESERVATION_RATE_LIMIT } from "../constants/reservation.constants.js";
 import { REPORT_RATE_LIMIT, REVIEW_MESSAGES } from "../constants/review.constants.js";
 import { SALE_MESSAGES, SALE_RATE_LIMIT } from "../constants/sale.constants.js";
 import { TooManyRequestsError } from "../utils/AppError.js";
@@ -74,6 +75,16 @@ export const cartRateLimit = rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
   handler: (_req, _res, next) => next(new TooManyRequestsError(CART_MESSAGES.TOO_MANY)),
+});
+
+/** Pedir reservas, por usuario (después de `authenticate`): cada una avisa a un vendedor (ver RESERVATION_RATE_LIMIT). */
+export const reservationRateLimit = rateLimit({
+  windowMs: RESERVATION_RATE_LIMIT.WINDOW_MS,
+  limit: RESERVATION_RATE_LIMIT.PER_USER,
+  keyGenerator: (req) => `user:${req.user.id}`,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  handler: (_req, _res, next) => next(new TooManyRequestsError(RESERVATION_MESSAGES.TOO_MANY)),
 });
 
 /** Denuncias, por usuario (después de `authenticate`): cada una obliga a un admin a revisarla (ver REPORT_RATE_LIMIT). */

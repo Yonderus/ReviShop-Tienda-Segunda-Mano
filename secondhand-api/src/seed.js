@@ -12,6 +12,7 @@ import { Product } from "./models/product.model.js";
 import { ProductVariant } from "./models/productVariant.model.js";
 import { Profile } from "./models/profile.model.js";
 import { RefreshToken } from "./models/refreshToken.model.js";
+import { Reservation } from "./models/reservation.model.js";
 import { RevokedToken } from "./models/revokedToken.model.js";
 import { Role } from "./models/role.model.js";
 import { Question } from "./models/question.model.js";
@@ -422,8 +423,8 @@ const QUESTIONS = [
 // Las sesiones (refresh_tokens) y la blacklist (revoked_tokens) también se vacían: los usuarios se crean de nuevo.
 // Las ventas, valoraciones, denuncias y preguntas, igual: apuntan a usuarios y variantes que el seed vuelve a crear con
 // otros ids. Después se vuelven a crear las de ejemplo (seedActivity).
-// Cart y CartItem: el seed los vacía y sincroniza sus índices (los carritos de ejemplo llegan en CA5).
-const MODELS = [Role, User, Profile, Category, Product, ProductVariant, Image, RevokedToken, RefreshToken, Sale, Review, Report, Question, Cart, CartItem];
+// Cart, CartItem y Reservation: el seed los vacía y sincroniza sus índices (los de ejemplo llegan en CA5).
+const MODELS = [Role, User, Profile, Category, Product, ProductVariant, Image, RevokedToken, RefreshToken, Sale, Review, Report, Question, Cart, CartItem, Reservation];
 
 /* ---------- Pasos (en orden de dependencias) ---------- */
 

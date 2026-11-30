@@ -30,6 +30,25 @@ export const productVariantRepository = {
     return ProductVariant.softDeleteMany({ _id: { $in: ids } }, date, deletedBy);
   },
 
+  /**
+   * Reservas: retiene una variante (`disponible` → `reservado`) **solo si sigue disponible y activa**, en una sola
+   * operación: si se aceptan dos reservas de la misma variante a la vez, solo una la consigue. true si la ha retenido.
+   */
+  async holdIfAvailable(id) {
+    const { modifiedCount } = await ProductVariant.updateOne({ _id: id, status: "disponible", isActive: true }, { status: "reservado" });
+    return modifiedCount === 1;
+  },
+
+  /** Reservas: devuelve a `disponible` las que sigan `reservado` (al anular, caducar o deshacer una reserva). */
+  releaseHeld(ids) {
+    return ProductVariant.updateMany({ _id: { $in: ids }, status: "reservado" }, { status: "disponible" });
+  },
+
+  /** Varias a la vez, también las eliminadas (para saber de qué productos son). */
+  findByIdsIncludingDeleted(ids) {
+    return ProductVariant.find({ _id: { $in: ids } }).setOptions(WITH_DELETED).lean();
+  },
+
   findLiveByProduct(productId) {
     return ProductVariant.find({ productId }).sort({ order: 1 });
   },

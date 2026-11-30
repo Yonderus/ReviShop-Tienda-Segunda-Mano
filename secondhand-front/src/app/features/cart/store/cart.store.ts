@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { ApiError, isAbortError, toApiError } from '../../../core/models/api-error.model';
+import type { Reservation } from '../../reservations/models/reservation.model';
 import { Cart, CartItem, EMPTY_TOTALS, groupsOf } from '../models/cart.model';
 import { CartService } from '../services/cart.service';
 
@@ -101,6 +102,21 @@ export class CartStore {
     const cart = await this.service.removeUnavailable();
     this.save(cart);
     return cart.removed ?? 0;
+  }
+
+  /**
+   * Pedir reserva (de un vendedor, o de todos con `null`): lo reservado sale del carrito, que se guarda tal como lo
+   * devuelve la API. Devuelve las reservas creadas. Si falla, se recarga (algo pudo cambiar) y el error sube.
+   */
+  async checkout(sellerId: string | null, message: string): Promise<Reservation[]> {
+    try {
+      const { reservations, cart } = await this.service.checkout(sellerId, message);
+      this.save(cart);
+      return reservations;
+    } catch (error) {
+      await this.load(true);
+      throw toApiError(error);
+    }
   }
 
   async clear(): Promise<void> {

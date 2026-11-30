@@ -7,8 +7,11 @@ import { SkeletonComponent } from '../../../../shared/components/skeleton/skelet
 import { AvatarComponent } from '../../../../shared/ui/avatar.component';
 import { IconComponent } from '../../../../shared/ui/icon.component';
 import { PricePipe } from '../../../../shared/utils/price.pipe';
+import { PendingStore } from '../../../../core/activity/pending.store';
+import type { Reservation } from '../../../reservations/models/reservation.model';
 import { CartItemComponent } from '../../components/cart-item/cart-item.component';
-import { CartItem } from '../../models/cart.model';
+import { ReservationRequestDialogComponent } from '../../components/reservation-request-dialog/reservation-request-dialog.component';
+import { CartItem, SellerGroup } from '../../models/cart.model';
 import { CartStore } from '../../store/cart.store';
 
 const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
@@ -21,7 +24,17 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
 @Component({
   selector: 'app-cart-page',
   standalone: true,
-  imports: [RouterLink, PricePipe, IconComponent, AvatarComponent, CartItemComponent, SkeletonComponent, ErrorStateComponent, EmptyStateComponent],
+  imports: [
+    RouterLink,
+    PricePipe,
+    IconComponent,
+    AvatarComponent,
+    CartItemComponent,
+    SkeletonComponent,
+    ErrorStateComponent,
+    EmptyStateComponent,
+    ReservationRequestDialogComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-page py-6 sm:py-10">
@@ -39,6 +52,16 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
           </button>
         }
       </header>
+
+      @if (sentTo(); as names) {
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">
+          <p class="flex items-center gap-2">
+            <app-icon name="checkCircle" [size]="18" />
+            <span>{{ sentCount() === 1 ? 'Reserva enviada' : 'Reservas enviadas' }} a <strong>{{ names }}</strong>. Lo verás en Mi actividad cuando {{ sentCount() === 1 ? 'conteste' : 'contesten' }}.</span>
+          </p>
+          <a routerLink="/activity" [queryParams]="{ tab: 'reservas' }" class="font-semibold text-emerald-900 underline">Ver mis reservas</a>
+        </div>
+      }
 
       @if (!store.loaded() && store.error()) {
         <app-error-state title="No hemos podido cargar tu carrito" [error]="store.error()" (retry)="store.load(true)" />
@@ -95,12 +118,13 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
                 </ul>
 
                 <footer class="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-                  <p class="text-xs text-ink-muted">{{ group.availableCount > 0 ? 'Le pedirás la reserva a ' + group.seller.name + ' y acordaréis el pago y la entrega.' : 'Nada de este vendedor se puede comprar ahora.' }}</p>
-                  <!-- Las reservas llegan en CA4: el botón ya está en su sitio. -->
-                  <button type="button" class="btn btn-accent !py-2 text-sm" disabled title="Muy pronto">
-                    <app-icon name="calendarCheck" [size]="16" />
-                    Pedir reserva
-                  </button>
+                  <p class="text-xs text-ink-muted">{{ group.availableCount > 0 ? 'Le pides la reserva a ' + group.seller.name + ' y, si la acepta, acordáis el pago y la entrega.' : 'Nada de este vendedor se puede comprar ahora.' }}</p>
+                  @if (group.availableCount > 0) {
+                    <button type="button" class="btn btn-accent !py-2 text-sm" [disabled]="busy()" (click)="requesting.set([group])">
+                      <app-icon name="calendarCheck" [size]="16" />
+                      Pedir reserva
+                    </button>
+                  }
                 </footer>
               </section>
             }
@@ -128,6 +152,12 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
                 <dd class="text-2xl font-bold tabular-nums text-ink">{{ store.total() | price }}</dd>
               </div>
             </dl>
+            @if (reservable().length > 1) {
+              <button type="button" class="btn btn-accent mt-5 w-full" [disabled]="busy()" (click)="requesting.set(reservable())">
+                <app-icon name="calendarCheck" [size]="18" />
+                Pedir todo ({{ reservable().length }} reservas)
+              </button>
+            }
             <p class="mt-4 text-xs leading-relaxed text-ink-muted">
               En Revishop no se paga desde la web: cada vendedor acepta tu reserva y acordáis el pago y la entrega.
               Los precios se comprueban cada vez que abres el carrito.
@@ -139,17 +169,39 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
         <p class="sr-only" aria-live="polite">Total {{ store.total() | price }}, {{ itemsText(store.totalItems()) }} disponibles.</p>
       }
     </div>
+
+    @if (requesting(); as groups) {
+      <app-reservation-request-dialog [groups]="groups" (requested)="onRequested($event)" (closed)="requesting.set(null)" />
+    }
   `,
 })
 export class CartPageComponent implements OnInit {
   protected readonly store = inject(CartStore);
   private readonly alert = inject(AlertService);
+  private readonly pending = inject(PendingStore);
 
   /** Una operación de todo el carrito en marcha (vaciar, quitar los no disponibles). */
   protected readonly busy = signal(false);
   protected readonly itemsText = items;
   protected readonly countText = computed(() => `${items(this.store.count())} de ${this.store.groups().length === 1 ? '1 vendedor' : `${this.store.groups().length} vendedores`}`);
   protected readonly unavailableText = computed(() => items(this.store.unavailableCount()));
+
+  /** Los bloques a los que se les está pidiendo la reserva (abre el diálogo). */
+  protected readonly requesting = signal<SellerGroup[] | null>(null);
+  /** A quién se ha enviado la última (el aviso verde con el enlace a Mi actividad). */
+  protected readonly sentTo = signal<string | null>(null);
+  protected readonly sentCount = signal(0);
+  /** Los bloques con algo que se pueda reservar. */
+  protected readonly reservable = computed(() => this.store.groups().filter((group) => group.availableCount > 0));
+
+  protected onRequested(reservations: Reservation[]): void {
+    const names = reservations.map((reservation) => reservation.seller.name);
+    const text = names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names.at(-1)}` : names[0];
+    this.sentTo.set(text);
+    this.sentCount.set(names.length);
+    void this.alert.success(names.length > 1 ? `Reservas enviadas a ${text}` : `Reserva enviada a ${text}`);
+    void this.pending.refresh();
+  }
 
   ngOnInit(): void {
     // Siempre al día: lo que se vendió o cambió de precio desde la última vez.

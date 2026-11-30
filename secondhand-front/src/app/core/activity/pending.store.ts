@@ -12,7 +12,15 @@ export interface PendingCounts {
   othersReviewedMe: number;
   /** Preguntas sin responder en sus anuncios. */
   questionsToAnswer: number;
+  /** Reservas que le han pedido y tiene que contestar (CA4). */
+  reservationsToAnswer?: number;
+  /** Reservas que ha aceptado y le falta marcar como vendidas. */
+  reservationsToComplete?: number;
 }
+
+/** Lo que tiene que hacer en Reservas (contestar y vender). */
+export const reservationsToDo = (counts: PendingCounts | null): number =>
+  (counts?.reservationsToAnswer ?? 0) + (counts?.reservationsToComplete ?? 0);
 
 /**
  * El contador de "Mi actividad" del menú de usuario. Está en `core` (y no en la feature de ventas) porque lo usa el
@@ -28,10 +36,13 @@ export class PendingStore {
 
   private readonly _counts = signal<PendingCounts | null>(null);
   readonly counts = this._counts.asReadonly();
-  /** Lo que se cuenta en el aviso: lo que el usuario tiene que hacer él (confirmar compras, valorar y responder). */
+  /**
+   * Lo que se cuenta en el aviso: lo que el usuario tiene que hacer él (confirmar compras, valorar, responder, y
+   * contestar o vender reservas).
+   */
   readonly total = computed(() => {
     const counts = this._counts();
-    return counts ? counts.salesToConfirm + counts.reviewsToWrite + (counts.questionsToAnswer ?? 0) : 0;
+    return counts ? counts.salesToConfirm + counts.reviewsToWrite + (counts.questionsToAnswer ?? 0) + reservationsToDo(counts) : 0;
   });
 
   private inFlight: Promise<void> | null = null;

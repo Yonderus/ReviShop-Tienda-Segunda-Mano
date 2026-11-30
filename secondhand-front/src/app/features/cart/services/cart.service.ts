@@ -1,6 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../../../core/services/api.service';
+import type { Reservation } from '../../reservations/models/reservation.model';
 import { Cart } from '../models/cart.model';
+
+/** `POST /cart/checkout`: las reservas creadas (una por vendedor) y el carrito como queda. */
+export interface CheckoutResult {
+  reservations: Reservation[];
+  cart: Cart;
+}
 
 /**
  * Solo HTTP: `/api/cart`. Todas las respuestas son el carrito entero recalculado por la API (artículos y totales), así
@@ -27,6 +34,18 @@ export class CartService {
   /** Optimista en el store: sin la carga global. Un 404 (ya no estaba) lo resuelve el store recargando. */
   remove(itemId: string): Promise<Cart> {
     return this.api.delete<Cart>(`/cart/items/${itemId}`, { inlineErrorStatuses: [404], skipGlobalLoader: true });
+  }
+
+  /**
+   * Pedir reserva de lo disponible (de un vendedor o de todos). 409 (ya la pediste) y 422 (nada que reservar) los
+   * pinta el diálogo.
+   */
+  checkout(sellerId: string | null, message: string): Promise<CheckoutResult> {
+    return this.api.post<CheckoutResult>(
+      '/cart/checkout',
+      { ...(sellerId && { sellerId }), ...(message.trim() && { message: message.trim() }) },
+      { inlineErrorStatuses: [409, 422, 429], blocking: true },
+    );
   }
 
   removeUnavailable(): Promise<Cart> {

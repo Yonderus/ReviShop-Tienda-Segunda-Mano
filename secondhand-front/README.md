@@ -34,6 +34,8 @@ SPA del marketplace de segunda mano Revishop: Home y tienda públicas, publicaci
 - **Ventas y valoraciones**: registrar a quién vendiste, confirmar tus compras y valoraros (ciego, 72 h) desde **Mi actividad**.
 - **Perfil público** del vendedor con su nota, barras de 5 a 1 ★, criterios y el resumen de la IA.
 - **Preguntas** públicas en cada anuncio, con respuesta sugerida por la IA para el vendedor.
+- **Carrito** (con sesión) agrupado por vendedor: avisa si algo bajó de precio y enseña **en gris** lo que ya no está disponible, con anuncios parecidos.
+- **Reservas**: se piden a cada vendedor desde el carrito y se aceptan, rechazan o marcan como vendidas en **Mi actividad**.
 
 </td>
 <td width="50%" valign="top">
@@ -192,10 +194,11 @@ Los dos tokens viven en cookies que pone la API (`HttpOnly`, `SameSite=Strict`):
 |---|:-:|---|
 | `/` | 🌐 | **Home**: carruseles de categorías, vendedores y ubicaciones (cada tarjeta abre el shop filtrado) y lo último publicado |
 | `/shop` | 🌐 | **Shop**: búsqueda, filtros con varios valores, rango de precio, orden y paginación; todo en la URL (`?category=moviles,ordenadores&sort=price-asc&page=2`) |
-| `/shop/:slug` | 🌐 | **Ficha de la tienda**: producto y sus variantes activas; el vendedor con su nota y «suele responder en…» (enlace a su perfil); **preguntas y respuestas**; *Editar* y *Registrar venta* a su dueño |
+| `/shop/:slug` | 🌐 | **Ficha de la tienda**: producto y sus variantes activas; el vendedor con su nota y «suele responder en…» (enlace a su perfil); **preguntas y respuestas**; **«Añadir al carrito»** (o «En tu carrito», «Reservado para ti»); *Editar* y *Registrar venta* a su dueño |
 | `/products/:slug` | 🌐 | Ficha clásica (galería y variantes, con *Editar / Eliminar* en lo tuyo); a ella llevan Publicar y Editar. En lo tuyo, la sección **Ventas** (`#ventas`): registrar a quién vendiste cada variante |
 | `/sellers/:slug` | 🌐 | **Perfil público**: nota grande, barras de 5 a 1 ★ (filtran), criterios, «Lo que dicen de…» (IA), pestañas vendedor/comprador y sus anuncios; todo en la URL (`?role=buyer&rating=2`) |
-| `/activity` | 🔑 | **Mi actividad**: Compras y Ventas (confirmar, rechazar, cancelar, **valorar** con cuenta atrás) y las preguntas sin responder de tus anuncios |
+| `/cart` | 🔑 | **Carrito**: un bloque por vendedor con su subtotal; precio que ha cambiado («Antes 95 €»), lo no disponible **en gris** con el motivo y «Ver N anuncios parecidos»; **«Pedir reserva»** a un vendedor o **«Pedir todo»** (un `<dialog>` con mensaje opcional) |
+| `/activity` | 🔑 | **Mi actividad**: Compras, Ventas (confirmar, rechazar, cancelar, **valorar** con cuenta atrás) y **Reservas** (`?tab=reservas&vista=pedidas\|recibidas`: aceptar, rechazar, marcar como vendida, cancelar o anular), y las preguntas sin responder de tus anuncios |
 | `/login` | 🚪 | Iniciar sesión, con los errores de la API (credenciales, cuenta bloqueada, demasiados intentos) |
 | `/profile` | 🔑 | **Mi perfil**: foto con vista previa, teléfono, ubicación y bio (`PATCH` solo con lo cambiado) |
 | `/products/new` | 🔑 | Publicar un anuncio |
@@ -230,6 +233,8 @@ Base: `environment.apiUrl` · respuestas `{ success: true, data }` o `{ success:
 | ⭐ **Valoraciones** | `POST /sales/:id/review` · `POST /reviews/:id/reply` · `/report` · `GET /shop/sellers/:slug` · `/reviews` | Valorar, responder, denunciar y el perfil público (`ReviewsService`) |
 | 💬 **Preguntas** | `GET /shop/products/:slug/questions` · `POST /products/:id/questions` · `/questions/:id/answer` · `/hidden` · `/report` · `DELETE /questions/:id` · `GET /questions/mine/unanswered` | La sección de la ficha y Mi actividad (`QuestionsService`) |
 | 🛡️ **Moderación** | `GET /reports` · `PATCH /reports/:id` · `PATCH /reviews/:id/hidden` | Panel de denuncias (`ModerationService`) |
+| 🛒 **Carrito** | `GET` · `DELETE /cart` · `POST /cart/items` · `PATCH` · `DELETE /cart/items/:id` · `DELETE /cart/items?unavailable=true` · `POST /cart/checkout` | El carrito, el botón de la ficha y el contador del navbar (`CartService`, `CartStore`) |
+| 📅 **Reservas** | `GET /reservations/mine` · `POST /reservations/:id/accept` · `/reject` · `/cancel` · `/complete` | Mi actividad → Reservas y «Reservado para ti» (`ReservationsService`, `ReservationsStore`) |
 | 👤 **Perfil** | `GET` · `PATCH /profile/me` | Mi perfil |
 | 🛍️ **Tienda** | `GET /shop/categories` · `/shop/sellers` · `/shop/locations` · `/shop/products` · `/shop/products/:slug` · `/:slug/variants` | Home, shop y ficha (`ShopService`) |
 | 📦 **Productos** | `GET /products/slug/:slug` | Ficha de gestión |
@@ -270,6 +275,8 @@ src/app/
 │   ├── sales/               Mi actividad, panel «Ventas» del anuncio, SalesService
 │   ├── reviews/             perfil público, estrellas (ver y elegir), diálogo de valorar, tarjeta, medias, resumen IA
 │   ├── questions/           preguntas de la ficha (con respuesta sugerida por la IA), QuestionsService
+│   ├── cart/                CartService, CartStore, /cart, botón de la ficha, contador del navbar, diálogo de pedir reserva
+│   ├── reservations/        ReservationsService, ReservationsStore y el panel de Mi actividad → Reservas
 │   └── admin/               panel: dashboard, products, categories, users, reports (denuncias)
 ├── app.routes.ts            /admin (adminGuard) + tienda + 404
 └── app.config.ts            router, interceptores, APP_INITIALIZER (restaura la sesión), locale es-ES
@@ -397,7 +404,22 @@ Todo va a `environment.apiUrl` como el resto (`/ai/...`): el **gateway** decide 
 - **`<dialog>` nativo** para valorar: encierra el foco, Escape lo cierra y el fondo no se toca.
 - **La cuenta atrás** («Quedan 41 h») lee una *signal* `now` que se actualiza cada minuto.
 - **Las ayudas de IA nunca publican solas:** el resumen de valoraciones avisa de que es de la IA y, si falla, no aparece; la respuesta sugerida rellena el campo sin pisar lo que ya habías escrito.
-- **El aviso del menú** (`core/activity/pending.store.ts`) suma compras por confirmar, valoraciones por hacer y preguntas sin responder; se pide al entrar y se refresca después de cada acción.
+- **El aviso del menú** (`core/activity/pending.store.ts`) suma compras por confirmar, valoraciones por hacer, preguntas sin responder y reservas por contestar o vender; se pide al entrar y se refresca después de cada acción.
+
+</details>
+
+<details>
+<summary><b>🛒 Carrito y reservas</b></summary>
+
+<br/>
+
+- **UX y UI separados:** `CartService` y `CartStore` (signals) hacen la lógica; el botón de la ficha (*details*), el contador del navbar (*layout*) y `/cart` (*pageCart*) solo pintan.
+- **El front no calcula nada:** cada respuesta es el carrito entero recalculado por la API (disponibilidad, precio de ahora, totales por vendedor).
+- **Pieza única:** cada anuncio es un objeto; donde un carrito normal pondría un selector de cantidad sale «Pieza única» (el selector aparece solo si la API dice que hay más de 1).
+- **Lo no disponible, en gris y con texto:** foto en escala de grises, título tachado y un badge con el motivo (el color nunca va solo). Para eso, «Ver N anuncios parecidos» cuenta alternativas con `/shop/products`: en segunda mano no hay stock, hay anuncios parecidos.
+- **Quitar es optimista** (desaparece al momento y vuelve si falla) y el carrito se pide una sola vez aunque lo pidan el navbar y la página a la vez.
+- **El navbar no depende del carrito:** tiene un hueco `ng-content` y es el layout quien pone ahí el botón.
+- **Reservas:** los botones salen de `can` (la API decide), cada acción pide confirmación y explica su consecuencia, y la vista por defecto de Reservas se fija al entrar (si no, al contestar la última saltaría de Recibidas a Pedidas).
 
 </details>
 

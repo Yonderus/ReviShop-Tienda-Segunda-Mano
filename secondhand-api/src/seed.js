@@ -423,7 +423,7 @@ const QUESTIONS = [
 // Las sesiones (refresh_tokens) y la blacklist (revoked_tokens) también se vacían: los usuarios se crean de nuevo.
 // Las ventas, valoraciones, denuncias y preguntas, igual: apuntan a usuarios y variantes que el seed vuelve a crear con
 // otros ids. Después se vuelven a crear las de ejemplo (seedActivity).
-// Cart, CartItem y Reservation: el seed los vacía y sincroniza sus índices (los de ejemplo llegan en CA5).
+// Cart, CartItem y Reservation: se vacían y se sincronizan sus índices; los de ejemplo, en seedCartsAndReservations.
 const MODELS = [Role, User, Profile, Category, Product, ProductVariant, Image, RevokedToken, RefreshToken, Sale, Review, Report, Question, Cart, CartItem, Reservation];
 
 /* ---------- Pasos (en orden de dependencias) ---------- */
@@ -716,6 +716,91 @@ async function seedActivity(users, categories) {
   await Report.create({ targetType: "review", targetId: lowReview._id, reporterId: users.lucia._id, reason: "no_tiene_que_ver", note: "Ya lo arreglamos en persona." });
 }
 
+/**
+ * Carrito y reservas de ejemplo (CA5), para enseñarlo sin preparar nada:
+ * - Juan tiene un carrito con 4 artículos de 2 vendedoras: la raqueta de Lucía ha **bajado de precio** desde que la
+ *   añadió (sale «Antes …»), la chaqueta talla S de Lucía **ya se vendió** (sale en gris, «Vendido») y dos cosas de
+ *   Marta.
+ * - Marta le ha pedido a Lucía la reserva de la sudadera hace 8 horas: Lucía la tiene **por contestar**.
+ * - Carlos aceptó ayer la reserva que le pidió Juan del sofá: está **reservado** para Juan (su ficha le dice
+ *   «Reservado para ti») y Carlos tiene que marcarlo como vendido.
+ * Se escribe con los modelos (como las ventas de V9) para poder poner fechas del pasado.
+ */
+async function seedCartsAndReservations(users) {
+  const find = async (slug, label) => {
+    const product = await Product.findOne({ slug });
+    const variants = await ProductVariant.find({ productId: product._id }).sort({ order: 1 });
+    const variant = label ? variants.find((v) => v.options.some((o) => o.value === label)) : variants.find((v) => v.status === "disponible");
+    return { product, variant };
+  };
+  const reservationItem = async ({ product, variant }) => {
+    const { title, slug, variantLabel, price, imageUrl } = await snapshotOf(product, variant);
+    return { variantId: variant._id, productId: product._id, quantity: 1, unitPrice: price, snapshot: { title, slug, variantLabel, imageUrl } };
+  };
+  const hoursAgo = (hours) => new Date(Date.now() - hours * HOUR_MS);
+
+  // ── El carrito de Juan
+  const raqueta = await find("raqueta-de-padel-bullpadel-vertex");
+  const chaquetaS = await find("chaqueta-north-face-thermoball", "S");
+  const patines = await find("patines-en-linea-oxelo");
+  const mesa = await find("mesa-escritorio-ikea-malm");
+  const cart = await Cart.create({ userId: users.juan._id });
+  const cartLines = [
+    // La añadió cuando costaba 15 € más: el carrito avisará de que ha bajado.
+    { ...raqueta, unitPrice: (raqueta.variant.price ?? raqueta.product.basePrice) + 15, hours: 72 },
+    // Se vendió después de añadirla: saldrá en gris, «Vendido», con anuncios parecidos.
+    { ...chaquetaS, hours: 96 },
+    { ...patines, hours: 30 },
+    { ...mesa, hours: 5 },
+  ];
+  for (const { product, variant, unitPrice, hours } of cartLines) {
+    await CartItem.create({
+      cartId: cart._id,
+      variantId: variant._id,
+      productId: product._id,
+      sellerId: product.sellerId,
+      quantity: 1,
+      unitPrice: unitPrice ?? variant.price ?? product.basePrice,
+      addedAt: hoursAgo(hours),
+    });
+  }
+
+  // ── Pendiente: Marta → Lucía (la sudadera), hace 8 horas; Lucía tiene 48 h para contestar.
+  const sudadera = await find("sudadera-adidas-originals");
+  const pendingAt = hoursAgo(8);
+  const pendingItem = await reservationItem(sudadera);
+  const pending = await Reservation.create({
+    buyerId: users.marta._id,
+    sellerId: sudadera.product.sellerId,
+    items: [pendingItem],
+    total: pendingItem.unitPrice,
+    totalItems: 1,
+    message: "¡Hola! ¿Me la guardas hasta el viernes? Paso por Valencia ese día.",
+    expiresAt: new Date(pendingAt.getTime() + 48 * HOUR_MS),
+  });
+  await backdate(Reservation, pending._id, pendingAt);
+
+  // ── Aceptada: Juan → Carlos (el sofá). La pidió hace 2 días y Carlos la aceptó ayer: dura 7 días desde entonces.
+  const sofa = await find("sofa-de-dos-plazas-gris");
+  const requestedAt = hoursAgo(48);
+  const acceptedAt = hoursAgo(24);
+  const sofaItem = await reservationItem(sofa);
+  const accepted = await Reservation.create({
+    buyerId: users.juan._id,
+    sellerId: sofa.product.sellerId,
+    items: [sofaItem],
+    total: sofaItem.unitPrice,
+    totalItems: 1,
+    message: "¿Lo puedo recoger el sábado por la tarde? Llevo furgoneta.",
+    status: "accepted",
+    respondedAt: acceptedAt,
+    expiresAt: new Date(acceptedAt.getTime() + 7 * DAY_MS),
+  });
+  await backdate(Reservation, accepted._id, requestedAt);
+  await ProductVariant.updateOne({ _id: sofa.variant._id }, { status: "reservado" });
+  await productService.recalculateStatus(sofa.product._id);
+}
+
 /* ---------- Ejecución ---------- */
 
 async function seedDatabase() {
@@ -731,6 +816,7 @@ async function seedDatabase() {
     const products = await seedProducts(users, categories);
     await seedAvatars(users);
     await seedActivity(users, categories);
+    await seedCartsAndReservations(users);
 
     const count = (filter) => products.filter(filter).length;
     // Totales con la papelera incluida (el plugin de soft delete la oculta por defecto).
@@ -751,6 +837,10 @@ async function seedDatabase() {
     console.log(`  reviews          ${await total(Review)}`);
     console.log(`  questions        ${await total(Question)} (sin responder ${await Question.countDocuments({ answer: null })})`);
     console.log(`  reports          ${await total(Report)}`);
+    console.log(`  carts            ${await total(Cart)} (cart_items ${await total(CartItem)})`);
+    console.log(
+      `  reservations     ${await total(Reservation)} (pendientes ${await Reservation.countDocuments({ status: "pending" })}, aceptadas ${await Reservation.countDocuments({ status: "accepted" })})`,
+    );
 
     await disconnectDB();
     process.exit(0);

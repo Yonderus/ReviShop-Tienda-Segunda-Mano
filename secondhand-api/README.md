@@ -13,7 +13,7 @@ Por capas, con validación Zod, soft delete en cascada, sesión con **access y r
 ![Argon2](https://img.shields.io/badge/Hash-Argon2id-6A1B9A?style=for-the-badge)
 ![Swagger](https://img.shields.io/badge/Docs-Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
 
-[Puesta en marcha](#-puesta-en-marcha) · [Seed](#-seed) · [Arquitectura](#️-arquitectura) · [Sesión](#-sesión-y-seguridad) · [Endpoints](#️-endpoints) · [Tienda](#️-tienda-home-y-shop) · [Modelo](#️-modelo-de-datos) · [Errores](#-errores)
+[Puesta en marcha](#-puesta-en-marcha) · [Seed](#-seed) · [Arquitectura](#️-arquitectura) · [Sesión](#-sesión-y-seguridad) · [Endpoints](#️-endpoints) · [Tienda](#️-tienda-home-y-shop) · [Carrito](#-carrito-y-reservas) · [Modelo](#️-modelo-de-datos) · [Errores](#-errores)
 
 </div>
 
@@ -88,6 +88,8 @@ npm run seed
 | `reviews` | **29**, ya públicas: Lucía tiene 7 como vendedora (6 con comentario, una de 2★ con su respuesta) y Juan 5, así que los dos tienen **resumen de la IA**. Una de Carlos a Lucía aún **no se ve** (sistema ciego: ella no ha valorado) |
 | `questions` | **6** en la raqueta, el iPhone y la mesa: 4 respondidas (de ahí el «suele responder en…») y 2 sin responder |
 | `reports` | **1** abierta (la valoración de 2★), para probar el panel de moderación |
+| `carts` · `cart_items` | El carrito de **Juan**: 4 artículos de Lucía y Marta. La raqueta ha **bajado 15 €** desde que la añadió y la chaqueta talla S **ya se vendió** (sale en gris, «Vendido») |
+| `reservations` | **2**: Marta le ha pedido a Lucía la sudadera (**pendiente**, por contestar) y Carlos aceptó ayer la del sofá de Juan (**aceptada**: el sofá está *reservado* y Carlos tiene que marcarlo como vendido) |
 | `revoked_tokens` | Vacía: la llena el logout (access tokens revocados) |
 | `refresh_tokens` | Vacía: la llenan los logins (una sesión por login y navegador) |
 
@@ -98,7 +100,7 @@ npm run seed
 | ⛔ | `pablo@revishop.test` | user, **suspendido** (no puede iniciar sesión ni vender; su valoración sale como «Usuario de Revishop») |
 
 > [!TIP]
-> Para enseñarlo en vivo, entra como **Lucía**: el menú dice «3 cosas pendientes» (confirmar el LEGO, valorar a Carlos, que ya la valoró, y responder la pregunta de la raqueta). Su perfil público (`/sellers/lucia-martin`) tiene medias, barras y el resumen de la IA. Como **admin**, el Resumen avisa de la denuncia abierta.
+> Para enseñarlo en vivo, entra como **Lucía**: el menú dice «4 cosas pendientes» (confirmar el LEGO, valorar a Carlos, que ya la valoró, responder la pregunta de la raqueta y contestar la reserva de Marta). Como **Juan**, el carrito enseña una bajada de precio y algo ya vendido, y en la ficha del sofá sale «Reservado para ti». Su perfil público (`/sellers/lucia-martin`) tiene medias, barras y el resumen de la IA. Como **admin**, el Resumen avisa de la denuncia abierta.
 
 ---
 
@@ -124,7 +126,7 @@ flowchart LR
 | Capa | Responsabilidad |
 |---|---|
 | `routes/` | URL, middlewares, validador y controlador, con su documentación Swagger al lado |
-| `middlewares/` | `checkOrigin` (CSRF) · `authenticate` · `optionalAuthenticate` (leen la cookie del access) · `requireAdmin` / `adminOnly` · límites (`login`, `refresh`, `sale`, `report`, `question`) · `validate` (params, query y body) |
+| `middlewares/` | `checkOrigin` (CSRF) · `authenticate` · `optionalAuthenticate` (leen la cookie del access) · `requireAdmin` / `adminOnly` · límites (`login`, `refresh`, `sale`, `report`, `question`, `cart`, `reservation`) · `validate` (params, query y body) |
 | `controllers/` | Funciones `const` con `try/catch` → `next(error)`; pasan el usuario de la sesión (`req.user`) al service |
 | `services/` | **Las reglas de negocio**, la propiedad (*¿es suyo?*) y la **integridad referencial** |
 | `repositories/` | Lo único que toca Mongo: consultas, `populate` y proyecciones |
@@ -134,17 +136,19 @@ flowchart LR
 ```
 src/
 ├── config/          env.js (entorno validado) · db.js · swagger.js
-├── constants/       auth · category · image · product · role · user · sale · review · question
+├── constants/       auth · category · image · product · role · user · sale · review · question · cart · reservation
 ├── middlewares/     auth · admin · origin · rateLimit · validate
 ├── models/          role · user · profile · category · product · productVariant · image · revokedToken · refreshToken
-│                    · sale · review · report · question
+│                    · sale · review · report · question · cart · cartItem · reservation
 │   └── plugins/     softDelete.plugin.js · slug.plugin.js
 ├── repositories/    uno por modelo
 ├── services/        auth · refreshToken · profile · user · role · category · product · productVariant · shop
-│                    · sale · review · report · question
+│                    · sale · review · report · question · cart · reservation
+│                    · productStatus · reservationHold (sin dependencias de otros services: los usan todos)
 ├── controllers/     auth · profile · user · role · category · product · productVariant · shop · sale · review · question
+│                    · cart · reservation
 ├── routes/          auth · profile · user (+ /sellers) · role · category · product · productVariant · shop
-│                    · sale (+ /me) · review · report · question
+│                    · sale (+ /me) · review · report · question · cart · reservation
 ├── validators/      schemas Zod de entrada (+ common.validator.js)
 ├── utils/           AppError · errorHandler · response · jwt · refreshToken · sessionCookie · password · access · publicAuthor · slugify · url…
 ├── seed.js
@@ -377,6 +381,28 @@ Así, si alguien roba un refresh, en cuanto él o el dueño lo use por segunda v
 
 </details>
 
+<details>
+<summary><b>🛒 Carrito y reservas</b></summary>
+
+<br/>
+
+Todo con sesión (sin login no hay carrito). Cada respuesta del carrito es el carrito entero, **recalculado**.
+
+| | Método | Ruta | Descripción |
+|:-:|---|---|---|
+| 🔑 | `GET` | `/api/cart` | Mi carrito: cada artículo con su disponibilidad (`available`, `reason`), el precio de ahora (`priceChanged` si ha cambiado) y `maxQuantity`; totales generales y por vendedor |
+| 🔑 | `POST` | `/api/cart/items` | `{ variantId, quantity? }`. 422 con el motivo si no se puede comprar (vendido, reservado, es tuyo…), 409 si ya está · 60/h |
+| 🔑 | `PATCH` · `DELETE` | `/api/cart/items/:id` | Cambiar la cantidad · quitar uno |
+| 🔑 | `DELETE` | `/api/cart/items?unavailable=true` | Quitar los que ya no están disponibles |
+| 🔑 | `DELETE` | `/api/cart` | Vaciar |
+| 🔑 | `POST` | `/api/cart/checkout` | `{ sellerId?, message? }`: lo disponible pasa a **una reserva por vendedor** y sale del carrito · 10/h |
+| 🔑 | `GET` | `/api/reservations/mine?as=buyer|seller` | Pedidas o recibidas, con `can` |
+| 👤 | `POST` | `/api/reservations/:id/accept` · `/reject` | El vendedor, en una pendiente. Aceptar **retiene** las variantes y rechaza las demás solicitudes de ellas |
+| 👤 | `POST` | `/api/reservations/:id/complete` | «Marcar como vendida»: una **venta** (V1) por artículo, que confirma el comprador |
+| 👤 | `POST` | `/api/reservations/:id/cancel` | El comprador, mientras esté viva; el vendedor, la aceptada («anular») |
+
+</details>
+
 ---
 
 ## 🛍️ Tienda (Home y Shop)
@@ -473,6 +499,33 @@ sequenceDiagram
 
 ---
 
+## 🛒 Carrito y reservas
+
+En segunda mano no se paga desde la web ni hay almacén: el carrito sirve para **juntar lo que te interesa** y pedirle
+la reserva a cada vendedor. La reserva aceptada termina en la venta de siempre, que el comprador confirma y que se
+puede valorar.
+
+```mermaid
+flowchart LR
+    A["🛒 Carrito<br/>(se recalcula al leerlo)"] -->|"POST /cart/checkout<br/>una por vendedor"| P["⏳ pending<br/>48 h"]
+    P -->|accept| AC["🔒 accepted<br/>variantes «reservado» · 7 días"]
+    P -->|"reject · cancel · caduca"| X["✖ cerrada"]
+    AC -->|"complete<br/>(marcar como vendida)"| S["🧾 venta V1 pending"]
+    AC -->|"cancel · caduca"| X
+    S -->|"el comprador confirma"| R["⭐ valoraciones (72 h)"]
+```
+
+| | Cómo |
+|---|---|
+| 🔐 **Solo con sesión** | Un carrito por usuario (`carts.userId` único) y una fila por variante (`cart_items`: único `cartId + variantId`) |
+| 🧮 **Recalculado al leerlo** | `availabilityOf` dice si se puede comprar y por qué no; `priceChanged` si el precio cambió desde que se añadió; los totales solo suman lo disponible, con el precio de ahora. **Leer no escribe nada** |
+| 1️⃣ **Pieza única** | `quantity` existe y se valida contra `availableUnits`, que hoy da 1 o 0: una venta ocupa la variante entera. Si algún día hay stock real, solo cambia esa función |
+| 🙅 **Pedir no bloquea** | Varios pueden pedir lo mismo. Al **aceptar**, las variantes pasan a `reservado` con una operación atómica (todas o ninguna) y las demás solicitudes se rechazan solas |
+| ⏰ **Caducidad perezosa** | 48 h para contestar y 7 días de reserva. Se marcan al leer, como las ventas: sin cron |
+| 🔗 **Integridad** | Una variante retenida no se cambia a mano ni se vende por email; retirar o borrar el anuncio, o suspender a una de las partes, cancela sus reservas y libera las variantes |
+
+---
+
 ## 🗃️ Modelo de datos
 
 ```mermaid
@@ -496,6 +549,12 @@ erDiagram
     USER ||--o{ QUESTION : "askerId"
     REVIEW ||--o{ REPORT : "targetId"
     QUESTION ||--o{ REPORT : "targetId"
+    USER ||--|| CART : "userId (único)"
+    CART ||--o{ CART_ITEM : "cartId"
+    PRODUCT_VARIANT ||--o{ CART_ITEM : "variantId"
+    USER ||--o{ RESERVATION : "buyerId · sellerId"
+    RESERVATION }o--o{ PRODUCT_VARIANT : "items.variantId"
+    RESERVATION ||--o{ SALE : "saleIds"
 ```
 
 | Colección | Claves |
@@ -513,8 +572,11 @@ erDiagram
 | `reviews` | `saleId`, quien valora y el valorado, `rating`, `criteria`, `comment`, `reply`, **`visibleAt`** (sistema ciego) y `hiddenAt` (moderación). Único `{ saleId, reviewerId }` |
 | `questions` | `productId`, `sellerId` (copiado), `askerId`, `text`, `answer`, `hiddenAt` y `deletedAt` |
 | `reports` | **Polimórfica** (`targetType`: `review` o `question`), motivo, nota y `status` (`open · dismissed · actioned`). Única por usuario y objetivo |
+| `carts` | Uno por usuario (`userId` único). Se crea la primera vez que hace falta |
+| `cart_items` | `cartId`, `variantId`, `productId` y `sellerId` (copiados), `quantity` y `unitPrice` (el precio al añadirlo). Único `{ cartId, variantId }` |
+| `reservations` | `buyerId`, `sellerId`, `items` (con la foto del anuncio al pedirla), `total`, `message`, `status` (`pending · accepted · rejected · cancelled · completed · expired`), `expiresAt` y `saleIds` |
 
-**En las de catálogo y cuentas** (roles, users, profiles, categories, products, productvariants e images): `isActive`, `deletedAt`, `deletedBy`, `createdAt`, `updatedAt` y `slug` (menos `profiles`). Las de **registro** (tokens, ventas, valoraciones, preguntas y denuncias) no se borran ni tienen papelera: cambia su estado.
+**En las de catálogo y cuentas** (roles, users, profiles, categories, products, productvariants e images): `isActive`, `deletedAt`, `deletedBy`, `createdAt`, `updatedAt` y `slug` (menos `profiles`). Las de **registro** (tokens, ventas, valoraciones, preguntas, denuncias y reservas) no se borran ni tienen papelera: cambia su estado. El **carrito** tampoco: es un espacio de trabajo (quitar un artículo lo borra).
 
 | Regla | Detalle |
 |---|---|

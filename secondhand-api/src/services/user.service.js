@@ -1,6 +1,7 @@
 import { AUTH_MESSAGES, REFRESH_REVOKE_REASON } from "../constants/auth.constants.js";
 import { ROLE } from "../constants/role.constants.js";
 import { USER_STATUS } from "../constants/user.constants.js";
+import { cartRepository } from "../repositories/cart.repository.js";
 import { productRepository } from "../repositories/product.repository.js";
 // El repository y no refreshTokenService: el service ya importa este (assertCanLogIn) y se cerraría un círculo.
 import { refreshTokenRepository } from "../repositories/refreshToken.repository.js";
@@ -227,6 +228,8 @@ export const userService = {
     await revokeRefreshSessions(id, REFRESH_REVOKE_REASON.ADMIN);
     await userRepository.softDeleteById(id, date, actor?.id ?? null);
     await profileService.softDeleteFor(id, date, actor?.id ?? null);
+    // Su carrito no se guarda en la papelera: es un espacio de trabajo, no algo que haya que restaurar.
+    await cartRepository.deleteByUser(id);
   },
 
   /** Vuelve inactivo salvo que se pida isActive true. Con su perfil y su avatar, si se borraron con él. */

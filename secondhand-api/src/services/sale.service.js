@@ -17,6 +17,7 @@ import { userRepository } from "../repositories/user.repository.js";
 import { isAdmin } from "../utils/access.js";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../utils/AppError.js";
 import { paginationOf, skipFor } from "../utils/pagination.js";
+import { variantLabelOf } from "../utils/productVariant.utils.js";
 import { productService } from "./product.service.js";
 import { toOwnReview, toPublicReview } from "./review.service.js";
 import { userService } from "./user.service.js";
@@ -25,9 +26,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 
 const sameId = (a, b) => String(a) === String(b);
-
-/** "Talla M · Azul" a partir de las opciones; null en la variante única. */
-const variantLabelOf = (variant) => (variant.options?.length ? variant.options.map((option) => option.value).join(" · ") : null);
 
 /** El comprador, o el MISMO 422 exista o no la cuenta (así registrar una venta no sirve para averiguar emails). */
 async function findBuyer(email) {

@@ -4,6 +4,8 @@ import { CATEGORY_STATUS } from "./constants/category.constants.js";
 import { IMAGE_KIND, IMAGE_OWNER, IMAGE_STATUS } from "./constants/image.constants.js";
 import { PERMISSIONS, ROLE } from "./constants/role.constants.js";
 import { PROFILE_FIELDS, USER_STATUS } from "./constants/user.constants.js";
+import { Cart } from "./models/cart.model.js";
+import { CartItem } from "./models/cartItem.model.js";
 import { Category } from "./models/category.model.js";
 import { Image } from "./models/image.model.js";
 import { Product } from "./models/product.model.js";
@@ -420,7 +422,8 @@ const QUESTIONS = [
 // Las sesiones (refresh_tokens) y la blacklist (revoked_tokens) también se vacían: los usuarios se crean de nuevo.
 // Las ventas, valoraciones, denuncias y preguntas, igual: apuntan a usuarios y variantes que el seed vuelve a crear con
 // otros ids. Después se vuelven a crear las de ejemplo (seedActivity).
-const MODELS = [Role, User, Profile, Category, Product, ProductVariant, Image, RevokedToken, RefreshToken, Sale, Review, Report, Question];
+// Cart y CartItem: el seed los vacía y sincroniza sus índices (los carritos de ejemplo llegan en CA5).
+const MODELS = [Role, User, Profile, Category, Product, ProductVariant, Image, RevokedToken, RefreshToken, Sale, Review, Report, Question, Cart, CartItem];
 
 /* ---------- Pasos (en orden de dependencias) ---------- */
 

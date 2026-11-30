@@ -7,6 +7,9 @@
  *   por defecto      "default"               "IPHONE-13-PRO-DEF"     "iphone-13-pro-default"
  */
 
+/** "Talla M · Azul" a partir de las opciones; null en la variante única. Lo usan las ventas y el carrito. */
+export const variantLabelOf = (variant) => (variant?.options?.length ? variant.options.map((option) => option.value).join(" · ") : null);
+
 /** optionsKey de la variante sin opciones. */
 export const DEFAULT_OPTIONS_KEY = "default";
 const DEFAULT_SKU_SUFFIX = "DEF";

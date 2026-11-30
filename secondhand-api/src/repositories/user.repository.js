@@ -53,6 +53,22 @@ export const userRepository = {
   },
 
   /** Tienda: los vendedores indicados que pueden vender, con lo público de su perfil (ubicación y avatar). */
+  /**
+   * Carrito: los vendedores de sus artículos, **también los que ya no pueden vender** (suspendidos, desactivados o
+   * borrados), con lo justo para saberlo (`isActive`, `status`, `deletedAt`) y su avatar. Nunca el email.
+   */
+  findCartSellers(ids) {
+    return User.find({ _id: { $in: ids } })
+      .setOptions(WITH_DELETED)
+      .select("name slug isActive status deletedAt")
+      .populate({
+        path: "profile",
+        select: "userId",
+        populate: { path: "avatar", select: "url", match: AVATAR_MATCH },
+      })
+      .lean();
+  },
+
   findPublicSellers(ids) {
     return User.find({ _id: { $in: ids }, ...CAN_SELL })
       .sort({ name: 1 })

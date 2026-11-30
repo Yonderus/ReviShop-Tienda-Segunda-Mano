@@ -1,6 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import swaggerJSDoc from "swagger-jsdoc";
+import { UNAVAILABLE_REASONS } from "../constants/cart.constants.js";
 import { CATEGORY_STATUSES } from "../constants/category.constants.js";
 import { IMAGE_KINDS } from "../constants/image.constants.js";
 import { PRODUCT_CONDITIONS, SALE_STATUSES } from "../constants/product.constants.js";
@@ -63,6 +64,7 @@ export const swaggerSpec = swaggerJSDoc({
       { name: "Ventas", description: "Registro de ventas entre usuarios: el vendedor la registra y el comprador la confirma (la prueba que exigen las valoraciones)" },
       { name: "Preguntas", description: "Preguntas públicas en los anuncios: preguntar, responder (el vendedor, una vez), ocultar, borrar y denunciar" },
       { name: "Valoraciones", description: "Valoraciones ciegas entre comprador y vendedor (72 h, sin edición), respuesta, denuncias y perfil público" },
+      { name: "Carrito", description: "Mi carrito (solo con sesión): disponibilidad y precio recalculados al leerlo, totales generales y por vendedor" },
     ],
     components: {
       securitySchemes: {
@@ -476,6 +478,104 @@ export const swaggerSpec = swaggerJSDoc({
         ShopSellerListResponse: success({ type: "array", items: { $ref: "#/components/schemas/ShopSeller" } }),
         ShopLocationListResponse: success({ type: "array", items: { $ref: "#/components/schemas/ShopLocation" } }),
         ProfileResponse: success({ $ref: "#/components/schemas/Profile" }),
+        CartItemInput: {
+          type: "object",
+          required: ["variantId"],
+          properties: {
+            variantId: objectId,
+            quantity: { type: "integer", minimum: 1, maximum: 99, default: 1, description: "Hoy como mucho 1: cada anuncio es una pieza única" },
+          },
+        },
+        CartQuantityInput: {
+          type: "object",
+          required: ["quantity"],
+          properties: { quantity: { type: "integer", minimum: 1, maximum: 99, example: 1 } },
+        },
+        CartItem: {
+          type: "object",
+          description: "Un artículo del carrito, recalculado contra el catálogo de ahora.",
+          properties: {
+            _id: objectId,
+            variantId: objectId,
+            productId: objectId,
+            quantity: { type: "integer", example: 1 },
+            unitPrice: { type: "number", description: "El precio cuando se añadió", example: 120 },
+            currentPrice: { type: "number", description: "El precio de ahora (el que cuenta)", example: 100 },
+            priceChanged: {
+              type: "object",
+              nullable: true,
+              description: "Si el precio ha cambiado desde que se añadió (solo en los disponibles)",
+              properties: { from: { type: "number", example: 120 }, to: { type: "number", example: 100 } },
+            },
+            available: { type: "boolean" },
+            reason: { type: "string", nullable: true, enum: [...UNAVAILABLE_REASONS, null] },
+            reasonText: { type: "string", nullable: true, example: "Vendido" },
+            maxQuantity: { type: "integer", description: "Unidades que se pueden pedir (0 si no está disponible)", example: 1 },
+            countedQuantity: { type: "integer", description: "Las que cuentan en los totales", example: 1 },
+            quantityLimited: { type: "boolean", description: "Pide más de las que quedan: solo cuentan `maxQuantity`" },
+            subtotal: { type: "number", example: 100 },
+            addedAt: { type: "string", format: "date-time" },
+            product: {
+              type: "object",
+              properties: {
+                title: { type: "string", example: "Raqueta de pádel Bullpadel Vertex" },
+                slug: { type: "string", nullable: true, description: "null si el anuncio ya no está en la tienda" },
+                condition: { type: "string", nullable: true },
+                category: { type: "object", nullable: true, properties: { name: { type: "string" }, slug: { type: "string" } } },
+              },
+            },
+            variant: {
+              type: "object",
+              properties: { label: { type: "string", nullable: true, example: "Talla M" }, status: { type: "string", nullable: true } },
+            },
+            imageUrl: { type: "string", nullable: true },
+            seller: { $ref: "#/components/schemas/CartSeller" },
+          },
+        },
+        CartSeller: {
+          type: "object",
+          description: "El vendedor. Si ya no puede vender: «Usuario de Revishop», sin slug ni avatar. Nunca el email.",
+          properties: {
+            _id: objectId,
+            name: { type: "string", example: "Lucía Martín" },
+            slug: { type: "string", nullable: true },
+            avatarUrl: { type: "string", nullable: true },
+          },
+        },
+        Cart: {
+          type: "object",
+          properties: {
+            _id: objectId,
+            updatedAt: { type: "string", format: "date-time" },
+            items: { type: "array", items: { $ref: "#/components/schemas/CartItem" } },
+            totals: {
+              type: "object",
+              description: "Solo suman los disponibles, con el precio de ahora",
+              properties: {
+                total: { type: "number", example: 245.5 },
+                totalItems: { type: "integer", example: 3 },
+                availableCount: { type: "integer", example: 3 },
+                unavailableCount: { type: "integer", example: 1 },
+                bySeller: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      seller: { $ref: "#/components/schemas/CartSeller" },
+                      itemIds: { type: "array", items: objectId },
+                      subtotal: { type: "number", example: 145.5 },
+                      totalItems: { type: "integer", example: 2 },
+                      availableCount: { type: "integer", example: 2 },
+                      unavailableCount: { type: "integer", example: 1 },
+                    },
+                  },
+                },
+              },
+            },
+            removed: { type: "integer", description: "Solo al quitar los no disponibles: cuántos se han quitado" },
+          },
+        },
+        CartResponse: success({ $ref: "#/components/schemas/Cart" }),
         SaleInput: {
           type: "object",
           required: ["variantId", "buyerEmail"],
@@ -705,6 +805,7 @@ export const swaggerSpec = swaggerJSDoc({
         ProductId: { name: "id", in: "path", required: true, schema: objectId },
         VariantId: { name: "id", in: "path", required: true, schema: objectId },
         SaleId: { name: "id", in: "path", required: true, schema: objectId },
+        CartItemId: { name: "id", in: "path", required: true, description: "El `_id` del artículo del carrito (no el de la variante)", schema: objectId },
         ReviewId: { name: "id", in: "path", required: true, schema: objectId },
         ReportId: { name: "id", in: "path", required: true, schema: objectId },
         QuestionId: { name: "id", in: "path", required: true, schema: objectId },

@@ -75,9 +75,37 @@ export const cartRepository = {
     return deletedCount;
   },
 
-  /** Que se note en `updatedAt` que el carrito ha cambiado. */
-  touch(cartId) {
-    return Cart.updateOne({ _id: cartId }, { $currentDate: { updatedAt: true } });
+  findCartById(cartId) {
+    return Cart.findById(cartId).lean();
+  },
+
+  /**
+   * ⭐ Concurrencia optimista: sube la versión del carrito **solo si** sigue siendo la que conocía el cliente
+   * (`expectedVersion`; sin ella no se comprueba) y no está bloqueado por otro (o el bloqueo es de `lockId` o ya caducó).
+   * Todo en una operación: si dos peticiones con la misma versión llegan a la vez, solo una la sube. true si la ha subido.
+   */
+  async advanceVersion(cartId, { expectedVersion, lockId = null, now = new Date() } = {}) {
+    const notLocked = [{ lockedUntil: null }, { lockedUntil: { $lte: now } }, ...(lockId ? [{ lockId }] : [])];
+    const filter = { _id: cartId, $or: notLocked, ...(expectedVersion !== undefined && { version: expectedVersion }) };
+    const { modifiedCount } = await Cart.updateOne(filter, { $inc: { version: 1 }, $currentDate: { updatedAt: true } });
+    return modifiedCount === 1;
+  },
+
+  /**
+   * ⭐ Concurrencia pesimista: bloquea el carrito durante `ms` para `lockId` **solo si** no está bloqueado (o su bloqueo
+   * caducó), en una operación. Devuelve el carrito bloqueado, o null si otro lo tiene.
+   */
+  lock(cartId, lockId, ms, now = new Date()) {
+    return Cart.findOneAndUpdate(
+      { _id: cartId, $or: [{ lockedUntil: null }, { lockedUntil: { $lte: now } }] },
+      { lockedUntil: new Date(now.getTime() + ms), lockId },
+      { new: true },
+    ).lean();
+  },
+
+  /** Lo libera, solo si el bloqueo sigue siendo de `lockId` (si caducó y lo cogió otro, no se le quita). */
+  unlock(cartId, lockId) {
+    return Cart.updateOne({ _id: cartId, lockId }, { lockedUntil: null, lockId: null });
   },
 
   // ── Lo que hace falta para recalcular ──

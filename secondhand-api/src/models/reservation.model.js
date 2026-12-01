@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { RESERVATION_CLOSE_REASONS, RESERVATION_STATE, RESERVATION_STATES } from "../constants/reservation.constants.js";
+import { LIVE_RESERVATION_STATES, RESERVATION_CLOSE_REASONS, RESERVATION_STATE, RESERVATION_STATES } from "../constants/reservation.constants.js";
 
 /** Lo que se reservó, copiado al pedirla: Mi actividad lo sigue enseñando aunque el anuncio se edite o se borre. */
 const snapshotSchema = new mongoose.Schema(
@@ -71,5 +71,12 @@ reservationSchema.index({ "items.variantId": 1, status: 1 });
 reservationSchema.index({ "items.productId": 1, status: 1 });
 // La caducidad perezosa: las vivas cuyo plazo ya pasó.
 reservationSchema.index({ status: 1, expiresAt: 1 });
+// ⭐ Un comprador no puede tener dos reservas vivas de la misma variante. Lo garantiza Mongo aunque lleguen dos
+// «Pedir reserva» a la vez (índice multikey: una entrada por cada variante de `items`). El service lo comprueba antes
+// para dar un 409 claro. Es la última defensa, por debajo del bloqueo del carrito y de la clave de idempotencia.
+reservationSchema.index(
+  { buyerId: 1, "items.variantId": 1 },
+  { unique: true, partialFilterExpression: { status: { $in: [...LIVE_RESERVATION_STATES] } }, name: "one_live_reservation_per_buyer_variant" },
+);
 
 export const Reservation = mongoose.model("Reservation", reservationSchema);

@@ -548,6 +548,7 @@ export const swaggerSpec = swaggerJSDoc({
           type: "object",
           properties: {
             _id: objectId,
+            version: { type: "integer", example: 7, description: "Sube con cada cambio. Mándala en `If-Match` para no pisar cambios de otra pestaña" },
             updatedAt: { type: "string", format: "date-time" },
             items: { type: "array", items: { $ref: "#/components/schemas/CartItem" } },
             totals: {
@@ -881,6 +882,18 @@ export const swaggerSpec = swaggerJSDoc({
         SaleId: { name: "id", in: "path", required: true, schema: objectId },
         CartItemId: { name: "id", in: "path", required: true, description: "El `_id` del artículo del carrito (no el de la variante)", schema: objectId },
         ReservationId: { name: "id", in: "path", required: true, schema: objectId },
+        IfMatch: {
+          name: "If-Match",
+          in: "header",
+          description: "Concurrencia optimista: la `version` del carrito que conoces. Si ya no es esa, 412 y no se cambia nada. Opcional",
+          schema: { type: "string", example: "7" },
+        },
+        IdempotencyKey: {
+          name: "Idempotency-Key",
+          in: "header",
+          description: "Una clave nueva por cada intento (p. ej. un UUID). Si la misma clave vuelve, se devuelve la misma respuesta sin repetir nada. Opcional",
+          schema: { type: "string", minLength: 8, maxLength: 100, example: "9b2f6c0e-7d1a-4c55-9f0e-2a6e1d3b8c41" },
+        },
         ReviewId: { name: "id", in: "path", required: true, schema: objectId },
         ReportId: { name: "id", in: "path", required: true, schema: objectId },
         QuestionId: { name: "id", in: "path", required: true, schema: objectId },
@@ -932,6 +945,10 @@ export const swaggerSpec = swaggerJSDoc({
           success: false,
           message: "Ya existe un producto con ese título. Prueba con otro",
           errors: [{ field: "title", message: "Ya existe un producto con ese título. Prueba con otro" }],
+        }),
+        PreconditionFailed: errorResponse("Concurrencia optimista: el recurso ya no está en la versión que mandaste en `If-Match`", {
+          success: false,
+          message: "Tu carrito ha cambiado (quizá en otra pestaña). Lo hemos actualizado: revísalo y vuelve a intentarlo",
         }),
       },
     },

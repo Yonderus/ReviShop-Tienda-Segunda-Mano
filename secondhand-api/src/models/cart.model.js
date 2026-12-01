@@ -14,6 +14,13 @@ const cartSchema = new mongoose.Schema(
     // ── Relaciones ──
     // Único: un carrito por usuario. Inmutable: un carrito no pasa a ser de otra persona.
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, unique: true, immutable: true },
+
+    // ── Concurrencia ──
+    // Optimista: sube con cada cambio. El cliente manda la que conoce (`If-Match`); si no coincide, 412.
+    version: { type: Number, default: 0, min: 0 },
+    // Pesimista: mientras se piden las reservas, el carrito está bloqueado hasta `lockedUntil` por `lockId`.
+    lockedUntil: { type: Date, default: null },
+    lockId: { type: String, default: null },
   },
   { collection: "carts", timestamps: true, id: false },
 );

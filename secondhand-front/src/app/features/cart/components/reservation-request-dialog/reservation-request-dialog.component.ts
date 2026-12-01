@@ -10,6 +10,15 @@ import { CartStore } from '../../store/cart.store';
 const MESSAGE_MAX = 300;
 
 /**
+ * Una clave de idempotencia nueva (un UUID). `crypto.randomUUID` solo existe en contextos seguros (https o
+ * localhost); fuera de ellos, una alternativa con `getRandomValues`, que vale igual (solo tiene que ser única).
+ */
+function newIdempotencyKey(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
  * Pedir reserva, en un `<dialog>` nativo (encierra el foco, Escape lo cierra y el fondo no se toca). Enseña lo que se
  * va a pedir a cada vendedor (solo lo disponible) con su subtotal, y deja escribir un mensaje opcional («¿Te va bien
  * el sábado?»). Pedirla no paga nada ni bloquea el anuncio: el vendedor tiene 48 h para aceptarla.
@@ -123,6 +132,8 @@ export class ReservationRequestDialogComponent implements AfterViewInit {
   readonly closed = output<void>();
 
   protected readonly messageMax = MESSAGE_MAX;
+  /** Idempotencia: una clave por intento de envío (ver `submit`). */
+  private idempotencyKey = newIdempotencyKey();
   protected readonly message = signal('');
   protected readonly sending = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -148,10 +159,14 @@ export class ReservationRequestDialogComponent implements AfterViewInit {
     this.error.set(null);
     const groups = this.groups();
     try {
-      const reservations = await this.cart.checkout(groups.length === 1 ? groups[0].seller._id : null, this.message());
+      const reservations = await this.cart.checkout(groups.length === 1 ? groups[0].seller._id : null, this.message(), this.idempotencyKey);
       this.requested.emit(reservations);
       this.close();
     } catch (error) {
+      // Sin respuesta (sin red, tiempo agotado) no se sabe si llegó: el reintento lleva LA MISMA clave, y si ya se
+      // habían creado las reservas, la API devuelve esas en vez de crearlas otra vez. Con una respuesta del servidor
+      // (409, 422…) el intento ya terminó: el siguiente es otro intento, con otra clave.
+      if (!(error instanceof ApiError && (error.kind === 'network' || error.kind === 'timeout'))) this.idempotencyKey = newIdempotencyKey();
       // 409 (ya la pediste), 422 (ya no queda nada disponible), 429: el mensaje de la API, aquí mismo.
       this.error.set(error instanceof ApiError ? (error.errors[0]?.message ?? error.message) : 'No se ha podido pedir la reserva. Inténtalo de nuevo.');
     } finally {

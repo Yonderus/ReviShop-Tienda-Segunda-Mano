@@ -130,7 +130,18 @@ export const reservationService = {
       message: message || null,
       expiresAt: new Date(now.getTime() + RESERVATION_RESPONSE_HOURS * HOUR_MS),
     }));
-    const created = await reservationRepository.createMany(docs);
+    // Una a una: si alguna choca con el índice único (otra petición igual se ha adelantado), se borran las que esta
+    // ya había creado y 409. Todo o nada, sin transacciones.
+    const created = [];
+    try {
+      for (const doc of docs) created.push(await reservationRepository.create(doc));
+    } catch (error) {
+      if (created.length) await reservationRepository.deleteByIds(created.map((reservation) => reservation._id));
+      if (error?.code !== 11000) throw error;
+      const repeatedId = error.keyValue?.["items.variantId"];
+      const repeated = cartItems.find((item) => sameId(item.variantId, repeatedId));
+      throw new ConflictError(RESERVATION_MESSAGES.ALREADY_REQUESTED.replace("{title}", repeated?.product.title ?? "ese artículo"));
+    }
     const details = await reservationRepository.findDetailsByIds(created.map((reservation) => reservation._id));
     return details.map((reservation) => toView(reservation, buyer, now));
   },

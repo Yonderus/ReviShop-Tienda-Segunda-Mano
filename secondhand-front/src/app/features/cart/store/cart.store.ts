@@ -70,14 +70,19 @@ export class CartStore {
     return (this.inFlight = this.fetch().finally(() => (this.inFlight = null)));
   }
 
-  /** Añade una variante. Los errores (ya está, vendido, es tuyo…) los pinta quien lo llama. */
+  /** Añade una variante. Los errores (ya está, vendido, es tuyo…) los pinta quien lo llama; si el carrito cambió, se recarga. */
   async add(variantId: string, quantity = 1): Promise<void> {
-    this.save(await this.service.add(variantId, quantity));
+    try {
+      this.save(await this.service.add(variantId, quantity, this.version()));
+    } catch (error) {
+      await this.recoverFrom(error);
+      throw toApiError(error);
+    }
   }
 
   async updateQuantity(item: CartItem, quantity: number): Promise<void> {
     try {
-      this.save(await this.service.updateQuantity(item._id, quantity));
+      this.save(await this.service.updateQuantity(item._id, quantity, this.version()));
     } catch (error) {
       await this.recoverFrom(error);
       throw toApiError(error);
@@ -88,7 +93,7 @@ export class CartStore {
   async remove(item: CartItem): Promise<void> {
     this.setRemoving(item._id, true);
     try {
-      this.save(await this.service.remove(item._id));
+      this.save(await this.service.remove(item._id, this.version()));
     } catch (error) {
       await this.recoverFrom(error);
       if (!(error instanceof ApiError && error.isNotFound)) throw toApiError(error);
@@ -99,18 +104,24 @@ export class CartStore {
 
   /** Quita los que ya no están disponibles. Devuelve cuántos. */
   async removeUnavailable(): Promise<number> {
-    const cart = await this.service.removeUnavailable();
-    this.save(cart);
-    return cart.removed ?? 0;
+    try {
+      const cart = await this.service.removeUnavailable(this.version());
+      this.save(cart);
+      return cart.removed ?? 0;
+    } catch (error) {
+      await this.recoverFrom(error);
+      throw toApiError(error);
+    }
   }
 
   /**
    * Pedir reserva (de un vendedor, o de todos con `null`): lo reservado sale del carrito, que se guarda tal como lo
    * devuelve la API. Devuelve las reservas creadas. Si falla, se recarga (algo pudo cambiar) y el error sube.
+   * `idempotencyKey`: la misma en un reintento del mismo envío (ver el diálogo).
    */
-  async checkout(sellerId: string | null, message: string): Promise<Reservation[]> {
+  async checkout(sellerId: string | null, message: string, idempotencyKey: string): Promise<Reservation[]> {
     try {
-      const { reservations, cart } = await this.service.checkout(sellerId, message);
+      const { reservations, cart } = await this.service.checkout(sellerId, message, idempotencyKey, this.version());
       this.save(cart);
       return reservations;
     } catch (error) {
@@ -120,7 +131,17 @@ export class CartStore {
   }
 
   async clear(): Promise<void> {
-    this.save(await this.service.clear());
+    try {
+      this.save(await this.service.clear(this.version()));
+    } catch (error) {
+      await this.recoverFrom(error);
+      throw toApiError(error);
+    }
+  }
+
+  /** La versión del carrito que conocemos (para `If-Match`). */
+  private version(): number | undefined {
+    return this._cart()?.version;
   }
 
   private async fetch(): Promise<void> {
@@ -146,9 +167,12 @@ export class CartStore {
     this._error.set(null);
   }
 
-  /** Un 404 o un 422 significa que el carrito ha cambiado por otro lado (otra pestaña, el vendedor): se recarga. */
+  /**
+   * El carrito ha cambiado por otro lado y hay que enseñar el de verdad: 404 o 422 (lo quitó otra pestaña, el vendedor
+   * lo vendió), 412 (concurrencia optimista: la versión ya no era esa) o 409 (ya está, o un checkout lo tiene bloqueado).
+   */
   private async recoverFrom(error: unknown): Promise<void> {
-    if (error instanceof ApiError && (error.isNotFound || error.status === 422)) await this.load(true);
+    if (error instanceof ApiError && [404, 409, 412, 422].includes(error.status)) await this.load(true);
   }
 
   private setRemoving(id: string, removing: boolean): void {

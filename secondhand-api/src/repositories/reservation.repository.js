@@ -15,8 +15,13 @@ const PARTIES_POPULATE = [party("buyerId"), party("sellerId")];
 const LIVE = { status: { $in: [...LIVE_RESERVATION_STATES] } };
 
 export const reservationRepository = {
-  createMany(docs) {
-    return Reservation.insertMany(docs);
+  create(doc) {
+    return Reservation.create(doc);
+  },
+
+  /** Deshacer las recién creadas (si otra de la misma petición choca con el índice único). */
+  deleteByIds(ids) {
+    return Reservation.deleteMany({ _id: { $in: ids } });
   },
 
   findRawById(id) {

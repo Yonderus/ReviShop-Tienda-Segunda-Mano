@@ -74,6 +74,8 @@ export interface CartTotals {
 
 export interface Cart {
   _id: string;
+  /** Sube con cada cambio. Se manda en `If-Match` para no pisar lo que se haya cambiado en otra pestaña. */
+  version: number;
   updatedAt: string;
   items: CartItem[];
   totals: CartTotals;

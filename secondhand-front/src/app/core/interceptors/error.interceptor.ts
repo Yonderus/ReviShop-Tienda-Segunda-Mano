@@ -33,6 +33,7 @@ const MESSAGES = {
   tooMany: 'Demasiados intentos. Prueba de nuevo dentro de unos minutos.',
   notFound: 'No hemos encontrado lo que buscabas.',
   conflict: 'Ya existe un registro con esos datos.',
+  changed: 'Esto ha cambiado mientras lo mirabas. Lo hemos actualizado: revísalo y vuelve a intentarlo.',
   tooLarge: 'Lo que intentas enviar es demasiado grande.',
   unsupported: 'El formato de lo que intentas enviar no está soportado.',
   unavailable: 'El servicio no está disponible en este momento. Inténtalo de nuevo en unos segundos.',
@@ -67,6 +68,8 @@ function fromHttpError(error: HttpErrorResponse): ApiError {
   if (status === 404) return new ApiError('http', MESSAGES.notFound, status);
   // Hay 409 de varios tipos (título repetido, registro en la papelera…): el mensaje del backend es el preciso.
   if (status === 409) return new ApiError('http', failure?.message ?? MESSAGES.conflict, status, errors);
+  // 412: concurrencia optimista (el carrito cambió en otra pestaña). La API dice qué ha pasado.
+  if (status === 412) return new ApiError('http', failure?.message ?? MESSAGES.changed, status);
   // 413 (más de 100 KB), 415 (charset o compresión) y 503 (sin base de datos): la API explica qué pasa.
   if (status === 413) return new ApiError('http', failure?.message ?? MESSAGES.tooLarge, status);
   if (status === 415) return new ApiError('http', failure?.message ?? MESSAGES.unsupported, status);

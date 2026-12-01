@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import {
+  CART_LOCK_MS,
   CART_MAX_ITEMS,
   CART_MESSAGES,
   CART_UNITS_PER_LISTING,
@@ -10,7 +12,7 @@ import { USER_STATUS } from "../constants/user.constants.js";
 import { cartRepository } from "../repositories/cart.repository.js";
 import { productRepository } from "../repositories/product.repository.js";
 import { productVariantRepository } from "../repositories/productVariant.repository.js";
-import { ConflictError, NotFoundError, ValidationError } from "../utils/AppError.js";
+import { ConflictError, NotFoundError, PreconditionFailedError, ValidationError } from "../utils/AppError.js";
 import { variantLabelOf } from "../utils/productVariant.utils.js";
 import { publicAuthor } from "../utils/publicAuthor.js";
 import { reservationService } from "./reservation.service.js";
@@ -167,19 +169,36 @@ async function recalculateOne(item, user) {
 /** El 422 de una cantidad que no cabe, con las unidades que quedan. */
 const tooManyUnits = (units) => ValidationError.forField("quantity", CART_MESSAGES.TOO_MANY_UNITS.replace("{units}", units));
 
+
+/**
+ * ⭐ Antes de escribir: sube la versión del carrito **solo si** sigue siendo `expectedVersion` (la que conocía el
+ * cliente; sin ella no se comprueba) y no lo tiene bloqueado otro (concurrencia optimista + respeto al bloqueo
+ * pesimista del checkout). Si no se puede, se dice por qué:
+ * - bloqueado por un checkout en marcha → 409 «Ya se están enviando tus reservas»;
+ * - otra versión (lo cambiaste en otra pestaña) → 412 «Tu carrito ha cambiado».
+ * Se llama después de validar: un 422 no gasta versión.
+ */
+async function commit(cart, expectedVersion, { lockId = null } = {}) {
+  const now = new Date();
+  if (await cartRepository.advanceVersion(cart._id, { expectedVersion, lockId, now })) return;
+  const current = await cartRepository.findCartById(cart._id);
+  if (current?.lockedUntil > now && current.lockId !== lockId) throw new ConflictError(CART_MESSAGES.LOCKED);
+  throw new PreconditionFailedError(CART_MESSAGES.CHANGED);
+}
+
 export const cartService = {
-  /** ⭐ El carrito del usuario (se crea si no tiene), recalculado y con sus totales. */
+  /** ⭐ El carrito del usuario (se crea si no tiene), recalculado, con sus totales y su `version`. */
   async find(user) {
     const cart = await cartRepository.findOrCreateByUser(user.id);
     const items = await recalculate(cart, user);
-    return { _id: cart._id, updatedAt: cart.updatedAt, items, totals: totals(items) };
+    return { _id: cart._id, version: cart.version ?? 0, updatedAt: cart.updatedAt, items, totals: totals(items) };
   },
 
   /**
    * Añade una variante. Tiene que poder comprarse (si no, 422 en `variantId` con el motivo), no estar ya (409), caber
    * (`CART_MAX_ITEMS`) y pedir como mucho las unidades que hay (422 en `quantity`). Se guarda el precio de ahora.
    */
-  async addItem(user, { variantId, quantity = 1 }) {
+  async addItem(user, { variantId, quantity = 1 }, expectedVersion) {
     const cart = await cartRepository.findOrCreateByUser(user.id);
     // Las borradas ya no existen para quien compra (el plugin las oculta): 404.
     const variant = await productVariantRepository.findById(variantId);
@@ -194,67 +213,90 @@ export const cartService = {
     if ((await cartRepository.countItems(cart._id)) >= CART_MAX_ITEMS) throw new ConflictError(CART_MESSAGES.FULL);
     if (quantity > view.maxQuantity) throw tooManyUnits(view.maxQuantity);
 
+    await commit(cart, expectedVersion);
+    let created;
     try {
-      await cartRepository.createItem({ ...item, cartId: cart._id, unitPrice: view.currentPrice });
+      created = await cartRepository.createItem({ ...item, cartId: cart._id, unitPrice: view.currentPrice });
     } catch (error) {
-      // Dos «Añadir» a la vez: el índice único deja pasar uno.
+      // Dos «Añadir» de lo mismo a la vez: el índice único deja pasar uno.
       if (error?.code === 11000) throw new ConflictError(CART_MESSAGES.ALREADY_IN_CART);
       throw error;
     }
-    await cartRepository.touch(cart._id);
+    // Contar antes y escribir después deja un hueco: dos «Añadir» distintos a la vez con 49 artículos darían 51. Se
+    // vuelve a contar y, si se ha pasado, se deshace (compensación).
+    if ((await cartRepository.countItems(cart._id)) > CART_MAX_ITEMS) {
+      await cartRepository.deleteItems(cart._id, [created._id]);
+      throw new ConflictError(CART_MESSAGES.FULL);
+    }
     return this.find(user);
   },
 
   /** Cambia la cantidad de un artículo tuyo. Si ya no está disponible o no caben tantas, 422 en `quantity`. */
-  async updateQuantity(user, itemId, quantity) {
+  async updateQuantity(user, itemId, quantity, expectedVersion) {
     const cart = await cartRepository.findOrCreateByUser(user.id);
     const item = await cartRepository.findItem(cart._id, itemId);
     if (!item) throw new NotFoundError(CART_MESSAGES.ITEM_NOT_FOUND);
     const view = await recalculateOne(item, user);
     if (!view.available) throw ValidationError.forField("quantity", view.reasonText);
     if (quantity > view.maxQuantity) throw tooManyUnits(view.maxQuantity);
+    await commit(cart, expectedVersion);
     if (!(await cartRepository.updateItemQuantity(cart._id, itemId, quantity))) throw new NotFoundError(CART_MESSAGES.ITEM_NOT_FOUND);
-    await cartRepository.touch(cart._id);
     return this.find(user);
   },
 
   /** Quita un artículo tuyo (el de otro carrito no existe para ti: 404). */
-  async removeItem(user, itemId) {
+  async removeItem(user, itemId, expectedVersion) {
     const cart = await cartRepository.findOrCreateByUser(user.id);
+    if (!(await cartRepository.findItem(cart._id, itemId))) throw new NotFoundError(CART_MESSAGES.ITEM_NOT_FOUND);
+    await commit(cart, expectedVersion);
     if (!(await cartRepository.deleteItems(cart._id, [itemId]))) throw new NotFoundError(CART_MESSAGES.ITEM_NOT_FOUND);
-    await cartRepository.touch(cart._id);
     return this.find(user);
   },
 
   /** Quita de una vez lo que ya no está disponible. `removed`: cuántos. */
-  async removeUnavailable(user) {
+  async removeUnavailable(user, expectedVersion) {
     const cart = await cartRepository.findOrCreateByUser(user.id);
     const unavailable = (await recalculate(cart, user)).filter((item) => !item.available).map((item) => item._id);
-    const removed = unavailable.length ? await cartRepository.deleteItems(cart._id, unavailable) : 0;
-    if (removed) await cartRepository.touch(cart._id);
+    let removed = 0;
+    if (unavailable.length) {
+      await commit(cart, expectedVersion);
+      removed = await cartRepository.deleteItems(cart._id, unavailable);
+    }
     return { ...(await this.find(user)), removed };
   },
 
   /**
    * ⭐ «Pedir reserva»: lo **disponible** del carrito (de un vendedor con `sellerId`, o de todos) pasa a reservas
    * `pending`, una por vendedor, y sale del carrito. Lo no disponible se queda. Si no hay nada que reservar, 422.
-   * Devuelve las reservas creadas y el carrito como queda.
+   *
+   * **Concurrencia pesimista:** mientras se hace, el carrito está **bloqueado** (CART_LOCK_MS como mucho): un segundo
+   * «Pedir reserva» a la vez (doble clic, otra pestaña) recibe 409 en vez de crear reservas repetidas, y nadie puede
+   * añadir ni quitar artículos a mitad. El bloqueo se libera al terminar, vaya bien o mal.
    */
-  async checkout(user, { sellerId, message } = {}) {
+  async checkout(user, { sellerId, message } = {}, expectedVersion) {
     const cart = await cartRepository.findOrCreateByUser(user.id);
-    const chosen = (await recalculate(cart, user)).filter((item) => item.available && (!sellerId || item.seller._id === sellerId));
-    if (!chosen.length) throw new ValidationError(RESERVATION_MESSAGES.NOTHING_TO_RESERVE);
+    const lockId = randomUUID();
+    const locked = await cartRepository.lock(cart._id, lockId, CART_LOCK_MS);
+    if (!locked) throw new ConflictError(CART_MESSAGES.LOCKED);
+    try {
+      if (expectedVersion !== undefined && locked.version !== expectedVersion) throw new PreconditionFailedError(CART_MESSAGES.CHANGED);
+      const chosen = (await recalculate(cart, user)).filter((item) => item.available && (!sellerId || item.seller._id === sellerId));
+      if (!chosen.length) throw new ValidationError(RESERVATION_MESSAGES.NOTHING_TO_RESERVE);
 
-    const reservations = await reservationService.createFromCart(user, chosen, message);
-    await cartRepository.deleteItems(cart._id, chosen.map((item) => item._id));
-    await cartRepository.touch(cart._id);
-    return { reservations, cart: await this.find(user) };
+      const reservations = await reservationService.createFromCart(user, chosen, message);
+      await commit(cart, undefined, { lockId });
+      await cartRepository.deleteItems(cart._id, chosen.map((item) => item._id));
+      return { reservations, cart: await this.find(user) };
+    } finally {
+      await cartRepository.unlock(cart._id, lockId);
+    }
   },
 
   /** Vacía el carrito. */
-  async clear(user) {
+  async clear(user, expectedVersion) {
     const cart = await cartRepository.findOrCreateByUser(user.id);
-    if (await cartRepository.clear(cart._id)) await cartRepository.touch(cart._id);
+    await commit(cart, expectedVersion);
+    await cartRepository.clear(cart._id);
     return this.find(user);
   },
 };

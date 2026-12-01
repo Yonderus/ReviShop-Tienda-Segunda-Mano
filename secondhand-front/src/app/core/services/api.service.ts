@@ -31,6 +31,8 @@ export interface ApiRequestOptions {
   skipAuthRedirect?: boolean;
   /** Límite de espera de esta petición (ver REQUEST_TIMEOUT_MS). Por defecto, el general. */
   timeoutMs?: number;
+  /** Cabeceras propias de esta petición (p. ej. `If-Match` o `Idempotency-Key`). */
+  headers?: Record<string, string>;
 }
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -66,6 +68,7 @@ export class ApiService {
 
     const request$ = this.http.request<ApiSuccess<T> | null>(method, `${this.baseUrl}${path}`, {
       body,
+      headers: options.headers,
       params: this.buildParams(options.params),
       context: this.buildContext(options),
     });

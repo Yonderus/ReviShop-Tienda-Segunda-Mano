@@ -36,6 +36,12 @@ export const UNAVAILABLE_REASON_LABELS = Object.freeze({
   [UNAVAILABLE_REASON.NO_STOCK]: "Sin unidades",
 });
 
+/**
+ * Bloqueo pesimista del carrito mientras se piden las reservas: cuánto dura como mucho. Se libera al terminar; si el
+ * proceso se cae a mitad, caduca solo y el carrito no se queda bloqueado para siempre.
+ */
+export const CART_LOCK_MS = 15_000;
+
 /** Añadir al carrito, por usuario: cada intento carga la variante, su producto y su vendedor. */
 export const CART_RATE_LIMIT = Object.freeze({ WINDOW_MS: 60 * 60 * 1000, PER_USER: 60 });
 
@@ -47,4 +53,9 @@ export const CART_MESSAGES = Object.freeze({
   // `{units}` se sustituye por las unidades que quedan.
   TOO_MANY_UNITS: "Solo hay {units} unidad disponible",
   TOO_MANY: "Has añadido demasiadas cosas al carrito seguidas. Prueba de nuevo dentro de un rato",
+  // Concurrencia optimista: el `If-Match` del cliente ya no es la versión del carrito.
+  CHANGED: "Tu carrito ha cambiado (quizá en otra pestaña). Lo hemos actualizado: revísalo y vuelve a intentarlo",
+  // Concurrencia pesimista: el carrito está bloqueado mientras se piden las reservas.
+  LOCKED: "Ya se están enviando tus reservas. Espera un momento",
+  BAD_VERSION: "If-Match debe ser la versión del carrito (un número)",
 });

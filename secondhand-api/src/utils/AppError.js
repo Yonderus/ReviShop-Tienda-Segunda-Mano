@@ -47,6 +47,16 @@ export class ConflictError extends AppError {
   }
 }
 
+/**
+ * 412: la petición traía una condición (`If-Match` con la versión que conocía el cliente) que ya no se cumple: alguien
+ * ha cambiado el recurso entre medias (concurrencia optimista).
+ */
+export class PreconditionFailedError extends AppError {
+  constructor(message = "El recurso ha cambiado", errors) {
+    super(412, message, errors);
+  }
+}
+
 export class PayloadTooLargeError extends AppError {
   constructor(message = "El cuerpo de la petición es demasiado grande", errors) {
     super(413, message, errors);

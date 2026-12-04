@@ -12,13 +12,21 @@ const WORDS = ['', 'Muy mal', 'Mal', 'Normal', 'Bien', 'Muy bien'];
   selector: 'app-star-input',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // El radio está escondido: el foco del teclado se pinta en la estrella (su label), igual que el `:focus-visible`
+  // global. Con la clase de Tailwind `has-[:focus-visible]:…` el build descartaba la regla y no se veía.
+  styles: `
+    label:has(:focus-visible) {
+      outline: 2px solid rgb(var(--color-primary-500));
+      outline-offset: 2px;
+    }
+  `,
   template: `
     <fieldset [attr.aria-describedby]="describedBy() || null">
       <legend class="text-sm font-medium text-ink" [class.sr-only]="hideLegend()">{{ legend() }}</legend>
       <div class="mt-1 flex items-center gap-2">
         <div class="flex">
           @for (star of stars; track star) {
-            <label class="cursor-pointer rounded-md p-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500">
+            <label class="cursor-pointer rounded-md p-0.5">
               <input
                 type="radio"
                 class="sr-only"

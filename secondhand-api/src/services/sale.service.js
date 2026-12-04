@@ -8,6 +8,7 @@ import {
   SALE_ROLE,
   SALE_STATE,
 } from "../constants/sale.constants.js";
+import { DAY_MS, HOUR_MS } from "../constants/time.constants.js";
 import { imageRepository } from "../repositories/image.repository.js";
 import { productRepository } from "../repositories/product.repository.js";
 import { productVariantRepository } from "../repositories/productVariant.repository.js";
@@ -18,6 +19,7 @@ import { saleRepository } from "../repositories/sale.repository.js";
 import { userRepository } from "../repositories/user.repository.js";
 import { isAdmin } from "../utils/access.js";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../utils/AppError.js";
+import { sameId } from "../utils/ids.js";
 import { paginationOf, skipFor } from "../utils/pagination.js";
 import { variantLabelOf } from "../utils/productVariant.utils.js";
 import { productService } from "./product.service.js";
@@ -25,10 +27,6 @@ import { assertNoAcceptedReservation, expireOverdueReservations } from "./reserv
 import { toOwnReview, toPublicReview } from "./review.service.js";
 import { userService } from "./user.service.js";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const HOUR_MS = 60 * 60 * 1000;
-
-const sameId = (a, b) => String(a) === String(b);
 
 /** El comprador, o el MISMO 422 exista o no la cuenta (así registrar una venta no sirve para averiguar emails). */
 async function findBuyer(email) {
@@ -95,7 +93,7 @@ function reviewsView(reviews, actor, now, otherParty) {
  * qué puede hacer con ella ahora. Así el front no repite las reglas. `reviews`: las de esta venta.
  */
 function toView(sale, actor, now, reviews = []) {
-  const role = sameId(sale.sellerId?._id ?? sale.sellerId, actor.id) ? SALE_ROLE.SELLER : SALE_ROLE.BUYER;
+  const role = sameId(sale.sellerId, actor.id) ? SALE_ROLE.SELLER : SALE_ROLE.BUYER;
   const pending = sale.status === SALE_STATE.PENDING;
   const party = (user) => (user && user.name ? { _id: user._id, name: user.name, slug: user.slug } : null);
   const other = party(role === SALE_ROLE.SELLER ? sale.buyerId : sale.sellerId);

@@ -1,13 +1,13 @@
 import { QUESTION_MESSAGES } from "../constants/question.constants.js";
+import { MINUTE_MS } from "../constants/time.constants.js";
 import { productRepository } from "../repositories/product.repository.js";
 import { questionRepository } from "../repositories/question.repository.js";
 import { shopRepository } from "../repositories/shop.repository.js";
 import { isOwnerOrAdmin } from "../utils/access.js";
 import { ConflictError, ForbiddenError, NotFoundError } from "../utils/AppError.js";
+import { sameId } from "../utils/ids.js";
 import { publicAuthor } from "../utils/publicAuthor.js";
 
-const sameId = (a, b) => String(a) === String(b);
-const MINUTE_MS = 60 * 1000;
 
 /**
  * Una pregunta tal como se enseña. `viewer` decide lo que puede hacer con ella (lo calcula la API para que el front
@@ -16,7 +16,7 @@ const MINUTE_MS = 60 * 1000;
  */
 function toView(question, viewer) {
   const isSellerOrAdmin = Boolean(viewer) && isOwnerOrAdmin(viewer, question.sellerId);
-  const isAsker = Boolean(viewer) && sameId(question.askerId?._id ?? question.askerId, viewer.id);
+  const isAsker = Boolean(viewer) && sameId(question.askerId, viewer.id);
   return {
     _id: question._id,
     text: question.text,

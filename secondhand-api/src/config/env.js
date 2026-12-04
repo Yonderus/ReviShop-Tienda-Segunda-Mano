@@ -19,8 +19,6 @@ const envSchema = z.object({
     .string()
     .regex(/^\d+(ms|s|m|h|d|w|y)$/, "JWT_ACCESS_EXPIRES_IN debe ser un número con unidad: 15m, 1h, 7d…")
     .default("15m"),
-  // La duración de antes, cuando había un solo token. Ya no se usa (ver el aviso de abajo).
-  JWT_EXPIRES_IN: z.string().optional(),
   // Refresh token: cuántos días vale cada uno, el tope de una sesión desde el login (rotar no lo alarga) y el margen
   // en el que reutilizar uno recién rotado no cuenta como robo (dos pestañas refrescando a la vez).
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number({ error: "REFRESH_TOKEN_TTL_DAYS debe ser un número" }).int().positive().default(7),
@@ -61,11 +59,3 @@ export const env = Object.freeze({
   /** Lo que dura el access token. */
   accessTokenExpiresIn: parsed.data.JWT_ACCESS_EXPIRES_IN,
 });
-
-// Un .env de antes de los dos tokens: se avisa en vez de usarla (un access de 1 día anularía la ventaja del refresh).
-if (parsed.data.JWT_EXPIRES_IN && !process.env.JWT_ACCESS_EXPIRES_IN) {
-  console.warn(
-    `JWT_EXPIRES_IN ya no se usa: el access token dura JWT_ACCESS_EXPIRES_IN (${env.accessTokenExpiresIn}) y el front lo ` +
-      "renueva solo con el refresh token. Quita JWT_EXPIRES_IN del .env (o pon JWT_ACCESS_EXPIRES_IN si quieres otra duración).",
-  );
-}

@@ -131,27 +131,32 @@ flowchart LR
 | `services/` | **Las reglas de negocio**, la propiedad (*¿es suyo?*) y la **integridad referencial** |
 | `repositories/` | Lo único que toca Mongo: consultas, `populate` y proyecciones |
 | `models/` | Esquemas, relaciones y los plugins `softDelete` y `slug` |
-| `constants/` · `utils/` | Valores fijos y funciones sin base de datos: `jwt`, `refreshToken`, `sessionCookie`, `password`, `access`, `publicAuthor`, `slugify`, `url`… |
+| `constants/` · `utils/` | Valores fijos y funciones sin base de datos: `jwt`, `refreshToken`, `sessionCookie`, `password`, `access`, `publicAuthor` (y `publicParty`), `ids`, `money`, `slugify`, `url`… |
 
 ```
 src/
-├── config/          env.js (entorno validado) · db.js · swagger.js
+├── config/          env.js (entorno validado) · db.js · swagger.js (info, etiquetas y seguridad)
+│   └── swagger/     schemas · parameters · responses · helpers (los componentes de Swagger)
 ├── constants/       auth · category · image · product · role · user · sale · review · question · cart · reservation
-├── middlewares/     auth · admin · origin · rateLimit · validate
+│                    · idempotency · time (MINUTE_MS, HOUR_MS, DAY_MS)
+├── middlewares/     auth · admin · origin · rateLimit · validate · idempotency
 ├── models/          role · user · profile · category · product · productVariant · image · revokedToken · refreshToken
-│                    · sale · review · report · question · cart · cartItem · reservation
+│                    · sale · review · report · question · cart · cartItem · reservation · idempotencyKey
 │   └── plugins/     softDelete.plugin.js · slug.plugin.js
 ├── repositories/    uno por modelo
 ├── services/        auth · refreshToken · profile · user · role · category · product · productVariant · shop
-│                    · sale · review · report · question · cart · reservation
+│                    · sale · review · report · question · cart · reservation · idempotency
 │                    · productStatus · reservationHold (sin dependencias de otros services: los usan todos)
 ├── controllers/     auth · profile · user · role · category · product · productVariant · shop · sale · review · question
 │                    · cart · reservation
 ├── routes/          auth · profile · user (+ /sellers) · role · category · product · productVariant · shop
 │                    · sale (+ /me) · review · report · question · cart · reservation
 ├── validators/      schemas Zod de entrada (+ common.validator.js)
-├── utils/           AppError · errorHandler · response · jwt · refreshToken · sessionCookie · password · access · publicAuthor · slugify · url…
-├── seed.js
+├── utils/           AppError · errorHandler · response · jwt · refreshToken · sessionCookie · password · access · publicAuthor
+│                    · ids (sameId) · money · slugify · url…
+├── seed/            los datos del seed: catalog.data.js (roles, usuarios, categorías, productos)
+│                    · activity.data.js (ventas, valoraciones, preguntas)
+├── seed.js          los pasos del seed, en orden de dependencias
 └── server.js
 ```
 

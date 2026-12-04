@@ -10,9 +10,9 @@ import { questionRepository } from "../repositories/question.repository.js";
 import { reportRepository } from "../repositories/report.repository.js";
 import { reviewRepository } from "../repositories/review.repository.js";
 import { ConflictError, ForbiddenError, NotFoundError } from "../utils/AppError.js";
+import { sameId } from "../utils/ids.js";
 import { paginationOf, skipFor } from "../utils/pagination.js";
 
-const sameId = (a, b) => String(a) === String(b);
 const person = (user) => (user?.name ? { name: user.name, slug: user.slug } : null);
 
 /** Lo denunciado, tal como lo ve el admin: el contenido completo, quién lo escribió, a quién y si ya está oculto. */

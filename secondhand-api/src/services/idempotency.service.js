@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
 import { IDEMPOTENCY_MESSAGES, IDEMPOTENCY_STATE, IDEMPOTENCY_TTL_HOURS } from "../constants/idempotency.constants.js";
+import { HOUR_MS } from "../constants/time.constants.js";
 import { idempotencyRepository } from "../repositories/idempotency.repository.js";
 import { ConflictError, ValidationError } from "../utils/AppError.js";
-
-const HOUR_MS = 60 * 60 * 1000;
 
 /** La huella de una petición: misma ruta y mismo cuerpo dan la misma. */
 export const requestHashOf = (route, body) => createHash("sha256").update(`${route}\n${JSON.stringify(body ?? {})}`).digest("hex");

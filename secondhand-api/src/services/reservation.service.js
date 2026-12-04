@@ -7,12 +7,15 @@ import {
   RESERVATION_ROLE,
   RESERVATION_STATE,
 } from "../constants/reservation.constants.js";
+import { DAY_MS, HOUR_MS } from "../constants/time.constants.js";
 import { reservationRepository } from "../repositories/reservation.repository.js";
 import { userRepository } from "../repositories/user.repository.js";
 import { isAdmin } from "../utils/access.js";
 import { ConflictError, ForbiddenError, NotFoundError } from "../utils/AppError.js";
+import { sameId } from "../utils/ids.js";
+import { money } from "../utils/money.js";
 import { paginationOf, skipFor } from "../utils/pagination.js";
-import { publicAuthor } from "../utils/publicAuthor.js";
+import { publicParty } from "../utils/publicAuthor.js";
 import { expireOverdueReservations, holdVariants, releaseVariants } from "./reservationHold.service.js";
 import { saleService } from "./sale.service.js";
 import { userService } from "./user.service.js";
@@ -28,16 +31,7 @@ import { userService } from "./user.service.js";
  * solicitudes de esas variantes.
  */
 
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
-const sameId = (a, b) => String(a?._id ?? a) === String(b?._id ?? b);
 const variantIdsOf = (reservation) => reservation.items.map((item) => item.variantId);
-
-/** Una de las partes: nombre, enlace y foto si su cuenta sigue en pie; si no, «Usuario de Revishop». Nunca el email. */
-function partyView(user) {
-  const { name, slug } = publicAuthor(user);
-  return { _id: user?._id ?? null, name, slug, avatarUrl: slug ? (user.profile?.avatar?.url ?? null) : null };
-}
 
 /**
  * ⭐ Una reserva vista por una de sus partes, con lo que puede hacer (`can`): así el front no repite las reglas.
@@ -54,8 +48,8 @@ function toView(reservation, actor, now) {
     _id: reservation._id,
     status: reservation.status,
     role,
-    buyer: partyView(reservation.buyerId),
-    seller: partyView(reservation.sellerId),
+    buyer: publicParty(reservation.buyerId),
+    seller: publicParty(reservation.sellerId),
     items: reservation.items.map(({ variantId, productId, quantity, unitPrice, snapshot }) => ({ variantId, productId, quantity, unitPrice, ...snapshot })),
     total: reservation.total,
     totalItems: reservation.totalItems,
@@ -125,7 +119,7 @@ export const reservationService = {
         unitPrice: item.currentPrice,
         snapshot: { title: item.product.title, slug: item.product.slug, variantLabel: item.variant.label, imageUrl: item.imageUrl },
       })),
-      total: Math.round(items.reduce((sum, item) => sum + item.subtotal, 0) * 100) / 100,
+      total: money(items.reduce((sum, item) => sum + item.subtotal, 0)),
       totalItems: items.reduce((sum, item) => sum + item.countedQuantity, 0),
       message: message || null,
       expiresAt: new Date(now.getTime() + RESERVATION_RESPONSE_HOURS * HOUR_MS),

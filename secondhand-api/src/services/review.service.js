@@ -8,11 +8,11 @@ import { reviewRepository } from "../repositories/review.repository.js";
 import { saleRepository } from "../repositories/sale.repository.js";
 import { userRepository } from "../repositories/user.repository.js";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../utils/AppError.js";
+import { sameId } from "../utils/ids.js";
 import { paginationOf, skipFor } from "../utils/pagination.js";
 import { publicAuthor } from "../utils/publicAuthor.js";
 import { questionService } from "./question.service.js";
 
-const sameId = (a, b) => String(a) === String(b);
 const round1 = (value) => (value === null || value === undefined ? null : Math.round(value * 10) / 10);
 
 /**

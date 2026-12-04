@@ -154,7 +154,7 @@ router.get("/:id", adminOnly, validate({ params: idParamsSchema }), getUserById)
  *     tags: [Usuarios]
  *     summary: Crear un usuario
  *     security: [{ cookieAuth: [] }]
- *     description: La contraseña se guarda con hash bcrypt y no sale nunca en las respuestas. Nace en estado pending salvo que se envíe otro.
+ *     description: La contraseña se guarda con hash Argon2id y no sale nunca en las respuestas. Nace en estado pending salvo que se envíe otro.
  *     requestBody:
  *       required: true
  *       content: { application/json: { schema: { $ref: '#/components/schemas/UserInput' } } }

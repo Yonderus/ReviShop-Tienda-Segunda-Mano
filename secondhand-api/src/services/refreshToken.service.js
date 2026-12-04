@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { env } from "../config/env.js";
 import { AUTH_MESSAGES, REFRESH_REVOKE_REASON } from "../constants/auth.constants.js";
+import { DAY_MS } from "../constants/time.constants.js";
 import { refreshTokenRepository } from "../repositories/refreshToken.repository.js";
 import { userRepository } from "../repositories/user.repository.js";
 import { ConflictError, UnauthorizedError } from "../utils/AppError.js";
@@ -18,8 +19,6 @@ import { userService } from "./user.service.js";
  *
  * Este service no sabe nada de cookies ni del access token: eso es del auth.service y del controller.
  */
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const minDate = (a, b) => (a < b ? a : b);
 const trimUserAgent = (userAgent) => (userAgent ? String(userAgent).slice(0, 300) : null);

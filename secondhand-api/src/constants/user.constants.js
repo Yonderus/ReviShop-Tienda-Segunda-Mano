@@ -6,6 +6,9 @@ export const USER_STATUS = Object.freeze({
 });
 export const USER_STATUSES = Object.freeze(Object.values(USER_STATUS));
 
+/** Cómo sale alguien cuya cuenta ya no está en pie (suspendida, desactivada o borrada): sin enlace ni foto. */
+export const FORMER_USER_NAME = "Usuario de Revishop";
+
 /**
  * Datos del perfil (colección `profiles`), no de la cuenta. El service de usuarios los separa de los de
  * `User` al crear y editar, y la migración los mueve de los usuarios antiguos a su perfil.

@@ -8,13 +8,14 @@ import {
   UNAVAILABLE_REASON_LABELS,
 } from "../constants/cart.constants.js";
 import { RESERVATION_MESSAGES } from "../constants/reservation.constants.js";
-import { USER_STATUS } from "../constants/user.constants.js";
 import { cartRepository } from "../repositories/cart.repository.js";
 import { productRepository } from "../repositories/product.repository.js";
 import { productVariantRepository } from "../repositories/productVariant.repository.js";
 import { ConflictError, NotFoundError, PreconditionFailedError, ValidationError } from "../utils/AppError.js";
+import { sameId } from "../utils/ids.js";
+import { money } from "../utils/money.js";
 import { variantLabelOf } from "../utils/productVariant.utils.js";
-import { publicAuthor } from "../utils/publicAuthor.js";
+import { isActiveAccount, publicParty } from "../utils/publicAuthor.js";
 import { reservationService } from "./reservation.service.js";
 import { expireOverdueReservations } from "./reservationHold.service.js";
 
@@ -23,14 +24,6 @@ import { expireOverdueReservations } from "./reservationHold.service.js";
  * carrito lo puede comprar otra persona. Por eso, cada vez que se lee, se vuelve a comprobar cada artículo contra el
  * catálogo (`recalculate`): si sigue a la venta, su precio actual y cuántas unidades quedan.
  */
-
-const sameId = (a, b) => String(a) === String(b);
-
-/** Dinero con dos decimales, sin arrastrar errores de coma flotante (0.1 + 0.2). */
-const money = (amount) => Math.round(amount * 100) / 100;
-
-/** ¿Puede vender ahora mismo? Existe, no está borrado, está activo y no suspendido (como `userService.assertCanSell`). */
-const sellerCanSell = (seller) => Boolean(seller) && !seller.deletedAt && seller.isActive && seller.status !== USER_STATUS.SUSPENDED;
 
 /** El precio de una variante: el suyo o, si no tiene, el del producto. */
 export const currentPriceOf = (variant, product) => variant.price ?? product.basePrice;
@@ -55,18 +48,11 @@ export function availabilityOf({ variant, product, seller }, user) {
   if (!variant || !product || variant.deletedAt || product.deletedAt) return no(UNAVAILABLE_REASON.DELETED);
   if (!variant.isActive || !product.isActive) return no(UNAVAILABLE_REASON.INACTIVE);
   if (sameId(product.sellerId, user.id)) return no(UNAVAILABLE_REASON.OWN);
-  if (!sellerCanSell(seller)) return no(UNAVAILABLE_REASON.SELLER_UNAVAILABLE);
+  if (!isActiveAccount(seller)) return no(UNAVAILABLE_REASON.SELLER_UNAVAILABLE);
   if (variant.status === "vendido") return no(UNAVAILABLE_REASON.SOLD);
   if (variant.status === "reservado") return no(UNAVAILABLE_REASON.RESERVED);
   if (availableUnits(variant, product) < 1) return no(UNAVAILABLE_REASON.NO_STOCK);
   return { available: true, reason: null };
-}
-
-/** El vendedor tal como se enseña: nombre y enlace solo si sigue pudiendo vender (si no, «Usuario de Revishop»). */
-function sellerView(seller, sellerId) {
-  const canSell = sellerCanSell(seller);
-  const { name, slug } = canSell ? { name: seller.name, slug: seller.slug } : publicAuthor(seller);
-  return { _id: String(sellerId), name, slug, avatarUrl: canSell ? (seller.profile?.avatar?.url ?? null) : null };
 }
 
 /**
@@ -116,7 +102,8 @@ function recalculateItem(item, catalog, user) {
     },
     variant: { label: variantLabelOf(variant), status: variant?.status ?? null },
     imageUrl: catalog.images.variant[String(item.variantId)] ?? catalog.images.product[String(item.productId)] ?? null,
-    seller: sellerView(seller, item.sellerId),
+    // El `_id`, del artículo (`sellerId`): aunque el vendedor ya no exista, hace falta para agrupar por vendedor.
+    seller: { ...publicParty(seller), _id: String(item.sellerId) },
   };
 }
 

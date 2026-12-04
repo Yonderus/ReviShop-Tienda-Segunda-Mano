@@ -52,9 +52,6 @@ export const REPORT_REASON_LABELS = Object.freeze({
 /** Denunciar cuesta poco y obliga a alguien a revisarlo: con límite por usuario. */
 export const REPORT_RATE_LIMIT = Object.freeze({ WINDOW_MS: 60 * 60 * 1000, PER_USER: 20 });
 
-/** Cómo sale un usuario que ya no está (suspendido, desactivado o borrado) en una valoración que escribió. */
-export const FORMER_USER_NAME = "Usuario de Revishop";
-
 export const REVIEW_MESSAGES = Object.freeze({
   NOT_FOUND: "Valoración no encontrada",
   SALE_NOT_CONFIRMED: "Solo se puede valorar una venta confirmada por el comprador",

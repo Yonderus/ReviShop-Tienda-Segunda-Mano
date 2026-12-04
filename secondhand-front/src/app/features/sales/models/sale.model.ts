@@ -82,3 +82,7 @@ export interface SalesQuery {
 
 /** Las que ocupan una variante: mientras exista una, no se puede registrar otra. */
 export const isLiveSale = (sale: Pick<Sale, 'status'>): boolean => sale.status === 'pending' || sale.status === 'confirmed';
+
+/** El nombre de la otra parte de la venta (el vendedor si soy el comprador, y al revés). */
+export const otherPartyName = (sale: Pick<Sale, 'role' | 'seller' | 'buyer'>): string =>
+  (sale.role === 'buyer' ? sale.seller?.name : sale.buyer?.name) ?? 'la otra persona';

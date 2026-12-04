@@ -272,7 +272,7 @@ src/app/
 │   ├── products/            modelo, servicios, ProductsStore, componentes y páginas
 │   ├── users/               modelo, servicios y UsersStore
 │   ├── assistant/           widget del chat, tarjeta de producto, AssistantService y AssistantStore
-│   ├── sales/               Mi actividad, panel «Ventas» del anuncio, SalesService
+│   ├── sales/               Mi actividad (con SaleCard, la tarjeta de cada compra o venta), panel «Ventas» del anuncio, SalesService
 │   ├── reviews/             perfil público, estrellas (ver y elegir), diálogo de valorar, tarjeta, medias, resumen IA
 │   ├── questions/           preguntas de la ficha (con respuesta sugerida por la IA), QuestionsService
 │   ├── cart/                CartService, CartStore, /cart, botón de la ficha, contador del navbar, diálogo de pedir reserva

@@ -16,7 +16,6 @@
     "@angular/core": "^18.2.0",
     "@angular/forms": "^18.2.0",
     "@angular/platform-browser": "^18.2.0",
-    "@angular/platform-browser-dynamic": "^18.2.0",
     "@angular/router": "^18.2.0",
     "ngx-skeleton-loader": "^10.0.0",
     "ngx-spinner": "^18.0.0",

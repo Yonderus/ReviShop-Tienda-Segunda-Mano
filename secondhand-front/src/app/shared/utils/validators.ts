@@ -25,12 +25,6 @@ export const httpUrl: ValidatorFn = (control) => {
   }
 };
 
-export const uniqueValues: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
-  if (!(control instanceof FormArray)) return null;
-  const values = control.controls.map((c) => String(c.value ?? '').trim()).filter(Boolean);
-  return new Set(values).size === values.length ? null : { duplicateValues: true };
-};
-
 /** En un FormArray de grupos: el campo `field` no puede repetirse entre elementos. */
 export function uniqueField(field: string): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {

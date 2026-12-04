@@ -10,8 +10,6 @@ export interface ApiFailure {
   errors?: { field: string; message: string }[];
 }
 
-export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 

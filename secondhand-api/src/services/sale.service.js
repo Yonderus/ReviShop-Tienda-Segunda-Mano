@@ -22,6 +22,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from ".
 import { sameId } from "../utils/ids.js";
 import { paginationOf, skipFor } from "../utils/pagination.js";
 import { variantLabelOf } from "../utils/productVariant.utils.js";
+import { publicAuthor } from "../utils/publicAuthor.js";
 import { productService } from "./product.service.js";
 import { assertNoAcceptedReservation, expireOverdueReservations } from "./reservationHold.service.js";
 import { toOwnReview, toPublicReview } from "./review.service.js";
@@ -95,7 +96,8 @@ function reviewsView(reviews, actor, now, otherParty) {
 function toView(sale, actor, now, reviews = []) {
   const role = sameId(sale.sellerId, actor.id) ? SALE_ROLE.SELLER : SALE_ROLE.BUYER;
   const pending = sale.status === SALE_STATE.PENDING;
-  const party = (user) => (user && user.name ? { _id: user._id, name: user.name, slug: user.slug } : null);
+  // Como en el resto de la app: si su cuenta ya no está en pie (suspendida, desactivada o borrada), «Usuario de Revishop».
+  const party = (user) => (user ? { _id: user._id, ...publicAuthor(user) } : null);
   const other = party(role === SALE_ROLE.SELLER ? sale.buyerId : sale.sellerId);
   const reviewView = reviewsView(reviews, actor, now, other && { name: other.name, slug: other.slug });
   return {

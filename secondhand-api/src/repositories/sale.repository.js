@@ -1,9 +1,9 @@
 import { LIVE_SALE_STATES, SALE_CLOSE_REASON, SALE_STATE } from "../constants/sale.constants.js";
 import { Sale } from "../models/sale.model.js";
 
-// Lo que se enseña de cada parte: nunca el email.
-const PARTY_FIELDS = "name slug";
-// Las ventas siguen diciendo quién era la otra parte aunque su cuenta se borre después.
+// De cada parte: el nombre y el slug, y lo que hace falta para saber si su cuenta sigue en pie. Nunca el email.
+const PARTY_FIELDS = "name slug isActive status deletedAt";
+// También las cuentas borradas: la venta sigue teniendo dos partes, aunque una salga como «Usuario de Revishop».
 const WITH_DELETED = { withDeleted: true };
 const PARTIES_POPULATE = [
   { path: "sellerId", select: PARTY_FIELDS, options: WITH_DELETED },

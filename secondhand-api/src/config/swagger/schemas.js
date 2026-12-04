@@ -592,6 +592,11 @@ export const schemas = {
       buyerEmail: { type: "string", format: "email", example: "lucia@revishop.test", description: "El de la cuenta del comprador" },
     },
   },
+  SaleParty: {
+    type: "object",
+    description: "Una de las partes. Si su cuenta ya no está en pie (suspendida, desactivada o borrada): «Usuario de Revishop» y slug null. Nunca el email.",
+    properties: { _id: objectId, name: { type: "string", example: "Lucía Martín" }, slug: { type: "string", nullable: true, example: "lucia-martin" } },
+  },
   Sale: {
     type: "object",
     description: "Una venta vista por una de sus partes. Nunca lleva emails.",
@@ -612,8 +617,8 @@ export const schemas = {
           imageUrl: { type: "string", format: "uri", nullable: true },
         },
       },
-      seller: { type: "object", properties: { _id: objectId, name: { type: "string" }, slug: { type: "string" } } },
-      buyer: { type: "object", properties: { _id: objectId, name: { type: "string" }, slug: { type: "string" } } },
+      seller: { $ref: "#/components/schemas/SaleParty" },
+      buyer: { $ref: "#/components/schemas/SaleParty" },
       createdAt: { type: "string", format: "date-time" },
       expiresAt: { type: "string", format: "date-time", description: "Hasta cuándo puede confirmarla el comprador" },
       confirmedAt: nullableDate,

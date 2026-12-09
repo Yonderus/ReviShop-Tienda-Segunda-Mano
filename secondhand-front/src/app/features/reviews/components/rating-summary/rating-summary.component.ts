@@ -28,14 +28,13 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
               [class.bg-brand-50]="selected() === row.stars"
               [disabled]="!row.count"
               [attr.aria-pressed]="selected() === row.stars"
-              [attr.aria-label]="row.stars + ' estrellas: ' + row.count + (row.count === 1 ? ' valoración' : ' valoraciones') + (selected() === row.stars ? ' (filtrando)' : '')"
               (click)="filter.emit(selected() === row.stars ? null : row.stars)"
             >
-              <span class="w-12 shrink-0 text-left tabular-nums text-ink">{{ row.stars }} ★</span>
+              <span class="w-12 shrink-0 text-left tabular-nums text-ink">{{ row.stars }} <span aria-hidden="true">★</span><span class="sr-only">{{ row.stars === 1 ? 'estrella:' : 'estrellas:' }}</span></span>
               <span class="h-2.5 flex-1 overflow-hidden rounded-full bg-neutral-soft" aria-hidden="true">
                 <span class="block h-full rounded-full bg-star" [style.width.%]="row.percent"></span>
               </span>
-              <span class="w-8 shrink-0 text-right tabular-nums text-ink-muted">{{ row.count }}</span>
+              <span class="w-8 shrink-0 text-right tabular-nums text-ink-muted">{{ row.count }}<span class="sr-only">{{ row.count === 1 ? ' valoración' : ' valoraciones' }}</span></span>
             </button>
           </li>
         }

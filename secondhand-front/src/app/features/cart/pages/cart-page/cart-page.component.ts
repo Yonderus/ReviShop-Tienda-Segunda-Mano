@@ -37,16 +37,16 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="container-page py-6 sm:py-10">
-      <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div class="container-page pb-16 pt-8 sm:pt-10">
+      <header class="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
         <div>
           <h1 class="page-title">Tu carrito</h1>
           @if (store.loaded() && !store.isEmpty()) {
-            <p class="mt-1 text-sm text-ink-muted">{{ countText() }}</p>
+            <p class="mt-1.5 text-sm tabular-nums text-ink-muted">{{ countText() }}</p>
           }
         </div>
         @if (store.loaded() && !store.isEmpty()) {
-          <button type="button" class="btn btn-ghost text-sm" [disabled]="busy()" (click)="clear()">
+          <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy()" (click)="clear()">
             <app-icon name="trash" [size]="16" />
             Vaciar carrito
           </button>
@@ -54,7 +54,7 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
       </header>
 
       @if (sentTo(); as names) {
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-success-line bg-success-soft p-4 text-sm text-success" role="status">
+        <div class="alert alert-success mb-6 flex flex-wrap items-center justify-between gap-3" role="status">
           <p class="flex items-center gap-2">
             <app-icon name="checkCircle" [size]="18" />
             <span>{{ sentCount() === 1 ? 'Reserva enviada' : 'Reservas enviadas' }} a <strong>{{ names }}</strong>. Lo verás en Mi actividad cuando {{ sentCount() === 1 ? 'conteste' : 'contesten' }}.</span>
@@ -82,7 +82,7 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
               <app-icon name="eyeOff" [size]="18" />
               <span><strong>{{ unavailableText() }}</strong> ya no {{ store.unavailableCount() === 1 ? 'está disponible' : 'están disponibles' }} y no cuenta{{ store.unavailableCount() === 1 ? '' : 'n' }} en el total.</span>
             </p>
-            <button type="button" class="btn btn-secondary !py-1.5 text-sm" [disabled]="busy()" (click)="removeUnavailable()">
+            <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy()" (click)="removeUnavailable()">
               Quitar{{ store.unavailableCount() === 1 ? 'lo' : 'los' }}
             </button>
           </div>
@@ -91,14 +91,14 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           <div class="space-y-5" [class.opacity-70]="store.loading()">
             @for (group of store.groups(); track group.seller._id) {
-              <section class="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5" [attr.aria-label]="'Artículos de ' + group.seller.name">
+              <section class="card p-4 sm:p-5" [attr.aria-label]="'Artículos de ' + group.seller.name">
                 <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
                   <div class="flex items-center gap-3">
                     <app-avatar [name]="group.seller.name" [src]="group.seller.avatarUrl" size="sm" />
                     <div>
                       <p class="text-xs text-ink-muted">Vendedor</p>
                       @if (group.seller.slug) {
-                        <a [routerLink]="['/sellers', group.seller.slug]" class="font-semibold text-brand-700 hover:underline">{{ group.seller.name }}</a>
+                        <a [routerLink]="['/sellers', group.seller.slug]" class="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ group.seller.name }}</a>
                       } @else {
                         <span class="font-semibold text-ink">{{ group.seller.name }}</span>
                       }
@@ -130,7 +130,7 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
             }
           </div>
 
-          <aside class="rounded-2xl border border-line bg-surface p-5 shadow-card lg:sticky lg:top-24" aria-labelledby="cart-summary">
+          <aside class="card p-5 lg:sticky lg:top-24" aria-labelledby="cart-summary">
             <h2 id="cart-summary" class="text-base font-semibold text-ink">Resumen</h2>
             <dl class="mt-4 space-y-2 text-sm">
               <div class="flex justify-between gap-3">
@@ -149,7 +149,7 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
               </div>
               <div class="flex items-baseline justify-between gap-3 border-t border-line pt-3">
                 <dt class="font-semibold text-ink">Total</dt>
-                <dd class="text-2xl font-bold tabular-nums text-ink">{{ store.total() | price }}</dd>
+                <dd class="text-[1.75rem] font-semibold tabular-nums tracking-tight text-ink">{{ store.total() | price }}</dd>
               </div>
             </dl>
             @if (reservable().length > 1) {

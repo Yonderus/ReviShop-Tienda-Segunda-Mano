@@ -8,7 +8,7 @@ const STOPWORDS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'con', 'para',
   standalone: true,
   imports: [NgOptimizedImage],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'relative block overflow-hidden bg-brand-50' },
+  host: { class: 'relative block overflow-hidden bg-neutral-soft' },
   template: `
     @if (src() && failedSrc() !== src()) {
       <img
@@ -21,15 +21,18 @@ const STOPWORDS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'con', 'para',
         (error)="failedSrc.set(src() ?? null)"
       />
     } @else {
-      <div class="absolute inset-0 flex flex-col items-end justify-between p-4" role="img" [attr.aria-label]="alt() + ' (sin foto)'">
-        <span class="rounded-md bg-surface/85 px-2 py-0.5 text-[0.6875rem] font-medium text-ink-muted" aria-hidden="true">
+      <div class="absolute inset-0 flex flex-col items-end justify-between" [class]="compact() ? 'p-2' : 'p-4'" role="img" [attr.aria-label]="alt() + ' (sin foto)'">
+        @if (!compact()) {
+        <span [class.max-sm:hidden]="!large()" class="rounded-sm bg-surface/90 px-1.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-[0.06em] text-ink-muted" aria-hidden="true">
           Sin foto
         </span>
+        }
         <span
-          class="line-clamp-2 self-start break-words font-bold uppercase leading-[0.92] tracking-tight text-brand-200"
-          [class]="large() ? 'text-5xl sm:text-7xl' : 'text-[2.25rem]'"
+          class="mt-auto line-clamp-3 self-start before:content-[attr(data-word)] break-words font-semibold uppercase leading-[0.95] tracking-tight text-line-strong/40"
+          [class]="large() ? 'text-5xl sm:text-7xl' : compact() ? 'text-xs' : 'text-xl sm:text-[2rem]'"
+          [attr.data-word]="word()"
           aria-hidden="true"
-        >{{ word() }}</span>
+        ></span>
       </div>
     }
   `,
@@ -40,6 +43,8 @@ export class ProductImageComponent implements OnInit {
   readonly sizes = input('(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw');
   readonly priority = input(false);
   readonly large = input(false);
+  /** Miniatura (carrito, listas): sin la etiqueta «Sin foto» y con la palabra pequeña. */
+  readonly compact = input(false);
 
   /**
    * NgOptimizedImage no admite que `priority` cambie después de crearse (NG02953). En las listas paginadas

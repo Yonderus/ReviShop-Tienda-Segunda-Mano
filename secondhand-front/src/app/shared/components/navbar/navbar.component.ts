@@ -11,27 +11,29 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'close()' },
   template: `
-    <header class="sticky top-0 z-50 bg-brand-900 text-white shadow-[0_1px_0_rgb(255_255_255/0.08)]">
+    <header class="sticky top-0 z-50 border-b border-white/10 bg-brand-900 text-white">
       <nav class="container-page flex h-16 items-center justify-between gap-4" aria-label="Principal">
-        <a routerLink="/" class="flex items-center gap-2.5 rounded-lg font-semibold" (click)="close()">
+        <a routerLink="/" class="flex items-center gap-2.5 rounded font-bold" (click)="close()">
           <img src="assets/logo.svg" alt="" width="34" height="34" class="size-[34px]" />
-          <span class="text-lg tracking-tight">{{ appName }}</span>
+          <span class="text-xl tracking-[-0.02em]">{{ appName }}</span>
         </a>
 
         <div class="flex items-center gap-1">
-          <div class="hidden items-center gap-1 md:flex">
+          <div class="hidden items-center gap-5 md:flex">
             <a
               routerLink="/"
-              routerLinkActive="!bg-white/10 !text-white"
+              routerLinkActive="!text-white underline decoration-2 underline-offset-[6px]"
               [routerLinkActiveOptions]="{ exact: true }"
-              class="rounded-lg px-3.5 py-2 text-sm font-medium text-brand-100 transition-colors hover:bg-white/10 hover:text-white"
+              ariaCurrentWhenActive="page"
+              class="rounded py-2 text-[0.9375rem] font-medium text-brand-100 transition-colors duration-fast hover:text-white"
             >Inicio</a>
             <a
               routerLink="/shop"
-              routerLinkActive="!bg-white/10 !text-white"
-              class="rounded-lg px-3.5 py-2 text-sm font-medium text-brand-100 transition-colors hover:bg-white/10 hover:text-white"
+              routerLinkActive="!text-white underline decoration-2 underline-offset-[6px]"
+              ariaCurrentWhenActive="page"
+              class="rounded py-2 text-[0.9375rem] font-medium text-brand-100 transition-colors duration-fast hover:text-white"
             >Tienda</a>
-            <a routerLink="/products/new" class="btn btn-inverse mx-2">
+            <a routerLink="/products/new" class="btn btn-inverse btn-sm mr-1">
               <app-icon name="plus" [size]="18" />
               Publicar producto
             </a>
@@ -45,7 +47,7 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
 
           <button
             type="button"
-            class="inline-flex size-10 items-center justify-center rounded-lg text-white hover:bg-white/10 md:hidden"
+            class="inline-flex size-10 items-center justify-center rounded-md text-white hover:bg-white/10 md:hidden"
             [attr.aria-expanded]="open()"
             aria-controls="mobile-menu"
             [attr.aria-label]="open() ? 'Cerrar menú' : 'Abrir menú'"
@@ -63,13 +65,13 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
               routerLink="/"
               routerLinkActive="bg-white/10"
               [routerLinkActiveOptions]="{ exact: true }"
-              class="rounded-lg px-3 py-2.5 font-medium text-brand-50 hover:bg-white/10"
+              class="rounded-md px-3 py-2.5 font-medium text-brand-50 hover:bg-white/10"
               (click)="close()"
             >Inicio</a>
             <a
               routerLink="/shop"
               routerLinkActive="bg-white/10"
-              class="rounded-lg px-3 py-2.5 font-medium text-brand-50 hover:bg-white/10"
+              class="rounded-md px-3 py-2.5 font-medium text-brand-50 hover:bg-white/10"
               (click)="close()"
             >Tienda</a>
             <a routerLink="/products/new" class="btn btn-inverse mt-1 w-full" (click)="close()">

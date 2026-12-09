@@ -6,21 +6,21 @@ import { ProductImage } from '../../models/image.model';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ul class="flex gap-2 overflow-x-auto pb-1" aria-label="Fotos del producto">
+    <ul class="flex gap-2 overflow-x-auto p-0.5" aria-label="Fotos del producto">
       @for (image of images(); track image._id; let i = $index) {
         @if (!failed().has(image.url)) {
           <li class="shrink-0">
             <button
               type="button"
-              class="block size-16 overflow-hidden rounded-lg border-2 bg-brand-50 transition-[border-color,opacity] duration-150 sm:size-20"
-              [class.border-brand-600]="i === active()"
+              class="block h-20 w-16 overflow-hidden rounded border-2 bg-neutral-soft transition-[border-color,opacity] duration-fast sm:h-[5.25rem] sm:w-[4.25rem]"
+              [class.border-ink]="i === active()"
               [class.border-transparent]="i !== active()"
               [class.opacity-70]="i !== active()"
               [attr.aria-label]="'Ver foto ' + (i + 1) + ' de ' + images().length"
               [attr.aria-current]="i === active() ? 'true' : null"
               (click)="select.emit(i)"
             >
-              <img [src]="image.url" [alt]="image.alt || ''" width="80" height="80" class="size-full object-cover" (error)="markFailed(image.url)" />
+              <img [src]="image.url" [alt]="image.alt || ''" width="68" height="84" class="size-full object-cover" (error)="markFailed(image.url)" />
             </button>
           </li>
         }

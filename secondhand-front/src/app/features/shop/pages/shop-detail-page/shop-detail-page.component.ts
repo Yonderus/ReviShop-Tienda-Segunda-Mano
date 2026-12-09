@@ -8,7 +8,7 @@ import { ApiError, toApiError } from '../../../../core/models/api-error.model';
 import { ErrorStateComponent } from '../../../../shared/components/error-state/error-state.component';
 import { PageNotFoundComponent } from '../../../../shared/components/page-not-found/page-not-found.component';
 import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
-import { BadgeComponent } from '../../../../shared/ui/badge.component';
+import { AvatarComponent } from '../../../../shared/ui/avatar.component';
 import { IconComponent } from '../../../../shared/ui/icon.component';
 import { LevelMeterComponent } from '../../../../shared/ui/level-meter.component';
 import { PricePipe } from '../../../../shared/utils/price.pipe';
@@ -16,7 +16,7 @@ import { ProductGalleryComponent } from '../../../products/components/product-ga
 import { ProductImageComponent } from '../../../products/components/product-image/product-image.component';
 import { ProductVariantPickerComponent } from '../../../products/components/product-variant-picker/product-variant-picker.component';
 import { ProductVariant } from '../../../products/models/product-variant.model';
-import { CONDITION_LABELS, CONDITION_LEVEL, Product, STATUS_LABELS, STATUS_TONES } from '../../../products/models/product.model';
+import { CONDITION_LABELS, CONDITION_LEVEL, Product, ProductStatus, STATUS_LABELS } from '../../../products/models/product.model';
 import { sellerIdOf, variantPrice } from '../../../products/models/product.utils';
 import { ShopService } from '../../services/shop.service';
 import { StarRatingComponent } from '../../../reviews/components/star-rating/star-rating.component';
@@ -42,7 +42,7 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
     PricePipe,
     StarRatingComponent,
     ProductQuestionsComponent,
-    BadgeComponent,
+    AvatarComponent,
     IconComponent,
     LevelMeterComponent,
     ProductImageComponent,
@@ -65,139 +65,133 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
         </div>
       }
       @default {
-        <div class="container-page py-6 sm:py-10">
-          <nav aria-label="Ruta de navegación" class="mb-6">
-            <ol class="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted">
-              <li><a routerLink="/shop" class="rounded hover:text-brand-700 hover:underline">Tienda</a></li>
+        <div class="container-page pb-16 pt-5 sm:pt-6">
+          <nav aria-label="Ruta de navegación" class="mb-5">
+            <ol class="flex min-w-0 items-center gap-2 whitespace-nowrap text-[0.8125rem] text-ink-muted">
+              <li><a routerLink="/shop" class="rounded hover:text-ink hover:underline">Tienda</a></li>
               @if (product(); as p) {
                 <li aria-hidden="true">/</li>
                 <li>
-                  <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="rounded hover:text-brand-700 hover:underline">{{ p.category.name }}</a>
+                  <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="rounded hover:text-ink hover:underline">{{ p.category.name }}</a>
                 </li>
                 <li aria-hidden="true">/</li>
-                <li class="max-w-[16rem] truncate font-medium text-ink" aria-current="page">{{ p.title }}</li>
+                <li class="min-w-0 truncate text-ink sm:max-w-[16rem]" aria-current="page">{{ p.title }}</li>
               }
             </ol>
           </nav>
 
           @if (product(); as p) {
-            <article class="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
-              <div class="space-y-3">
-                <app-product-image
-                  class="aspect-[4/3] rounded-2xl border border-line"
-                  [src]="activePhoto()?.url"
-                  [alt]="activePhoto()?.alt || p.title"
-                  [priority]="true"
-                  [large]="true"
-                  sizes="(min-width: 1024px) 55vw, 100vw"
-                  [style.view-transition-name]="'product-' + p._id"
-                />
-                @if (p.images.length > 1) {
-                  @defer (on idle) {
-                    <app-product-gallery [images]="p.images" [active]="activeImage()" (select)="activeImage.set($event)" />
-                  } @placeholder {
-                    <div class="h-16 sm:h-20" aria-hidden="true"></div>
+            <article>
+              <div class="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+                <div class="space-y-3 lg:sticky lg:top-24 lg:self-start">
+                  <app-product-image
+                    class="aspect-[4/5] rounded"
+                    [class.grayscale]="currentStatus() === 'vendido'"
+                    [src]="activePhoto()?.url"
+                    [alt]="activePhoto()?.alt || p.title"
+                    [priority]="true"
+                    [large]="true"
+                    sizes="(min-width: 1024px) 38rem, 100vw"
+                    [style.view-transition-name]="'product-' + p._id"
+                  />
+                  @if (p.images.length > 1) {
+                    @defer (on idle) {
+                      <app-product-gallery [images]="p.images" [active]="activeImage()" (select)="activeImage.set($event)" />
+                    } @placeholder {
+                      <div class="h-[5.25rem] sm:h-[5.5rem]" aria-hidden="true"></div>
+                    }
                   }
-                }
-              </div>
-
-              <div class="flex flex-col">
-                <div class="flex flex-wrap items-center gap-2">
-                  <app-badge [tone]="statusTones[currentStatus()]">{{ statusLabels[currentStatus()] }}</app-badge>
-                  <app-badge tone="info">{{ p.category.name }}</app-badge>
                 </div>
 
-                <h1 class="page-title mt-3">{{ p.title }}</h1>
+                <div class="flex flex-col gap-7">
+                  <div>
+                    <h1 class="text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[2.125rem]">{{ p.title }}</h1>
+                    <p class="mt-3 text-price tabular-nums text-ink" aria-live="polite">{{ currentPrice() | price }}</p>
+                    <p class="mt-2 flex items-center gap-2 text-sm font-medium" [class]="statusText[currentStatus()]">
+                      <span class="size-2 rounded-full bg-current" aria-hidden="true"></span>
+                      {{ statusLabels[currentStatus()] }}
+                    </p>
+                  </div>
 
-                <div class="mt-5 rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
-                  <p class="text-sm font-semibold text-ink">Condición: {{ conditionLabels[p.condition] }}</p>
-                  <app-level-meter class="mt-2" size="lg" [value]="conditionLevel()" [label]="conditionLabels[p.condition]" caption="Condición" [showLabel]="false" />
-                </div>
-
-                @if (variants().length > 1) {
-                  <div class="mt-5">
+                  @if (variants().length > 1) {
                     <app-product-variant-picker [variants]="variants()" [selectedId]="selectedVariant()?._id" [basePrice]="p.basePrice" (selected)="selectedVariantId.set($event._id)" />
+                  }
+
+                  <div class="card flex flex-col gap-3 p-5 [&_.btn]:w-full">
+                    <!-- Lo tuyo no se compra: el vendedor ve sus botones de gestión. -->
+                    @if (!isOwner()) {
+                      <app-add-to-cart-button [variant]="selectedVariant()" />
+                    }
+                    @if (canManage()) {
+                      <a [routerLink]="['/products', p.slug, 'edit']" class="btn btn-secondary">
+                        <app-icon name="pencil" [size]="18" />
+                        Editar anuncio
+                      </a>
+                    }
+                    @if (isOwner()) {
+                      <a [routerLink]="['/products', p.slug]" fragment="ventas" class="btn btn-secondary">
+                        <app-icon name="checkCircle" [size]="18" />
+                        Registrar venta
+                      </a>
+                    }
+                    @if (!isOwner()) {
+                      <p class="text-[0.8125rem] leading-relaxed text-ink-muted">El pago y la entrega se acuerdan con el vendedor: desde el carrito podrás pedirle la reserva, y tendrá 48 h para aceptarla.</p>
+                    }
                   </div>
-                }
 
-                <p class="mt-5 self-start text-4xl font-semibold tabular-nums tracking-tight text-ink" aria-live="polite">
-                  {{ currentPrice() | price }}
-                </p>
-
-                <dl class="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-                  <div class="flex items-start gap-3">
-                    <app-icon name="user" [size]="18" class="mt-0.5 text-brand-600" />
-                    <div>
-                      <dt class="text-ink-muted">Vendedor</dt>
-                      <dd>
-                        <a [routerLink]="['/sellers', p.seller.slug]" class="font-medium text-brand-700 hover:underline">{{ p.seller.name }}</a>
-                        <!-- Su nota como vendedor: lo que más pesa al decidir si fiarse -->
-                        <a [routerLink]="['/sellers', p.seller.slug]" class="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted hover:text-ink">
-                          @if (p.seller.rating?.count) {
-                            <app-star-rating [value]="p.seller.rating!.average" size="sm" />
-                            <span class="tabular-nums"><strong class="text-ink">{{ ratingText(p.seller.rating!.average) }}</strong> · {{ p.seller.rating!.count === 1 ? '1 valoración' : p.seller.rating!.count + ' valoraciones' }}</span>
-                          } @else {
-                            <span>Aún sin valoraciones</span>
-                          }
-                        </a>
-                        @if (responseText(p.seller.responseMinutes); as text) {
-                          <span class="mt-0.5 block text-xs text-ink-muted">{{ text }}</span>
-                        }
+                  <section aria-labelledby="report-title" class="flex flex-col gap-4">
+                    <h2 id="report-title" class="text-lg font-semibold text-ink">Informe de estado</h2>
+                    <app-level-meter [value]="conditionLevel()" [label]="conditionLabels[p.condition]" caption="Condición" [steps]="conditionSteps" />
+                    <dl class="grid grid-cols-[8.5rem_minmax(0,1fr)] text-sm tabular-nums">
+                      <dt class="border-t border-line py-2.5 text-ink-muted">Categoría</dt>
+                      <dd class="border-t border-line py-2.5">
+                        <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ p.category.name }}</a>
                       </dd>
-                    </div>
-                  </div>
-                  @if (p.location) {
-                    <div class="flex items-start gap-3">
-                      <app-icon name="pin" [size]="18" class="mt-0.5 text-brand-600" />
-                      <div>
-                        <dt class="text-ink-muted">Ubicación</dt>
-                        <dd>
+                      @if (p.location) {
+                        <dt class="border-t border-line py-2.5 text-ink-muted">Ubicación</dt>
+                        <dd class="border-t border-line py-2.5">
                           @if (p.locationSlug) {
-                            <a routerLink="/shop" [queryParams]="{ location: p.locationSlug }" class="font-medium text-brand-700 hover:underline">{{ p.location }}</a>
+                            <a routerLink="/shop" [queryParams]="{ location: p.locationSlug }" class="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ p.location }}</a>
                           } @else {
-                            <span class="font-medium text-ink">{{ p.location }}</span>
+                            {{ p.location }}
                           }
                         </dd>
-                      </div>
+                      }
+                      <dt class="border-y border-line py-2.5 text-ink-muted">Publicado</dt>
+                      <dd class="border-y border-line py-2.5"><time [attr.datetime]="p.createdAt">{{ p.createdAt | date: 'd MMMM y' : undefined : 'es-ES' }}</time></dd>
+                    </dl>
+                  </section>
+
+                  <section aria-labelledby="seller-title" class="flex items-start gap-3.5">
+                    <app-avatar size="ml" [name]="p.seller.name" />
+                    <div class="min-w-0 text-sm">
+                      <h2 id="seller-title" class="text-base font-semibold text-ink">
+                        <span class="sr-only">Vendedor: </span>
+                        <a [routerLink]="['/sellers', p.seller.slug]" class="hover:underline">{{ p.seller.name }}</a>
+                      </h2>
+                      <!-- Su nota como vendedor: lo que más pesa al decidir si fiarse -->
+                      <a [routerLink]="['/sellers', p.seller.slug]" class="mt-1 flex items-center gap-1.5 text-ink-muted hover:text-ink">
+                        @if (p.seller.rating?.count) {
+                          <app-star-rating [value]="p.seller.rating!.average" size="sm" />
+                          <span class="tabular-nums"><strong class="font-semibold text-ink">{{ ratingText(p.seller.rating!.average) }}</strong> · {{ p.seller.rating!.count === 1 ? '1 valoración' : p.seller.rating!.count + ' valoraciones' }}</span>
+                        } @else {
+                          <span>Aún sin valoraciones</span>
+                        }
+                      </a>
+                      @if (responseText(p.seller.responseMinutes); as text) {
+                        <p class="mt-0.5 text-ink-muted">{{ text }}</p>
+                      }
                     </div>
-                  }
-                  <div class="flex items-start gap-3">
-                    <app-icon name="calendar" [size]="18" class="mt-0.5 text-brand-600" />
-                    <div>
-                      <dt class="text-ink-muted">Publicado</dt>
-                      <dd class="font-medium text-ink"><time [attr.datetime]="p.createdAt">{{ p.createdAt | date: 'd MMMM y' : undefined : 'es-ES' }}</time></dd>
-                    </div>
-                  </div>
-                </dl>
-
-                <section class="mt-8 border-t border-line pt-6" aria-labelledby="desc-title">
-                  <h2 id="desc-title" class="text-base font-semibold text-ink">Descripción</h2>
-                  <p class="mt-2 max-w-prose whitespace-pre-line text-[0.9375rem] leading-relaxed text-ink">{{ p.description }}</p>
-                </section>
-
-                <app-product-questions [productId]="p._id" [slug]="p.slug" [sellerId]="sellerOf(p)" [sellerName]="p.seller.name" />
-
-                <div class="mt-8 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:flex-wrap">
-                  <!-- Lo tuyo no se compra: el vendedor ve sus botones de gestión. -->
-                  @if (!isOwner()) {
-                    <app-add-to-cart-button [variant]="selectedVariant()" />
-                  }
-                  @if (canManage()) {
-                    <a [routerLink]="['/products', p.slug, 'edit']" class="btn btn-secondary">
-                      <app-icon name="pencil" [size]="18" />
-                      Editar anuncio
-                    </a>
-                  }
-                  @if (isOwner()) {
-                    <a [routerLink]="['/products', p.slug]" fragment="ventas" class="btn btn-secondary">
-                      <app-icon name="checkCircle" [size]="18" />
-                      Registrar venta
-                    </a>
-                  }
+                  </section>
                 </div>
-                @if (!isOwner()) {
-                  <p class="mt-2 text-xs text-ink-muted">El pago y la entrega se acuerdan con el vendedor: desde el carrito podrás pedirle la reserva.</p>
-                }
+              </div>
+
+              <div class="mt-12 grid gap-10 border-t border-line pt-10 lg:grid-cols-2 lg:gap-14">
+                <section aria-labelledby="desc-title">
+                  <h2 id="desc-title" class="text-xl font-semibold text-ink">Descripción</h2>
+                  <p class="mt-3 max-w-[65ch] whitespace-pre-line text-base leading-relaxed text-ink">{{ p.description }}</p>
+                </section>
+                <app-product-questions [productId]="p._id" [slug]="p.slug" [sellerId]="sellerOf(p)" [sellerName]="p.seller.name" />
               </div>
             </article>
           } @else {
@@ -224,7 +218,10 @@ export class ShopDetailPageComponent implements OnChanges {
 
   protected readonly conditionLabels = CONDITION_LABELS;
   protected readonly statusLabels = STATUS_LABELS;
-  protected readonly statusTones = STATUS_TONES;
+  /** Del mejor al peor, como la escala. */
+  protected readonly conditionSteps = Object.values(CONDITION_LABELS);
+  /** Un color, un trabajo: el azul es la reserva. */
+  protected readonly statusText: Record<ProductStatus, string> = { disponible: 'text-success', reservado: 'text-reserve', vendido: 'text-neutral' };
 
   /** Cada carga lleva su número: si cambias de producto antes de que llegue, la respuesta vieja se descarta. */
   private request = 0;

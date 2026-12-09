@@ -14,17 +14,12 @@ import { ShopCategory } from '../../models/shop.model';
     <a
       routerLink="/shop"
       [queryParams]="{ category: category().slug }"
-      class="group flex h-full flex-col justify-between gap-6 rounded-2xl border border-line bg-surface p-5 shadow-card transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+      class="group flex h-full min-h-28 flex-col justify-between gap-6 rounded-lg border border-line bg-surface p-5 transition-colors duration-fast hover:border-ink"
     >
-      <span class="inline-flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-lg font-semibold text-brand-700" aria-hidden="true">
-        {{ initial() }}
-      </span>
-      <span class="min-w-0">
-        <span class="block truncate font-semibold text-ink group-hover:text-brand-700">{{ category().name }}</span>
-        <span class="mt-1 flex items-center gap-1 text-sm text-ink-muted">
-          <app-icon name="tag" [size]="14" />
-          {{ countLabel() }}
-        </span>
+      <span class="block truncate text-lg font-semibold tracking-tight text-ink">{{ category().name }}</span>
+      <span class="flex items-center justify-between gap-2 text-sm text-ink-muted">
+        <span class="tabular-nums">{{ countLabel() }}</span>
+        <app-icon name="chevronRight" [size]="18" class="text-ink-muted transition-transform duration-fast group-hover:translate-x-0.5 group-hover:text-ink" />
       </span>
     </a>
   `,
@@ -32,7 +27,6 @@ import { ShopCategory } from '../../models/shop.model';
 export class CategoryCardComponent {
   readonly category = input.required<ShopCategory>();
 
-  protected readonly initial = computed(() => this.category().name.charAt(0).toUpperCase());
   protected readonly countLabel = computed(() => anuncios(this.category().productsCount));
 }
 

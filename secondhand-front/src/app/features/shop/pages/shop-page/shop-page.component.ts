@@ -40,58 +40,56 @@ const LIST_KEYS: readonly string[] = ['category', 'seller', 'location', 'conditi
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="bg-brand-900 pb-16 pt-8 text-white sm:pt-10">
-      <div class="container-page">
-        <h1 class="page-title">Tienda</h1>
-        <p class="mt-1 text-sm text-brand-100" aria-live="polite">
-          @if (store.pagination(); as page) {
-            <span class="font-semibold tabular-nums text-white">{{ page.total }}</span> {{ page.total === 1 ? 'anuncio' : 'anuncios' }}
-            {{ store.hasFilters() ? 'con estos filtros' : 'a la venta' }}
-          } @else {
-            Buscando anuncios…
-          }
-        </p>
-        <div class="mt-5 max-w-2xl">
-          <app-search-box inputId="shop-search" label="Buscar anuncios" placeholder="Busca por título: bici, iphone, sofá…" [value]="filters().search" (search)="change({ search: $event }, true)" />
+    <div class="container-page grid gap-6 pb-16 pt-6 sm:pt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
+      <div class="lg:col-start-2">
+        <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-5">
+          <div>
+            <h1 class="page-title">Tienda</h1>
+            <p class="mt-1.5 text-sm text-ink-muted" aria-live="polite">
+              @if (store.pagination(); as page) {
+                <span class="font-semibold tabular-nums text-ink">{{ page.total }}</span> {{ page.total === 1 ? 'anuncio' : 'anuncios' }}
+                {{ store.hasFilters() ? 'con estos filtros' : 'a la venta' }}
+              } @else {
+                Buscando anuncios…
+              }
+            </p>
+          </div>
+          <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-end">
+            <div class="w-full sm:w-72 lg:w-96">
+              <app-search-box inputId="shop-search" label="Buscar anuncios" placeholder="Busca por título: bici, iphone, sofá…" [value]="filters().search" (search)="change({ search: $event }, true)" />
+            </div>
+            <label class="flex shrink-0 items-center gap-2 text-sm text-ink-muted [&_select]:flex-1 sm:[&_select]:flex-none">
+              Ordenar
+              <!-- [selected] en cada opción: un [value] en el select se aplicaría antes de que existan las opciones. -->
+              <select class="field-control min-h-11 w-auto" (change)="changeSort($any($event.target).value)">
+                <option value="" [selected]="!filters().sort">{{ filters().search ? 'Más relevantes' : 'Más recientes' }}</option>
+                @for (sort of sorts(); track sort) {
+                  <option [value]="sort" [selected]="filters().sort === sort">{{ sortLabels[sort] }}</option>
+                }
+              </select>
+            </label>
+          </div>
         </div>
+        @if (store.searchInfo(); as search) {
+          <p class="mt-3 text-sm text-ink-muted">
+            @if (search.mode === 'partial') {
+              Sin coincidencias exactas: mostramos los que contienen «<span class="font-medium text-ink">{{ search.term }}</span>».
+            } @else {
+              Resultados de «<span class="font-medium text-ink">{{ search.term }}</span>».
+            }
+          </p>
+        }
       </div>
-    </section>
 
-    <div class="container-page -mt-8 grid gap-6 pb-16 lg:grid-cols-[17rem_1fr]">
-      <aside class="lg:sticky lg:top-20 lg:self-start">
+      <aside class="lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
         <app-filter-panel [groups]="groups()" [selected]="selected()" [price]="price()" (toggle)="toggle($event)" (priceChange)="changePrice($event)" (clear)="clearFilters()" />
       </aside>
 
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card">
-          <p class="text-sm text-ink-muted">
-            @if (store.searchInfo(); as search) {
-              @if (search.mode === 'partial') {
-                Sin coincidencias exactas: mostramos los que contienen «<span class="font-medium text-ink">{{ search.term }}</span>».
-              } @else {
-                Resultados de «<span class="font-medium text-ink">{{ search.term }}</span>».
-              }
-            } @else {
-              Lo más nuevo primero, salvo que elijas otro orden.
-            }
-          </p>
-          <label class="flex items-center gap-2 text-sm text-ink-muted">
-            Ordenar
-            <!-- [selected] en cada opción: un [value] en el select se aplicaría antes de que existan las opciones. -->
-            <select class="field-control min-h-10 w-auto py-1.5" (change)="changeSort($any($event.target).value)">
-              <option value="" [selected]="!filters().sort">{{ filters().search ? 'Más relevantes' : 'Más recientes' }}</option>
-              @for (sort of sorts(); track sort) {
-                <option [value]="sort" [selected]="filters().sort === sort">{{ sortLabels[sort] }}</option>
-              }
-            </select>
-          </label>
-        </div>
-
-        <div class="mt-5">
+      <div class="min-w-0 lg:col-start-2">
           @if (store.error(); as error) {
             <app-error-state title="No hemos podido cargar los anuncios" [error]="error" (retry)="reload()" />
           } @else if (!store.loaded()) {
-            <app-skeleton variant="cards" [count]="6" label="Cargando anuncios…" />
+            <app-skeleton variant="cards" [count]="6" [cols]="3" label="Cargando anuncios…" />
           } @else if (store.items().length === 0) {
             @if (outOfRange(); as last) {
               <app-empty-state icon="search" title="Esta página no existe" [message]="'Con estos filtros hay ' + last + (last === 1 ? ' página.' : ' páginas.')">
@@ -108,7 +106,7 @@ const LIST_KEYS: readonly string[] = ['category', 'seller', 'location', 'conditi
             }
           } @else {
             <ul
-              class="grid grid-cols-1 gap-5 transition-opacity sm:grid-cols-2 xl:grid-cols-3"
+              class="tile-grid-3 transition-opacity"
               [class.opacity-60]="store.loading()"
               [attr.aria-busy]="store.loading()"
               aria-label="Anuncios"
@@ -123,7 +121,6 @@ const LIST_KEYS: readonly string[] = ['category', 'seller', 'location', 'conditi
               </div>
             }
           }
-        </div>
       </div>
     </div>
   `,

@@ -15,14 +15,14 @@ import { anuncios } from '../category-card/category-card.component';
     <a
       routerLink="/shop"
       [queryParams]="{ location: location().slug }"
-      class="group flex h-full items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+      class="group flex h-full items-center gap-3.5 rounded-lg border border-line bg-surface p-5 transition-colors duration-fast hover:border-ink"
     >
-      <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-900 text-white" aria-hidden="true">
-        <app-icon name="pin" [size]="22" />
+      <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-canvas text-ink" aria-hidden="true">
+        <app-icon name="pin" [size]="20" />
       </span>
       <span class="min-w-0">
-        <span class="block truncate font-semibold text-ink group-hover:text-brand-700">{{ location().name }}</span>
-        <span class="mt-0.5 block text-sm text-ink-muted">{{ countLabel() }}</span>
+        <span class="block truncate font-semibold text-ink">{{ location().name }}</span>
+        <span class="mt-0.5 block text-sm tabular-nums text-ink-muted">{{ countLabel() }}</span>
       </span>
     </a>
   `,

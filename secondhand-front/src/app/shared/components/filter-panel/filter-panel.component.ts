@@ -21,7 +21,7 @@ export interface PriceRange {
 }
 
 /**
- * Panel de filtros genérico: grupos de chips (selección múltiple) y, opcionalmente, un rango de precio.
+ * Panel de filtros genérico: grupos de casillas (selección múltiple) y, opcionalmente, un rango de precio.
  * No sabe de productos: recibe la configuración y lo seleccionado, y emite los cambios. En móvil se pliega
  * detrás de un botón "Filtros (n)".
  */
@@ -31,18 +31,17 @@ export interface PriceRange {
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="rounded-2xl border border-line bg-surface shadow-card" aria-labelledby="filters-title">
-      <div class="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
-        <h2 id="filters-title" class="flex items-center gap-2 text-sm font-semibold text-ink">
-          <app-icon name="sliders" [size]="18" class="text-brand-600" />
+    <section class="rounded-lg border border-line bg-surface lg:border-0 lg:bg-transparent" aria-labelledby="filters-title">
+      <div class="flex items-center justify-between gap-3 px-4 py-3 lg:px-0 lg:pt-0">
+        <h2 id="filters-title" class="flex items-center gap-2 text-base font-semibold text-ink">
           Filtros
           @if (activeCount()) {
-            <span class="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">{{ activeCount() }}</span>
+            <span class="min-w-5 rounded bg-ink px-1.5 text-center text-xs font-semibold tabular-nums leading-5 text-canvas">{{ activeCount() }}</span>
           }
         </h2>
         <div class="flex items-center gap-2">
           @if (activeCount()) {
-            <button type="button" class="text-sm font-medium text-brand-700 hover:underline" (click)="clear.emit()">Limpiar filtros</button>
+            <button type="button" class="text-[0.8125rem] text-ink-muted underline underline-offset-[3px] hover:text-ink" (click)="clear.emit()">Quitar todos</button>
           }
           <button
             type="button"
@@ -57,47 +56,56 @@ export interface PriceRange {
         </div>
       </div>
 
-      <div id="filters-body" class="space-y-5 border-t border-line px-4 py-4 sm:px-5 lg:block" [class.hidden]="!open()">
+      <div id="filters-body" class="space-y-7 border-t border-line px-4 py-5 lg:block lg:border-0 lg:px-0 lg:py-2" [class.hidden]="!open()">
+        @if (price(); as range) {
+          <fieldset>
+            <legend class="mb-2.5 text-sm font-semibold text-ink">Precio</legend>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1 text-xs text-ink-muted" for="filter-min-price">
+                Mínimo (€)
+                <input #minInput id="filter-min-price" type="number" min="0" inputmode="decimal" placeholder="0" class="field-control min-h-10 tabular-nums"
+                  [value]="range.min ?? ''" (change)="changePrice(minInput.value, maxInput.value)" />
+              </label>
+              <label class="flex flex-col gap-1 text-xs text-ink-muted" for="filter-max-price">
+                Máximo (€)
+                <input #maxInput id="filter-max-price" type="number" min="0" inputmode="decimal" placeholder="Sin límite" class="field-control min-h-10 tabular-nums"
+                  [value]="range.max ?? ''" (change)="changePrice(minInput.value, maxInput.value)" />
+              </label>
+            </div>
+            @if (range.min !== null && range.max !== null && range.min > range.max) {
+              <p class="field-error" role="alert">El mínimo no puede ser mayor que el máximo.</p>
+            }
+          </fieldset>
+        }
+
         @for (group of groups(); track group.key) {
           @if (group.options.length) {
             <fieldset>
-              <legend class="field-label">{{ group.label }}</legend>
-              <div class="flex flex-wrap gap-2">
+              <legend class="mb-1.5 text-sm font-semibold text-ink">{{ group.label }}</legend>
+              <ul class="-mx-1.5">
                 @for (option of group.options; track option.value) {
-                  <button
-                    type="button"
-                    class="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors"
-                    [class]="isSelected(group.key, option.value) ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface text-ink hover:border-brand-300 hover:bg-brand-50'"
-                    [attr.aria-pressed]="isSelected(group.key, option.value)"
-                    (click)="toggleOption(group.key, option.value)"
-                  >
-                    {{ option.label }}
-                    @if (option.count !== undefined) {
-                      <span class="tabular-nums opacity-75">({{ option.count }})</span>
-                    }
-                  </button>
+                  <li>
+                    <button
+                      type="button"
+                      class="group flex min-h-9 w-full items-center gap-2.5 rounded px-1.5 text-left text-sm text-ink transition-colors duration-fast hover:bg-brand-50"
+                      [attr.aria-pressed]="isSelected(group.key, option.value)"
+                      (click)="toggleOption(group.key, option.value)"
+                    >
+                      <span
+                        class="grid size-4 shrink-0 place-items-center rounded-sm border transition-colors duration-fast"
+                        [class]="isSelected(group.key, option.value) ? 'border-ink bg-ink text-canvas' : 'border-line-strong bg-surface text-transparent'"
+                        aria-hidden="true"
+                      ><app-icon name="check" [size]="12" /></span>
+                      <span class="flex-1" [class.font-medium]="isSelected(group.key, option.value)">{{ option.label }}</span>
+                      @if (option.count !== undefined) {
+                        <span class="font-mono text-xs tabular-nums text-ink-muted">{{ option.count }}</span>
+                      }
+                    </button>
+                  </li>
                 }
-              </div>
+              </ul>
             </fieldset>
           }
-        }
-
-        @if (price(); as range) {
-          <fieldset>
-            <legend class="field-label">Precio (€)</legend>
-            <div class="flex items-center gap-2">
-              <label for="filter-min-price" class="sr-only">Precio mínimo</label>
-              <input #minInput id="filter-min-price" type="number" min="0" inputmode="decimal" placeholder="Mín." class="field-control tabular-nums"
-                [value]="range.min ?? ''" (change)="changePrice(minInput.value, maxInput.value)" />
-              <span class="text-ink-muted" aria-hidden="true">–</span>
-              <label for="filter-max-price" class="sr-only">Precio máximo</label>
-              <input #maxInput id="filter-max-price" type="number" min="0" inputmode="decimal" placeholder="Máx." class="field-control tabular-nums"
-                [value]="range.max ?? ''" (change)="changePrice(minInput.value, maxInput.value)" />
-            </div>
-            @if (range.min !== null && range.max !== null && range.min > range.max) {
-              <p class="mt-1.5 text-sm font-medium text-danger" role="alert">El mínimo no puede ser mayor que el máximo.</p>
-            }
-          </fieldset>
         }
       </div>
     </section>

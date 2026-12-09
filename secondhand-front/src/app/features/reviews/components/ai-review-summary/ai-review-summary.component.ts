@@ -19,16 +19,16 @@ import { ReviewsService } from '../../services/reviews.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (loading()) {
-      <div class="rounded-2xl border border-line bg-surface p-5 shadow-card" role="status" aria-label="Preparando el resumen de las valoraciones">
+      <div class="rounded-lg border border-line bg-surface p-5" role="status" aria-label="Preparando el resumen de las valoraciones">
         <div class="h-4 w-48 animate-pulse rounded bg-line"></div>
         <div class="mt-3 h-3 w-full animate-pulse rounded bg-line"></div>
         <div class="mt-2 h-3 w-4/5 animate-pulse rounded bg-line"></div>
       </div>
     }
     @if (!loading() && data(); as s) {
-      <section class="rounded-2xl border border-brand-100 bg-brand-50/50 p-5 shadow-card" aria-labelledby="ai-summary-title">
+      <section class="rounded-lg border border-brand-200 bg-brand-50/50 p-5" aria-labelledby="ai-summary-title">
         <h3 id="ai-summary-title" class="flex items-center gap-2 text-base font-semibold text-ink">
-          <app-icon name="sparkles" [size]="18" class="text-brand-600" />
+          <app-icon name="sparkles" [size]="18" class="text-ink-muted" />
           Lo que dicen de {{ firstName() }}
         </h3>
         <p class="mt-2 text-[0.9375rem] leading-relaxed text-ink">{{ s.summary }}</p>

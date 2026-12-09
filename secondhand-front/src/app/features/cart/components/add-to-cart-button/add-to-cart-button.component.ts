@@ -33,7 +33,7 @@ import { CartStore } from '../../store/cart.store';
         </a>
       } @else if (heldForMe()) {
         <a routerLink="/activity" [queryParams]="{ tab: 'reservas', vista: 'pedidas' }" class="btn btn-secondary">
-          <app-icon name="calendarCheck" [size]="18" class="text-brand-600" />
+          <app-icon name="calendarCheck" [size]="18" class="text-ink-muted" />
           Reservado para ti · Ver reserva
         </a>
       } @else if (unavailableText()) {

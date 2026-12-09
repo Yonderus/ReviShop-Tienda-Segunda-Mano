@@ -51,7 +51,7 @@ import { IconComponent } from '../../ui/icon.component';
       @if (loading()) {
         <div class="flex gap-4 overflow-hidden" role="status" [attr.aria-label]="'Cargando ' + label()">
           @for (n of placeholders; track n) {
-            <div class="h-36 shrink-0 animate-pulse rounded-2xl bg-line" [style.width]="itemWidth()"></div>
+            <div class="h-28 shrink-0 animate-pulse rounded-lg bg-line/70" [style.width]="itemWidth()"></div>
           }
         </div>
       } @else {
@@ -60,7 +60,7 @@ import { IconComponent } from '../../ui/icon.component';
           role="list"
           tabindex="0"
           [attr.aria-label]="label()"
-          class="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-3 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:scroll-auto"
+          class="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pb-3 motion-reduce:scroll-auto sm:gap-4"
           (scroll)="updateEdges()"
         >
           @for (item of items(); track $index) {

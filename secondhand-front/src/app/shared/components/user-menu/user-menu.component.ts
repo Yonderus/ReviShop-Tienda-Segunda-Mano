@@ -47,7 +47,7 @@ import { IconComponent } from '../../ui/icon.component';
         <div
           id="user-menu"
           role="menu"
-          class="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-lift"
+          class="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-lg border border-line bg-surface text-ink shadow-lift"
         >
           <div class="flex items-center gap-3 border-b border-line px-4 py-3">
             <app-avatar [name]="user.name" [src]="user.avatarUrl" />
@@ -55,7 +55,7 @@ import { IconComponent } from '../../ui/icon.component';
               <p class="truncate text-sm font-semibold">{{ user.name }}</p>
               <p class="truncate text-xs text-ink-muted">{{ user.email }}</p>
               @if (user.role) {
-                <p class="mt-0.5 text-xs font-medium text-brand-700">{{ user.role.name }}</p>
+                <p class="mt-0.5 text-xs font-medium text-ink-muted">{{ user.role.name }}</p>
               }
             </div>
           </div>
@@ -120,7 +120,7 @@ export class UserMenuComponent {
   readonly context = input<'store' | 'admin'>('store');
 
   protected readonly item =
-    'flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-canvas focus-visible:bg-canvas';
+    'flex items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-canvas focus-visible:bg-canvas';
   protected readonly open = signal(false);
   protected readonly leaving = signal(false);
   protected readonly firstName = computed(() => this.auth.user()?.name.split(' ')[0] ?? '');

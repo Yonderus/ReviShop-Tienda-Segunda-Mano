@@ -53,7 +53,7 @@ function newIdempotencyKey(): string {
 
         <div class="mt-5 space-y-4">
           @for (group of groups(); track group.seller._id) {
-            <section class="rounded-xl border border-line p-3" [attr.aria-label]="'Reserva a ' + group.seller.name">
+            <section class="rounded-md border border-line p-3" [attr.aria-label]="'Reserva a ' + group.seller.name">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2">
                   <app-avatar [name]="group.seller.name" [src]="group.seller.avatarUrl" size="sm" />

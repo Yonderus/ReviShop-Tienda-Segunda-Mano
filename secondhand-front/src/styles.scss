@@ -1,3 +1,24 @@
+/* Respaldo con las medidas de Schibsted Grotesk: mientras llega la fuente, el texto ocupa casi lo mismo y no salta (CLS).
+   Una cara por grupo de pesos, porque la regular y la seminegrita se desvían de Arial en sentidos opuestos. */
+@font-face {
+  font-family: "Schibsted Fallback";
+  src: local("Arial");
+  font-weight: 400 500;
+  size-adjust: 102.8%;
+  ascent-override: 95.3%;
+  descent-override: 25.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Schibsted Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600 700;
+  size-adjust: 99.5%;
+  ascent-override: 98.5%;
+  descent-override: 26.1%;
+  line-gap-override: 0%;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -245,6 +266,28 @@
 
   .alert-reserve {
     @apply border-reserve-line bg-reserve-soft text-reserve-strong;
+  }
+
+  /* ---- Rejilla de piezas: celdas enteras, 2 en móvil; .tile-grid-3 para cuando hay columna de filtros ---- */
+  .tile-grid {
+    @apply grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 lg:gap-y-10;
+  }
+
+  .tile-grid-3 {
+    @apply grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:gap-y-10;
+  }
+
+  /* ---- Fotos: mandan las fotos; al pasar por encima de la pieza, la foto se acerca un poco ---- */
+  .photo-zoom {
+    @apply overflow-hidden;
+
+    img {
+      transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  .group:hover .photo-zoom img {
+    transform: scale(1.03);
   }
 
   /* ---- Sello: lo que terminó (comprada, caducada, cancelada) se sella y se queda ---- */

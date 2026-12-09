@@ -8,7 +8,7 @@ const BONES = {
   tag: bone('35%', '0.75rem'),
   title: bone('85%', '1rem'),
   meta: bone('50%', '0.75rem'),
-  price: bone('5rem', '1.5rem'),
+  price: bone('4.5rem', '1.5rem'),
   actions: bone('4.5rem', '2.25rem'),
   badge: bone('30%', '1.5rem'),
   heading: bone('90%', '2.25rem'),
@@ -25,6 +25,8 @@ const BONES = {
   label: bone('25%', '0.875rem'),
   field: bone('100%', '2.75rem'),
   area: bone('100%', '7.5rem'),
+  avatar: { ...BONE, width: '5rem', height: '5rem', 'border-radius': '9999px' },
+  name: bone('16rem', '2.25rem'),
 };
 
 /** Replica las dimensiones reales de la card y del detalle para evitar saltos de layout. */
@@ -37,20 +39,19 @@ const BONES = {
     <div role="status" aria-live="polite">
       <span class="sr-only">{{ label() }}</span>
       @if (variant() === 'cards') {
-        <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+        <ul [class]="cols() === 3 ? 'tile-grid-3' : 'tile-grid'" aria-hidden="true">
           @for (i of items(); track i) {
-            <li class="overflow-hidden rounded-2xl border border-line bg-surface">
-              <div class="aspect-[4/3]">
+            <li class="flex flex-col gap-2.5">
+              <div class="aspect-[4/5] overflow-hidden rounded">
                 <ngx-skeleton-loader class="block h-full" [theme]="fill" animation="pulse" />
               </div>
-              <div class="space-y-3 p-4">
-                <ngx-skeleton-loader [theme]="bones.tag" animation="pulse" />
+              <div class="space-y-2">
+                <ngx-skeleton-loader [theme]="bones.price" animation="pulse" />
                 <ngx-skeleton-loader [theme]="bones.title" animation="pulse" />
                 <ngx-skeleton-loader [theme]="bones.meta" animation="pulse" />
-                <div class="flex items-center justify-between pt-2">
-                  <ngx-skeleton-loader [theme]="bones.price" animation="pulse" />
-                  <ngx-skeleton-loader [theme]="bones.actions" animation="pulse" />
-                </div>
+              </div>
+              <div class="border-t border-line pt-3">
+                <ngx-skeleton-loader [theme]="bones.tag" animation="pulse" />
               </div>
             </li>
           }
@@ -79,6 +80,30 @@ const BONES = {
             </div>
           }
         </div>
+      } @else if (variant() === 'profile') {
+        <div aria-hidden="true">
+          <div class="border-b border-line pb-8">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <ngx-skeleton-loader [theme]="bones.avatar" animation="pulse" />
+              <div class="flex-1 space-y-2">
+                <ngx-skeleton-loader [theme]="bones.name" animation="pulse" />
+                <ngx-skeleton-loader [theme]="bones.cellWide" animation="pulse" />
+              </div>
+            </div>
+            <div class="mt-7 grid grid-cols-2 gap-y-4 sm:grid-cols-4">
+              @for (i of [0, 1, 2, 3]; track i) {
+                <div class="space-y-2 border-l border-line pl-4">
+                  <ngx-skeleton-loader [theme]="bones.cellNarrow" animation="pulse" />
+                  <ngx-skeleton-loader [theme]="bones.cellWide" animation="pulse" />
+                </div>
+              }
+            </div>
+          </div>
+          <div class="mt-10 space-y-3">
+            <ngx-skeleton-loader [theme]="bones.statLabel" animation="pulse" />
+            <ngx-skeleton-loader [theme]="bones.facts" animation="pulse" />
+          </div>
+        </div>
       } @else if (variant() === 'form') {
         <div class="space-y-6 rounded-2xl border border-line bg-surface p-6" aria-hidden="true">
           @for (i of items(); track i) {
@@ -89,8 +114,8 @@ const BONES = {
           }
         </div>
       } @else {
-        <div class="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12" aria-hidden="true">
-          <div class="aspect-[4/3] overflow-hidden rounded-2xl">
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14" aria-hidden="true">
+          <div class="aspect-[4/5] overflow-hidden rounded">
             <ngx-skeleton-loader class="block h-full" [theme]="fill" animation="pulse" />
           </div>
           <div class="space-y-4">
@@ -106,8 +131,10 @@ const BONES = {
   `,
 })
 export class SkeletonComponent {
-  readonly variant = input<'cards' | 'detail' | 'table' | 'stats' | 'form'>('cards');
+  readonly variant = input<'cards' | 'detail' | 'table' | 'stats' | 'form' | 'profile'>('cards');
   readonly count = input(8);
+  /** Columnas de la rejilla de piezas en escritorio: 4 a lo ancho, 3 con la columna de filtros al lado. */
+  readonly cols = input<3 | 4>(4);
   readonly label = input('Cargando…');
 
   protected readonly items = computed(() => Array.from({ length: this.count() }, (_, i) => i));

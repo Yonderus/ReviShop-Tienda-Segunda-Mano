@@ -58,7 +58,7 @@ import { StarInputComponent } from '../star-input/star-input.component';
             }
           </div>
 
-          <div class="grid gap-4 rounded-2xl bg-canvas p-4 sm:grid-cols-2">
+          <div class="grid gap-4 rounded-lg bg-canvas p-4 sm:grid-cols-2">
             @for (key of criteria(); track key) {
               <div>
                 <app-star-input [legend]="labels[key]" [name]="'review-' + key" [value]="criteriaValues()[key] ?? null" (valueChange)="setCriterion(key, $event)" />

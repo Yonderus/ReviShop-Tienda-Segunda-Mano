@@ -27,7 +27,7 @@ type PageItem = { kind: 'page'; page: number } | { kind: 'gap'; key: string };
               @if (item.kind === 'page') {
                 <button
                   type="button"
-                  class="inline-flex size-10 items-center justify-center rounded-xl text-sm font-medium tabular-nums transition-colors"
+                  class="inline-flex size-10 items-center justify-center rounded-md text-sm font-medium tabular-nums transition-colors"
                   [class]="item.page === page() ? 'bg-brand-600 text-white' : 'text-ink hover:bg-canvas'"
                   [attr.aria-current]="item.page === page() ? 'page' : null"
                   [attr.aria-label]="'Página ' + item.page"

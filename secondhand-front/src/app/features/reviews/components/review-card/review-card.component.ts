@@ -28,13 +28,13 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
   imports: [DatePipe, RouterLink, RelativeTimePipe, StarRatingComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <article class="rounded-2xl border border-line bg-surface p-4 sm:p-5" [attr.aria-label]="'Valoración de ' + review().reviewer.name">
+    <article class="rounded-lg border border-line bg-surface p-4 sm:p-5" [attr.aria-label]="'Valoración de ' + review().reviewer.name">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <app-star-rating [value]="review().rating" />
           <span class="text-sm font-semibold text-ink">
             @if (review().reviewer.slug) {
-              <a [routerLink]="['/sellers', review().reviewer.slug]" class="hover:text-brand-700 hover:underline">{{ review().reviewer.name }}</a>
+              <a [routerLink]="['/sellers', review().reviewer.slug]" class="inline-flex min-h-6 items-center hover:underline">{{ review().reviewer.name }}</a>
             } @else {
               {{ review().reviewer.name }}
             }
@@ -48,7 +48,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
       @if (showProduct()) {
         <p class="mt-1 text-xs text-ink-muted">
           {{ review().revieweeRole === 'seller' ? 'Compró' : 'Le vendió' }}:
-          <a [routerLink]="['/shop', review().product.slug]" class="hover:text-brand-700 hover:underline">{{ review().product.title }}</a>
+          <a [routerLink]="['/shop', review().product.slug]" class="inline-flex min-h-6 items-center hover:underline">{{ review().product.title }}</a>
         </p>
       }
 
@@ -66,7 +66,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
       }
 
       @if (review().reply; as reply) {
-        <div class="mt-3 rounded-xl border-l-4 border-brand-200 bg-canvas px-3 py-2">
+        <div class="mt-3 rounded-md bg-canvas px-3 py-2.5">
           <p class="text-xs font-semibold text-ink">Respuesta</p>
           <p class="mt-0.5 whitespace-pre-line break-words text-sm text-ink">{{ reply.text }}</p>
         </div>
@@ -93,7 +93,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
       }
 
       @if (reporting()) {
-        <form class="mt-3 rounded-xl border border-line bg-canvas p-3" (submit)="$event.preventDefault(); sendReport()" novalidate>
+        <form class="mt-3 rounded-md border border-line bg-canvas p-3" (submit)="$event.preventDefault(); sendReport()" novalidate>
           <label [for]="'report-' + review()._id" class="field-label">¿Por qué la denuncias?</label>
           <select [id]="'report-' + review()._id" class="field-control" (change)="reportReason.set($any($event.target).value)">
             <option value="" [selected]="!reportReason()">Elige un motivo</option>
@@ -115,7 +115,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
       @if (!replying() && !reporting() && (canReplyNow() || (canReport() && !reported()))) {
         <div class="mt-3 flex gap-3 text-sm">
           @if (canReplyNow()) {
-            <button type="button" class="font-semibold text-brand-700 hover:underline" (click)="openReply()">Responder</button>
+            <button type="button" class="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink" (click)="openReply()">Responder</button>
           }
           @if (canReport() && !reported()) {
             <button type="button" class="text-ink-muted hover:text-danger hover:underline" (click)="openReport()">Denunciar</button>

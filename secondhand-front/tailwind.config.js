@@ -30,7 +30,7 @@ module.exports = {
     },
     extend: {
       fontFamily: {
-        sans: ['"Schibsted Grotesk"', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'sans-serif'],
+        sans: ['"Schibsted Grotesk"', '"Schibsted Fallback"', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'sans-serif'],
         /** Solo para datos medidos: estado, medidas, plazos. */
         mono: ['"Azeret Mono"', 'ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace'],
       },

@@ -22,19 +22,20 @@ import { SimilarListingsLinkComponent } from '../similar-listings-link/similar-l
     @let it = item();
     <article class="flex gap-3 py-4 sm:gap-4" [attr.aria-label]="it.product.title + (it.available ? '' : ', no disponible')">
       <app-product-image
-        class="size-20 shrink-0 overflow-hidden rounded-xl border border-line transition sm:size-24"
+        class="h-24 w-20 shrink-0 overflow-hidden rounded transition sm:h-[7.5rem] sm:w-24"
         [class.grayscale]="!it.available"
         [class.opacity-50]="!it.available"
         [src]="it.imageUrl ?? undefined"
         [alt]="it.product.title"
-        sizes="(min-width: 640px) 10vw, 25vw"
+        sizes="(min-width: 640px) 6rem, 5rem"
+        [compact]="true"
       />
 
       <div class="min-w-0 flex-1">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0" [class.opacity-60]="!it.available">
             @if (it.product.slug) {
-              <a [routerLink]="['/shop', it.product.slug]" class="font-semibold text-ink hover:text-brand-700 hover:underline" [class.line-through]="!it.available">{{ it.product.title }}</a>
+              <a [routerLink]="['/shop', it.product.slug]" class="font-semibold text-ink hover:underline" [class.line-through]="!it.available">{{ it.product.title }}</a>
             } @else {
               <span class="font-semibold text-ink line-through">{{ it.product.title }}</span>
             }

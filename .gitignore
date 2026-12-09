@@ -6,3 +6,9 @@ node_modules/
 
 # Exceptuar el archivo README.md para que sí se suba
 !README.md
+
+# La documentación de las fases (texto y capturas) se queda en local
+docs/
+
+# Estado de trabajo de la skill de diseño
+.impeccable/

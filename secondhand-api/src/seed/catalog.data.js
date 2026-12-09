@@ -227,7 +227,8 @@ export const PRODUCTS = [
     seller: "carlos",
     condition: "aceptable",
     location: "Bilbao",
-    images: [{ url: photo(1080), alt: "Sofá gris en un salón luminoso" }],
+    // Sin foto: la 1080 de picsum eran fresas y no hay un sofá a mano. La tienda enseña el marcador con el nombre.
+    images: [],
   },
   {
     title: "Patines en línea Oxelo",

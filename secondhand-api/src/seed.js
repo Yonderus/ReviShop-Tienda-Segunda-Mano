@@ -184,7 +184,7 @@ async function seedSoldListing(spec, users, categories, soldAt) {
     deletedAt,
   });
   await seedVariants(product, { status: "vendido" });
-  await seedProductImages(product, [{ url: photo(photoId), alt: data.title }]);
+  await seedProductImages(product, photoId ? [{ url: photo(photoId), alt: data.title }] : []);
   await productService.recalculateStatus(product._id);
   await cascadeSoftDelete(product._id, deletedAt);
   return product;

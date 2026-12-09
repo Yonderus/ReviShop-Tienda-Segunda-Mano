@@ -13,7 +13,7 @@
  */
 export const SOLD_LISTINGS = [
   { key: "bolso", title: "Bolso de piel marrón", basePrice: 35, category: "otros", seller: "lucia", photo: 1062 },
-  { key: "lampara", title: "Lámpara de mesa nórdica", basePrice: 25, category: "hogar", seller: "lucia", photo: 1080 },
+  { key: "lampara", title: "Lámpara de mesa nórdica", basePrice: 25, category: "hogar", seller: "lucia" }, // sin foto: la 1080 de picsum son fresas
   { key: "botas", title: "Botas de montaña talla 38", basePrice: 40, category: "ropa", seller: "lucia", photo: 103 },
   { key: "cocina", title: "Libro de cocina mediterránea", basePrice: 12, category: "libros", seller: "lucia", photo: 24 },
   { key: "estatica", title: "Bicicleta estática plegable", basePrice: 90, category: "deportes", seller: "lucia", photo: 106 },

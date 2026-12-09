@@ -34,7 +34,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
           <app-star-rating [value]="review().rating" />
           <span class="text-sm font-semibold text-ink">
             @if (review().reviewer.slug) {
-              <a [routerLink]="['/sellers', review().reviewer.slug]" class="inline-flex min-h-6 items-center hover:underline">{{ review().reviewer.name }}</a>
+              <a [routerLink]="['/sellers', review().reviewer.slug]" class="tap inline-flex min-h-6 items-center hover:underline">{{ review().reviewer.name }}</a>
             } @else {
               {{ review().reviewer.name }}
             }
@@ -48,7 +48,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
       @if (showProduct()) {
         <p class="mt-1 text-xs text-ink-muted">
           {{ review().revieweeRole === 'seller' ? 'Compró' : 'Le vendió' }}:
-          <a [routerLink]="['/shop', review().product.slug]" class="inline-flex min-h-6 items-center hover:underline">{{ review().product.title }}</a>
+          <a [routerLink]="['/shop', review().product.slug]" class="tap inline-flex min-h-6 items-center hover:underline">{{ review().product.title }}</a>
         </p>
       }
 
@@ -86,8 +86,8 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
             <p class="text-sm font-medium text-danger" role="alert">{{ message }}</p>
           }
           <div class="mt-2 flex gap-2">
-            <button type="submit" class="btn btn-primary min-h-9 px-3 text-sm" [disabled]="busy() || replyText().trim().length < 2">{{ busy() ? 'Enviando…' : 'Publicar respuesta' }}</button>
-            <button type="button" class="btn btn-secondary min-h-9 px-3 text-sm" (click)="closeReply()">Cancelar</button>
+            <button type="submit" class="btn btn-primary min-h-11 sm:min-h-9 px-3 text-sm" [disabled]="busy() || replyText().trim().length < 2">{{ busy() ? 'Enviando…' : 'Publicar respuesta' }}</button>
+            <button type="button" class="btn btn-secondary min-h-11 sm:min-h-9 px-3 text-sm" (click)="closeReply()">Cancelar</button>
           </div>
         </form>
       }
@@ -106,8 +106,8 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
           }
           <p class="mt-2 text-xs text-ink-muted">La revisará un administrador. Quien la escribió no sabrá que has sido tú.</p>
           <div class="mt-2 flex gap-2">
-            <button type="submit" class="btn btn-danger min-h-9 px-3 text-sm" [disabled]="busy() || !reportReason()">{{ busy() ? 'Enviando…' : 'Denunciar' }}</button>
-            <button type="button" class="btn btn-secondary min-h-9 px-3 text-sm" (click)="closeReport()">Cancelar</button>
+            <button type="submit" class="btn btn-danger min-h-11 sm:min-h-9 px-3 text-sm" [disabled]="busy() || !reportReason()">{{ busy() ? 'Enviando…' : 'Denunciar' }}</button>
+            <button type="button" class="btn btn-secondary min-h-11 sm:min-h-9 px-3 text-sm" (click)="closeReport()">Cancelar</button>
           </div>
         </form>
       }
@@ -115,10 +115,10 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
       @if (!replying() && !reporting() && (canReplyNow() || (canReport() && !reported()))) {
         <div class="mt-3 flex gap-3 text-sm">
           @if (canReplyNow()) {
-            <button type="button" class="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink" data-action="reply" (click)="openReply()">Responder</button>
+            <button type="button" class="tap font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink" data-action="reply" (click)="openReply()">Responder</button>
           }
           @if (canReport() && !reported()) {
-            <button type="button" class="text-ink-muted hover:text-danger hover:underline" data-action="report" (click)="openReport()">Denunciar</button>
+            <button type="button" class="tap text-ink-muted hover:text-danger hover:underline" data-action="report" (click)="openReport()">Denunciar</button>
           }
         </div>
       }

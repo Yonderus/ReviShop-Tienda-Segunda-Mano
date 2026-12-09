@@ -79,7 +79,7 @@ function deepestData(root: ActivatedRouteSnapshot): AdminRouteMeta {
                   @for (crumb of meta().crumbs; track crumb.label; let last = $last) {
                     <li class="flex items-center gap-1">
                       @if (crumb.link && !last) {
-                        <a [routerLink]="crumb.link" class="rounded hover:underline">{{ crumb.label }}</a>
+                        <a [routerLink]="crumb.link" class="tap rounded hover:underline">{{ crumb.label }}</a>
                       } @else {
                         <span [attr.aria-current]="last ? 'page' : null">{{ crumb.label }}</span>
                       }
@@ -93,7 +93,7 @@ function deepestData(root: ActivatedRouteSnapshot): AdminRouteMeta {
             }
           </div>
 
-          <a routerLink="/admin/products/new" class="btn btn-primary min-h-9 px-3 sm:px-4">
+          <a routerLink="/admin/products/new" class="btn btn-primary min-h-11 sm:min-h-9 px-3 sm:px-4">
             <app-icon name="plus" [size]="18" />
             <span class="hidden sm:inline">Nuevo producto</span>
             <span class="sr-only sm:hidden">Nuevo producto</span>

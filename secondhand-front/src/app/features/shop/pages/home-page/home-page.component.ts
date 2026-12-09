@@ -93,7 +93,7 @@ const LATEST = 8;
             <h2 id="latest-title" class="text-2xl font-semibold tracking-tight text-ink">Lo último</h2>
             <p class="mt-1 text-sm text-ink-muted">Recién publicado</p>
           </div>
-          <a routerLink="/shop" class="text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">Ver todo</a>
+          <a routerLink="/shop" class="tap text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">Ver todo</a>
         </div>
         @if (latestError(); as error) {
           <app-error-state title="No hemos podido cargar lo último" [error]="error" (retry)="loadLatest()" />

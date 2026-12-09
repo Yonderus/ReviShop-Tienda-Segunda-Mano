@@ -84,7 +84,7 @@ import { AdminThumbComponent } from '../components/admin-thumb/admin-thumb.compo
                 <div class="flex flex-wrap gap-2 sm:justify-end">
                   <button
                     type="button"
-                    class="btn btn-primary min-h-9 px-3"
+                    class="btn btn-primary min-h-11 sm:min-h-9 px-3"
                     [disabled]="store.pendingIds().has(product._id)"
                     (click)="restore(product, true)"
                   >
@@ -93,7 +93,7 @@ import { AdminThumbComponent } from '../components/admin-thumb/admin-thumb.compo
                   </button>
                   <button
                     type="button"
-                    class="btn btn-secondary min-h-9 px-3"
+                    class="btn btn-secondary min-h-11 sm:min-h-9 px-3"
                     [disabled]="store.pendingIds().has(product._id)"
                     (click)="restore(product, false)"
                   >

@@ -48,7 +48,6 @@ module.exports = {
         '2xl': '0.625rem',
       },
       boxShadow: {
-        card: '0 1px 2px rgb(29 35 33 / 0.06)',
         lift: '0 18px 48px rgb(29 35 33 / 0.22), 0 2px 6px rgb(29 35 33 / 0.08)',
       },
       transitionDuration: {

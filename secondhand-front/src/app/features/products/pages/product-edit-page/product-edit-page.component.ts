@@ -38,9 +38,9 @@ import { INLINE_FORM_STATUSES } from '../../../../core/config/app.constants';
               </app-empty-state>
             } @else {
               <nav aria-label="Ruta de navegación" class="mb-5 text-[0.8125rem] text-ink-muted">
-                <a routerLink="/shop" class="hover:underline">Tienda</a>
+                <a routerLink="/shop" class="tap hover:underline">Tienda</a>
                 <span aria-hidden="true"> / </span>
-                <a [routerLink]="['/products', product.slug]" class="hover:underline">{{ product.title }}</a>
+                <a [routerLink]="['/products', product.slug]" class="tap hover:underline">{{ product.title }}</a>
                 <span aria-hidden="true"> / </span>
                 <span class="text-ink" aria-current="page">Editar</span>
               </nav>

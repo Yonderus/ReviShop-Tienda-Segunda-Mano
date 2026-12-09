@@ -4,7 +4,7 @@
       <h1 class="page-title">Resumen</h1>
       <p class="mt-1 text-sm text-ink-muted">Estado del catálogo de Revishop en tiempo real.</p>
     </div>
-    <button type="button" class="btn btn-secondary min-h-9 px-3" (click)="retry()" [disabled]="!store.statsReady() && !error()">
+    <button type="button" class="btn btn-secondary min-h-11 sm:min-h-9 px-3" (click)="retry()" [disabled]="!store.statsReady() && !error()">
       <app-icon name="refresh" [size]="17" />
       Actualizar
     </button>
@@ -109,7 +109,7 @@
     <section class="mt-6 rounded-lg border border-line bg-surface" aria-labelledby="recent-title">
       <div class="flex items-center justify-between px-5 py-4">
         <h2 id="recent-title" class="text-sm font-semibold text-ink">Últimos productos</h2>
-        <a routerLink="/admin/products" class="text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">Ver todos</a>
+        <a routerLink="/admin/products" class="tap text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">Ver todos</a>
       </div>
       @if (store.recentProducts().length) {
         <ul class="divide-y divide-line border-t border-line">
@@ -117,7 +117,7 @@
             <li class="flex items-center gap-3 px-5 py-3">
               <app-admin-thumb [src]="primaryImage(product)?.url" [title]="product.title" />
               <div class="min-w-0 flex-1">
-                <a [routerLink]="['/admin/products', product.slug, 'edit']" class="block truncate text-sm font-medium text-ink hover:underline">
+                <a [routerLink]="['/admin/products', product.slug, 'edit']" class="tap block truncate text-sm font-medium text-ink hover:underline">
                   {{ product.title }}
                 </a>
                 <p class="truncate text-xs text-ink-muted">

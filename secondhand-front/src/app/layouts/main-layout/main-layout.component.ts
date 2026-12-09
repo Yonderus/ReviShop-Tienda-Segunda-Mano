@@ -53,10 +53,10 @@ import { CartNavButtonComponent } from '../../features/cart/components/cart-nav-
         </div>
         <nav aria-label="Pie de página">
           <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <li><a routerLink="/" class="text-ink-muted hover:text-ink hover:underline">Inicio</a></li>
-            <li><a routerLink="/shop" class="text-ink-muted hover:text-ink hover:underline">Tienda</a></li>
-            <li><a routerLink="/products/new" class="text-ink-muted hover:text-ink hover:underline">Publicar un producto</a></li>
-            <li><a routerLink="/cart" class="text-ink-muted hover:text-ink hover:underline">Carrito</a></li>
+            <li><a routerLink="/" class="tap text-ink-muted hover:text-ink hover:underline">Inicio</a></li>
+            <li><a routerLink="/shop" class="tap text-ink-muted hover:text-ink hover:underline">Tienda</a></li>
+            <li><a routerLink="/products/new" class="tap text-ink-muted hover:text-ink hover:underline">Publicar un producto</a></li>
+            <li><a routerLink="/cart" class="tap text-ink-muted hover:text-ink hover:underline">Carrito</a></li>
           </ul>
         </nav>
       </div>

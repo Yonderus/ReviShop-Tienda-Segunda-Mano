@@ -35,7 +35,7 @@ import { SimilarListingsLinkComponent } from '../similar-listings-link/similar-l
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0" [class.opacity-60]="!it.available">
             @if (it.product.slug) {
-              <a [routerLink]="['/shop', it.product.slug]" class="font-semibold text-ink hover:underline" [class.line-through]="!it.available">{{ it.product.title }}</a>
+              <a [routerLink]="['/shop', it.product.slug]" class="tap font-semibold text-ink hover:underline" [class.line-through]="!it.available">{{ it.product.title }}</a>
             } @else {
               <span class="font-semibold text-ink line-through">{{ it.product.title }}</span>
             }
@@ -95,7 +95,7 @@ import { SimilarListingsLinkComponent } from '../similar-listings-link/similar-l
 
         <button
           type="button"
-          class="mt-2 inline-flex items-center gap-1.5 rounded text-sm font-medium text-ink-muted hover:text-danger disabled:opacity-50"
+          class="tap mt-2 inline-flex items-center gap-1.5 rounded text-sm font-medium text-ink-muted hover:text-danger disabled:opacity-50"
           [disabled]="busy()"
           [attr.aria-label]="'Quitar ' + it.product.title + ' del carrito'"
           (click)="remove.emit()"

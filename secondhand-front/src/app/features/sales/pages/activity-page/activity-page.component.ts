@@ -94,7 +94,7 @@ const PAGE_SIZE = 20;
             @for (q of unanswered(); track q._id) {
               <li>
                 @if (q.product) {
-                  <a [routerLink]="['/shop', q.product.slug]" fragment="preguntas" class="hover:underline">
+                  <a [routerLink]="['/shop', q.product.slug]" fragment="preguntas" class="tap hover:underline">
                     <span class="font-medium">{{ q.product.title }}:</span> «{{ q.text }}»
                   </a>
                 } @else {

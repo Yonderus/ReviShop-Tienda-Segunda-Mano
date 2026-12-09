@@ -15,7 +15,7 @@ import { INLINE_FORM_STATUSES } from '../../../../core/config/app.constants';
   template: `
     <div class="container-page max-w-3xl pb-16 pt-8 sm:pt-10">
       <nav aria-label="Ruta de navegación" class="mb-5 text-[0.8125rem] text-ink-muted">
-        <a routerLink="/shop" class="hover:underline">Tienda</a>
+        <a routerLink="/shop" class="tap hover:underline">Tienda</a>
         <span aria-hidden="true"> / </span>
         <span class="text-ink" aria-current="page">Publicar</span>
       </nav>

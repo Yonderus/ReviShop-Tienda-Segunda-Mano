@@ -86,13 +86,13 @@ import { AdminReport, ModeratedQuestion, ModeratedReview, ModerationService, Rep
                   <div class="flex flex-wrap items-center gap-2 text-sm">
                     <app-badge tone="info">Pregunta</app-badge>
                     @if (question.author?.slug) {
-                      <a [routerLink]="['/sellers', question.author!.slug]" target="_blank" class="font-semibold text-ink hover:underline">{{ question.author!.name }}</a>
+                      <a [routerLink]="['/sellers', question.author!.slug]" target="_blank" class="tap font-semibold text-ink hover:underline">{{ question.author!.name }}</a>
                     } @else {
                       <span class="font-semibold text-ink">{{ question.author?.name ?? 'Usuario de Revishop' }}</span>
                     }
                     @if (question.product) {
                       <span class="text-ink-muted">en</span>
-                      <a [routerLink]="['/shop', question.product.slug]" fragment="preguntas" target="_blank" class="font-semibold text-ink hover:underline">{{ question.product.title }}</a>
+                      <a [routerLink]="['/shop', question.product.slug]" fragment="preguntas" target="_blank" class="tap font-semibold text-ink hover:underline">{{ question.product.title }}</a>
                     }
                     @if (question.hiddenAt) {
                       <app-badge tone="neutral">Oculta</app-badge>
@@ -113,13 +113,13 @@ import { AdminReport, ModeratedQuestion, ModeratedReview, ModerationService, Rep
                   <div class="flex flex-wrap items-center gap-2 text-sm">
                     <app-star-rating [value]="review.rating" size="sm" />
                     @if (review.author) {
-                      <a [routerLink]="['/sellers', review.author.slug]" target="_blank" class="font-semibold text-ink hover:underline">{{ review.author.name }}</a>
+                      <a [routerLink]="['/sellers', review.author.slug]" target="_blank" class="tap font-semibold text-ink hover:underline">{{ review.author.name }}</a>
                     } @else {
                       <span class="font-semibold text-ink">Usuario de Revishop</span>
                     }
                     <span class="text-ink-muted">sobre</span>
                     @if (review.reviewee) {
-                      <a [routerLink]="['/sellers', review.reviewee.slug]" target="_blank" class="font-semibold text-ink hover:underline">{{ review.reviewee.name }}</a>
+                      <a [routerLink]="['/sellers', review.reviewee.slug]" target="_blank" class="tap font-semibold text-ink hover:underline">{{ review.reviewee.name }}</a>
                     }
                     <span class="text-ink-muted">({{ review.revieweeRole === 'seller' ? 'como vendedor' : 'como comprador' }})</span>
                     @if (review.hiddenAt) {
@@ -148,16 +148,16 @@ import { AdminReport, ModeratedQuestion, ModeratedReview, ModerationService, Rep
               <div class="mt-3 flex flex-wrap items-center gap-2">
                 @if (isOpen()) {
                   @if (report.target && !report.target.hiddenAt) {
-                    <button type="button" class="btn btn-danger min-h-9 px-3 text-sm" [disabled]="busyId() === report._id" (click)="resolve(report, 'hide')">Ocultar {{ kind(report) }}</button>
+                    <button type="button" class="btn btn-danger min-h-11 sm:min-h-9 px-3 text-sm" [disabled]="busyId() === report._id" (click)="resolve(report, 'hide')">Ocultar {{ kind(report) }}</button>
                   }
-                  <button type="button" class="btn btn-secondary min-h-9 px-3 text-sm" [disabled]="busyId() === report._id" (click)="resolve(report, 'dismiss')">Descartar</button>
+                  <button type="button" class="btn btn-secondary min-h-11 sm:min-h-9 px-3 text-sm" [disabled]="busyId() === report._id" (click)="resolve(report, 'dismiss')">Descartar</button>
                 } @else {
                   <span class="text-xs text-ink-muted">
                     Resuelta por {{ report.resolvedBy?.name ?? 'un administrador' }}
                     · <time [attr.datetime]="report.resolvedAt">{{ report.resolvedAt | relativeTime }}</time>
                   </span>
                   @if (report.target; as review) {
-                    <button type="button" class="btn btn-secondary ml-auto min-h-9 px-3 text-sm" [disabled]="busyId() === report._id" (click)="toggleHidden(report)">
+                    <button type="button" class="btn btn-secondary ml-auto min-h-11 sm:min-h-9 px-3 text-sm" [disabled]="busyId() === report._id" (click)="toggleHidden(report)">
                       {{ review.hiddenAt ? 'Volver a mostrar' : 'Ocultar ' + kind(report) }}
                     </button>
                   }

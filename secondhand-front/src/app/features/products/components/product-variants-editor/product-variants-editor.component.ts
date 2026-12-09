@@ -120,8 +120,8 @@ const errorMessages = (error: unknown): string[] =>
               </div>
               @if (isDirty(variant)) {
                 <div class="col-span-2 flex gap-2 sm:col-span-1">
-                  <button type="button" class="btn btn-primary min-h-10 px-3" [disabled]="busy(variant._id)" (click)="save(variant)">Guardar</button>
-                  <button type="button" class="btn btn-ghost min-h-10 px-3" (click)="discard(variant)">Descartar</button>
+                  <button type="button" class="btn btn-primary min-h-11 sm:min-h-10 px-3" [disabled]="busy(variant._id)" (click)="save(variant)">Guardar</button>
+                  <button type="button" class="btn btn-ghost min-h-11 sm:min-h-10 px-3" (click)="discard(variant)">Descartar</button>
                 </div>
               }
             </div>

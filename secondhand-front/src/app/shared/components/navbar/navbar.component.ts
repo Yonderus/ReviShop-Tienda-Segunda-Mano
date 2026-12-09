@@ -13,7 +13,7 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
   template: `
     <header class="sticky top-0 z-50 border-b border-white/10 bg-brand-900 text-white">
       <nav class="container-page flex h-16 items-center justify-between gap-4" aria-label="Principal">
-        <a routerLink="/" class="flex items-center gap-2.5 rounded font-bold" (click)="close()">
+        <a routerLink="/" class="flex min-h-11 items-center gap-2.5 rounded font-bold" (click)="close()">
           <img src="assets/logo.svg" alt="" width="34" height="34" class="size-[34px]" />
           <span class="text-xl tracking-[-0.02em]">{{ appName }}</span>
         </a>
@@ -25,13 +25,13 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
               routerLinkActive="!text-white underline decoration-2 underline-offset-[6px]"
               [routerLinkActiveOptions]="{ exact: true }"
               ariaCurrentWhenActive="page"
-              class="rounded py-2 text-[0.9375rem] font-medium text-brand-100 transition-colors duration-fast hover:text-white"
+              class="rounded flex min-h-11 items-center text-[0.9375rem] font-medium text-brand-100 transition-colors duration-fast hover:text-white"
             >Inicio</a>
             <a
               routerLink="/shop"
               routerLinkActive="!text-white underline decoration-2 underline-offset-[6px]"
               ariaCurrentWhenActive="page"
-              class="rounded py-2 text-[0.9375rem] font-medium text-brand-100 transition-colors duration-fast hover:text-white"
+              class="rounded flex min-h-11 items-center text-[0.9375rem] font-medium text-brand-100 transition-colors duration-fast hover:text-white"
             >Tienda</a>
             <a routerLink="/products/new" class="btn btn-inverse btn-sm mr-1">
               <app-icon name="plus" [size]="18" />
@@ -47,7 +47,7 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
 
           <button
             type="button"
-            class="inline-flex size-10 items-center justify-center rounded-md text-white hover:bg-white/10 md:hidden"
+            class="inline-flex size-11 items-center justify-center rounded-md text-white hover:bg-white/10 md:hidden"
             [attr.aria-expanded]="open()"
             aria-controls="mobile-menu"
             [attr.aria-label]="open() ? 'Cerrar menú' : 'Abrir menú'"

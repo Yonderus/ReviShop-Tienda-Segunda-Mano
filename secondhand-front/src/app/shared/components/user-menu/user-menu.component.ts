@@ -25,7 +25,7 @@ import { IconComponent } from '../../ui/icon.component';
       <button
         #trigger
         type="button"
-        class="flex items-center gap-2 rounded-full py-1 pl-1 pr-1 transition-colors sm:pr-3"
+        class="flex min-h-11 min-w-11 items-center gap-2 rounded-full py-1 pl-1 pr-1 transition-colors sm:pr-3"
         [class]="tone() === 'dark' ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-canvas'"
         aria-haspopup="menu"
         [attr.aria-expanded]="open()"
@@ -97,7 +97,7 @@ import { IconComponent } from '../../ui/icon.component';
     } @else {
       <a
         routerLink="/login"
-        class="btn min-h-9 px-3 sm:px-4"
+        class="btn min-h-11 sm:min-h-9 px-3 sm:px-4"
         [class]="tone() === 'dark' ? 'border border-white/25 text-white hover:bg-white/10' : 'btn-secondary'"
       >
         <app-icon name="user" [size]="18" />

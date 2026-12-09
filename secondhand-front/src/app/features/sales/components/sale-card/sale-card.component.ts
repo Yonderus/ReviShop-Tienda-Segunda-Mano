@@ -41,7 +41,7 @@ import { CLOSE_REASON_TEXT, SALE_STATE_LABELS, SALE_STATE_TONES, Sale, otherPart
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
-                <a [routerLink]="['/shop', sale.product.slug]" class="font-semibold text-ink hover:underline">{{ sale.product.title }}</a>
+                <a [routerLink]="['/shop', sale.product.slug]" class="tap font-semibold text-ink hover:underline">{{ sale.product.title }}</a>
                 @if (sale.product.variantLabel) {
                   <p class="text-sm text-ink-muted">{{ sale.product.variantLabel }}</p>
                 }
@@ -71,13 +71,13 @@ import { CLOSE_REASON_TEXT, SALE_STATE_LABELS, SALE_STATE_TONES, Sale, otherPart
                   </p>
                   <div class="mt-3 flex flex-col gap-2 sm:flex-row">
                     @if (sale.can.confirm) {
-                      <button type="button" class="btn btn-primary min-h-10" [disabled]="busy()" (click)="confirm.emit()">
+                      <button type="button" class="btn btn-primary min-h-11 sm:min-h-10" [disabled]="busy()" (click)="confirm.emit()">
                         <app-icon name="checkCircle" [size]="18" />
                         Sí, la he comprado
                       </button>
                     }
                     @if (sale.can.reject) {
-                      <button type="button" class="btn btn-secondary min-h-10" [disabled]="busy()" (click)="reject.emit()">No he sido yo</button>
+                      <button type="button" class="btn btn-secondary min-h-11 sm:min-h-10" [disabled]="busy()" (click)="reject.emit()">No he sido yo</button>
                     }
                   </div>
                 } @else {
@@ -86,7 +86,7 @@ import { CLOSE_REASON_TEXT, SALE_STATE_LABELS, SALE_STATE_TONES, Sale, otherPart
                     <time [attr.datetime]="sale.expiresAt">{{ sale.expiresAt | date: "d 'de' MMMM" : undefined : 'es-ES' }}</time>).
                   </p>
                   @if (sale.can.cancel) {
-                    <button type="button" class="btn btn-secondary mt-3 min-h-10" [disabled]="busy()" (click)="cancel.emit()">Cancelar la venta</button>
+                    <button type="button" class="btn btn-secondary mt-3 min-h-11 sm:min-h-10" [disabled]="busy()" (click)="cancel.emit()">Cancelar la venta</button>
                   }
                 }
               }
@@ -106,7 +106,7 @@ import { CLOSE_REASON_TEXT, SALE_STATE_LABELS, SALE_STATE_TONES, Sale, otherPart
                       }
                       <span class="font-semibold tabular-nums">{{ timeLeft() }}</span>
                     </p>
-                    <button type="button" class="btn btn-primary mt-2 min-h-10" (click)="review.emit()">
+                    <button type="button" class="btn btn-primary mt-2 min-h-11 sm:min-h-10" (click)="review.emit()">
                       <app-icon name="star" [size]="18" />
                       Valorar a {{ otherName() }}
                     </button>

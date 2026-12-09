@@ -25,7 +25,7 @@ interface Similar {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (similar(); as s) {
-      <a routerLink="/shop" [queryParams]="s.params" class="inline-flex items-center gap-1 text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+      <a routerLink="/shop" [queryParams]="s.params" class="tap inline-flex items-center gap-1 text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
         <app-icon name="search" [size]="15" />
         {{ s.text }}
       </a>

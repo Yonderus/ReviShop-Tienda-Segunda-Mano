@@ -41,7 +41,7 @@ interface VariantRow {
     <section id="ventas" class="mt-8 scroll-mt-24 border-t border-line pt-6" aria-labelledby="sales-title">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="sales-title" class="text-base font-semibold text-ink">Ventas</h2>
-        <a routerLink="/activity" [queryParams]="{ tab: 'ventas' }" class="text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">Ver todas en Mi actividad</a>
+        <a routerLink="/activity" [queryParams]="{ tab: 'ventas' }" class="tap text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">Ver todas en Mi actividad</a>
       </div>
       <p class="mt-1 text-sm text-ink-muted">
         Cuando vendas algo, regístralo con el email de la cuenta del comprador: al confirmarlo, podréis valoraros.
@@ -70,7 +70,7 @@ interface VariantRow {
                     Tiene hasta el <time [attr.datetime]="sale.expiresAt">{{ sale.expiresAt | date: "d 'de' MMMM" : undefined : 'es-ES' }}</time>.
                   </p>
                   @if (sale.can.cancel) {
-                    <button type="button" class="btn btn-secondary mt-3 min-h-9 px-3 text-sm" [disabled]="busyId() === sale._id" (click)="cancel(sale)">
+                    <button type="button" class="btn btn-secondary mt-3 min-h-11 sm:min-h-9 px-3 text-sm" [disabled]="busyId() === sale._id" (click)="cancel(sale)">
                       {{ busyId() === sale._id ? 'Cancelando…' : 'Cancelar la venta' }}
                     </button>
                   }
@@ -117,7 +117,7 @@ interface VariantRow {
                   }
                 </form>
               } @else {
-                <button type="button" class="btn btn-secondary mt-3 min-h-9 px-3 text-sm" (click)="openForm(row.variant)">
+                <button type="button" class="btn btn-secondary mt-3 min-h-11 sm:min-h-9 px-3 text-sm" (click)="openForm(row.variant)">
                   <app-icon name="checkCircle" [size]="16" />
                   Registrar venta
                 </button>
@@ -189,7 +189,7 @@ export class ProductSalesPanelComponent implements OnChanges {
       // «Registrar venta» de la ficha pública trae aquí con #ventas. El router baja al fragmento al terminar la
       // navegación, pero entonces esta sección aún no existía (se pinta cuando llega el producto): se baja ahora.
       if (firstLoad && location.hash === '#ventas') {
-        setTimeout(() => this.host.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        setTimeout(() => this.host.nativeElement.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
       }
     } catch (error) {
       this.loadError.set(toApiError(error));

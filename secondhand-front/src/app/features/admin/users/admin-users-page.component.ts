@@ -98,7 +98,7 @@ export type UsersView = 'active' | 'inactive';
                 <div class="flex min-w-0 basis-full items-center gap-3 sm:min-w-[14rem] sm:flex-1 sm:basis-0">
                   <app-avatar [name]="user.name" [src]="user.avatarUrl" />
                   <div class="min-w-0">
-                    <a [routerLink]="['/admin/users', user.slug, 'edit']" class="block truncate font-medium text-ink hover:underline">{{ user.name }}</a>
+                    <a [routerLink]="['/admin/users', user.slug, 'edit']" class="tap block truncate font-medium text-ink hover:underline">{{ user.name }}</a>
                     <p class="truncate text-xs text-ink-muted">{{ user.email }}{{ user.location ? ' · ' + user.location : '' }}</p>
                   </div>
                 </div>

@@ -17,7 +17,7 @@ type PageItem = { kind: 'page'; page: number } | { kind: 'gap'; key: string };
       <nav [attr.aria-label]="label()" class="flex flex-col items-center gap-3">
         <ul class="flex flex-wrap items-center justify-center gap-1">
           <li>
-            <button type="button" class="btn btn-secondary min-h-10 px-3" [disabled]="page() <= 1" aria-label="Página anterior" (click)="go(page() - 1)">
+            <button type="button" class="btn btn-secondary min-h-11 sm:min-h-10 px-3" [disabled]="page() <= 1" aria-label="Página anterior" (click)="go(page() - 1)">
               <app-icon name="chevronLeft" [size]="18" />
               <span class="hidden sm:inline">Anterior</span>
             </button>
@@ -27,7 +27,7 @@ type PageItem = { kind: 'page'; page: number } | { kind: 'gap'; key: string };
               @if (item.kind === 'page') {
                 <button
                   type="button"
-                  class="inline-flex size-10 items-center justify-center rounded-md text-sm font-medium tabular-nums transition-colors"
+                  class="inline-flex size-11 sm:size-10 items-center justify-center rounded-md text-sm font-medium tabular-nums transition-colors"
                   [class]="item.page === page() ? 'bg-brand-600 text-white' : 'text-ink hover:bg-canvas'"
                   [attr.aria-current]="item.page === page() ? 'page' : null"
                   [attr.aria-label]="'Página ' + item.page"
@@ -36,12 +36,12 @@ type PageItem = { kind: 'page'; page: number } | { kind: 'gap'; key: string };
                   {{ item.page }}
                 </button>
               } @else {
-                <span class="inline-flex size-10 items-center justify-center text-ink-muted" aria-hidden="true">…</span>
+                <span class="inline-flex size-11 sm:size-10 items-center justify-center text-ink-muted" aria-hidden="true">…</span>
               }
             </li>
           }
           <li>
-            <button type="button" class="btn btn-secondary min-h-10 px-3" [disabled]="page() >= totalPages()" aria-label="Página siguiente" (click)="go(page() + 1)">
+            <button type="button" class="btn btn-secondary min-h-11 sm:min-h-10 px-3" [disabled]="page() >= totalPages()" aria-label="Página siguiente" (click)="go(page() + 1)">
               <span class="hidden sm:inline">Siguiente</span>
               <app-icon name="chevronRight" [size]="18" />
             </button>

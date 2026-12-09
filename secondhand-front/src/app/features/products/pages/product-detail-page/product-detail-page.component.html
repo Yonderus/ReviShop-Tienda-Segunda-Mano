@@ -14,11 +14,11 @@
     <div class="container-page py-6 sm:py-10">
       <nav aria-label="Ruta de navegación" class="mb-6">
         <ol class="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted">
-          <li><a routerLink="/shop" class="rounded hover:underline">Tienda</a></li>
+          <li><a routerLink="/shop" class="tap rounded hover:underline">Tienda</a></li>
           @if (product(); as p) {
             <li aria-hidden="true">/</li>
             <li>
-              <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="rounded hover:underline">
+              <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="tap rounded hover:underline">
                 {{ p.category.name }}
               </a>
             </li>

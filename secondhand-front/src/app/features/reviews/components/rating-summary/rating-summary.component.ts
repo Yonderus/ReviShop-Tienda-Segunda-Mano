@@ -24,7 +24,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
           <li>
             <button
               type="button"
-              class="group flex w-full items-center gap-3 rounded-lg px-1.5 py-1 text-sm transition-colors hover:bg-canvas disabled:cursor-default disabled:hover:bg-transparent"
+              class="group flex w-full items-center gap-3 rounded-lg px-1.5 min-h-11 py-1 sm:min-h-8 text-sm transition-colors hover:bg-canvas disabled:cursor-default disabled:hover:bg-transparent"
               [class.bg-brand-50]="selected() === row.stars"
               [disabled]="!row.count"
               [attr.aria-pressed]="selected() === row.stars"

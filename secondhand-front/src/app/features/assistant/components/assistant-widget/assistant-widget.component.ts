@@ -76,7 +76,7 @@ import { AssistantProductCardComponent } from '../assistant-product-card/assista
             <div class="rounded-lg bg-canvas p-4 text-sm text-ink">
               <p class="font-semibold">Inicia sesión para usar el asistente</p>
               <p class="mt-1 text-ink-muted">Te ayuda a encontrar productos de la tienda con lo que le cuentes.</p>
-              <a routerLink="/login" [queryParams]="{ returnUrl: router.url }" class="btn btn-primary mt-3 min-h-9 px-3" (click)="store.close()">Iniciar sesión</a>
+              <a routerLink="/login" [queryParams]="{ returnUrl: router.url }" class="btn btn-primary mt-3 min-h-11 sm:min-h-9 px-3" (click)="store.close()">Iniciar sesión</a>
             </div>
           } @else {
             @if (store.isEmpty()) {
@@ -85,7 +85,7 @@ import { AssistantProductCardComponent } from '../assistant-product-card/assista
                 <ul class="mt-3 flex flex-wrap gap-2" aria-label="Ejemplos">
                   @for (suggestion of suggestions; track suggestion) {
                     <li>
-                      <button type="button" class="min-h-9 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-left text-xs font-medium text-ink transition-colors duration-fast hover:border-ink" (click)="sendText(suggestion)">
+                      <button type="button" class="min-h-11 sm:min-h-9 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-left text-xs font-medium text-ink transition-colors duration-fast hover:border-ink" (click)="sendText(suggestion)">
                         {{ suggestion }}
                       </button>
                     </li>
@@ -117,7 +117,7 @@ import { AssistantProductCardComponent } from '../assistant-product-card/assista
                     <a
                       routerLink="/shop"
                       [queryParams]="shopParams(query)"
-                      class="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                      class="inline-flex min-h-11 sm:min-h-9 items-center gap-1 text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
                       (click)="closeOnSmallScreens()"
                     >
                       Ver todos en la tienda <app-icon name="chevronRight" [size]="16" />
@@ -166,7 +166,7 @@ import { AssistantProductCardComponent } from '../assistant-product-card/assista
                 (keydown)="onKeydown($event)"
                 aria-describedby="assistant-disclaimer"
               ></textarea>
-              <button type="submit" class="btn btn-primary min-h-10 px-3" [disabled]="!canSend()" aria-label="Enviar">
+              <button type="submit" class="btn btn-primary min-h-11 sm:min-h-10 px-3" [disabled]="!canSend()" aria-label="Enviar">
                 <app-icon name="chevronRight" [size]="18" />
               </button>
             </div>

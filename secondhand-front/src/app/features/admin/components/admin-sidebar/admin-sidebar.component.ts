@@ -28,7 +28,7 @@ import { ADMIN_NAV, PLATFORM_MODULES } from '../../admin-nav.config';
                 routerLinkActive="is-active"
                 [routerLinkActiveOptions]="{ exact: !!link.exact }"
                 ariaCurrentWhenActive="page"
-                class="nav-link group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-brand-100 transition-colors duration-150 hover:bg-white/5 hover:text-white"
+                class="nav-link group relative flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-brand-100 transition-colors duration-150 hover:bg-white/5 hover:text-white"
                 (click)="navigate.emit()"
               >
                 <span class="nav-indicator absolute inset-y-2 left-0 w-[3px] rounded-full bg-brand-300 opacity-0 transition-opacity" aria-hidden="true"></span>
@@ -44,7 +44,7 @@ import { ADMIN_NAV, PLATFORM_MODULES } from '../../admin-nav.config';
       <ul class="space-y-0.5" aria-labelledby="nav-platform">
         @for (module of modules; track module.label) {
           <li
-            class="retired flex h-10 cursor-not-allowed items-center gap-3 rounded-lg border border-transparent px-3 text-sm font-medium text-brand-100"
+            class="retired flex h-11 cursor-not-allowed items-center gap-3 rounded-lg border border-transparent px-3 text-sm font-medium text-brand-100"
             aria-disabled="true"
             title="Disponible próximamente"
           >
@@ -59,7 +59,7 @@ import { ADMIN_NAV, PLATFORM_MODULES } from '../../admin-nav.config';
     </nav>
 
     <div class="border-t border-white/10 p-3">
-      <a routerLink="/" class="flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-brand-100 hover:bg-white/5 hover:text-white">
+      <a routerLink="/" class="flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-brand-100 hover:bg-white/5 hover:text-white">
         <app-icon name="store" [size]="19" />
         Ver tienda
       </a>

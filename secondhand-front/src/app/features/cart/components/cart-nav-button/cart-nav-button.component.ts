@@ -18,7 +18,7 @@ import { CartStore } from '../../store/cart.store';
       <a
         routerLink="/cart"
         routerLinkActive="!bg-white/10"
-        class="relative inline-flex size-10 items-center justify-center rounded-lg text-white transition-colors hover:bg-white/10"
+        class="relative inline-flex size-11 items-center justify-center rounded-lg text-white transition-colors hover:bg-white/10"
         [attr.aria-label]="label()"
       >
         <app-icon name="cart" [size]="22" />

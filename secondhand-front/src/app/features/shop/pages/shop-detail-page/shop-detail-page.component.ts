@@ -68,11 +68,11 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
         <div class="container-page pb-16 pt-5 sm:pt-6">
           <nav aria-label="Ruta de navegación" class="mb-5">
             <ol class="flex min-w-0 items-center gap-2 whitespace-nowrap text-[0.8125rem] text-ink-muted">
-              <li><a routerLink="/shop" class="rounded hover:text-ink hover:underline">Tienda</a></li>
+              <li><a routerLink="/shop" class="tap rounded hover:text-ink hover:underline">Tienda</a></li>
               @if (product(); as p) {
                 <li aria-hidden="true">/</li>
                 <li>
-                  <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="rounded hover:text-ink hover:underline">{{ p.category.name }}</a>
+                  <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="tap rounded hover:text-ink hover:underline">{{ p.category.name }}</a>
                 </li>
                 <li aria-hidden="true">/</li>
                 <li class="min-w-0 truncate text-ink sm:max-w-[16rem]" aria-current="page">{{ p.title }}</li>
@@ -145,13 +145,13 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                     <dl class="grid grid-cols-[8.5rem_minmax(0,1fr)] text-sm tabular-nums">
                       <dt class="border-t border-line py-2.5 text-ink-muted">Categoría</dt>
                       <dd class="border-t border-line py-2.5">
-                        <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ p.category.name }}</a>
+                        <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="tap text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ p.category.name }}</a>
                       </dd>
                       @if (p.location) {
                         <dt class="border-t border-line py-2.5 text-ink-muted">Ubicación</dt>
                         <dd class="border-t border-line py-2.5">
                           @if (p.locationSlug) {
-                            <a routerLink="/shop" [queryParams]="{ location: p.locationSlug }" class="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ p.location }}</a>
+                            <a routerLink="/shop" [queryParams]="{ location: p.locationSlug }" class="tap text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ p.location }}</a>
                           } @else {
                             {{ p.location }}
                           }
@@ -167,10 +167,10 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                     <div class="min-w-0 text-sm">
                       <h2 id="seller-title" class="text-base font-semibold text-ink">
                         <span class="sr-only">Vendedor: </span>
-                        <a [routerLink]="['/sellers', p.seller.slug]" class="hover:underline">{{ p.seller.name }}</a>
+                        <a [routerLink]="['/sellers', p.seller.slug]" class="tap hover:underline">{{ p.seller.name }}</a>
                       </h2>
                       <!-- Su nota como vendedor: lo que más pesa al decidir si fiarse -->
-                      <a [routerLink]="['/sellers', p.seller.slug]" class="mt-1 flex items-center gap-1.5 text-ink-muted hover:text-ink">
+                      <a [routerLink]="['/sellers', p.seller.slug]" class="tap mt-1 flex items-center gap-1.5 text-ink-muted hover:text-ink">
                         @if (p.seller.rating?.count) {
                           <app-star-rating [value]="p.seller.rating!.average" size="sm" />
                           <span class="tabular-nums"><strong class="font-semibold text-ink">{{ ratingText(p.seller.rating!.average) }}</strong> · {{ p.seller.rating!.count === 1 ? '1 valoración' : p.seller.rating!.count + ' valoraciones' }}</span>

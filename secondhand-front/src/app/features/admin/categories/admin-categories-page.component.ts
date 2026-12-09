@@ -102,7 +102,7 @@ export type CategoriesView = 'active' | 'inactive';
                     <div class="flex flex-wrap items-center gap-2">
                       <a
                         [routerLink]="['/admin/categories', row.category.slug, 'edit']"
-                        class="font-medium text-ink hover:underline"
+                        class="tap font-medium text-ink hover:underline"
                       >{{ row.category.name }}</a>
                       <app-badge [tone]="statusTones[row.category.status]">{{ statusLabels[row.category.status] }}</app-badge>
                     </div>

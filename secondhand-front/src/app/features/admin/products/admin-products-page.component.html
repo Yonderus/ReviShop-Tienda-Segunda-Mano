@@ -56,7 +56,7 @@
                     <a
                       [routerLink]="['/admin/products', product.slug, 'edit']"
                       [title]="product.title"
-                      class="block max-w-[11rem] lg:max-w-[14rem] truncate font-medium text-ink hover:underline"
+                      class="tap block max-w-[11rem] lg:max-w-[14rem] truncate font-medium text-ink hover:underline"
                     >{{ product.title }}</a>
                     <p class="max-w-[11rem] lg:max-w-[14rem] truncate font-mono text-xs text-ink-muted">/{{ product.slug }}</p>
                   </div>
@@ -82,7 +82,7 @@
                   <a
                     [routerLink]="['/admin/products', product.slug, 'edit']"
                     fragment="variantes"
-                    class="mt-1 block whitespace-nowrap text-xs font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                    class="tap mt-1 block whitespace-nowrap text-xs font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
                     [attr.aria-label]="'Gestionar las variantes de ' + product.title"
                   >Gestionar variantes</a>
                 }
@@ -131,7 +131,7 @@
           <div class="flex items-start gap-3">
             <app-admin-thumb [src]="primaryImage(product)?.url" [title]="product.title" />
             <div class="min-w-0 flex-1">
-              <a [routerLink]="['/admin/products', product.slug, 'edit']" class="block font-medium leading-snug text-ink hover:underline">
+              <a [routerLink]="['/admin/products', product.slug, 'edit']" class="tap block font-medium leading-snug text-ink hover:underline">
                 {{ product.title }}
               </a>
               <p class="mt-0.5 text-xs text-ink-muted">{{ product.category.name }} · {{ product.basePrice | price }}</p>
@@ -142,7 +142,7 @@
             <label [for]="'m-status-' + product._id" class="field-label text-xs">Estado de venta</label>
             <select
               [id]="'m-status-' + product._id"
-              class="field-control min-h-10 text-sm"
+              class="field-control min-h-11 sm:min-h-10 text-sm"
               [disabled]="product.variantsCount > 1 || store.pendingIds().has(product._id)"
               (change)="changeStatus(product, $any($event.target).value)"
             >
@@ -153,7 +153,7 @@
             @if (product.variantsCount > 1) {
               <p class="field-hint">
                 Se gestiona por variante:
-                <a [routerLink]="['/admin/products', product.slug, 'edit']" fragment="variantes" class="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">gestionar variantes</a>.
+                <a [routerLink]="['/admin/products', product.slug, 'edit']" fragment="variantes" class="tap font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">gestionar variantes</a>.
               </p>
             }
           </div>

@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     <button
       type="button"
       role="switch"
-      class="group inline-flex items-center gap-2.5 rounded-full disabled:cursor-wait"
+      class="group inline-flex min-h-11 items-center gap-2.5 rounded-full disabled:cursor-wait"
       [attr.aria-checked]="checked()"
       [attr.aria-label]="label()"
       [attr.aria-busy]="busy() || null"

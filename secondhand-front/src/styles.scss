@@ -139,7 +139,7 @@
   }
 
   .btn-sm {
-    @apply min-h-9 px-3 text-[0.8125rem];
+    @apply min-h-11 sm:min-h-9 px-3 text-[0.8125rem];
   }
 
   .btn-lg {
@@ -174,7 +174,26 @@
   }
 
   .icon-btn {
-    @apply inline-flex size-10 items-center justify-center rounded-md text-ink-muted transition-colors duration-fast hover:bg-brand-50 hover:text-ink disabled:opacity-50;
+    @apply inline-flex size-11 sm:size-10 items-center justify-center rounded-md text-ink-muted transition-colors duration-fast hover:bg-brand-50 hover:text-ink disabled:opacity-50;
+  }
+
+  /* Enlace o botón de texto suelto: el área táctil llega a 44 px de alto sin mover nada (la línea sigue igual).
+     Con truncate el pseudo-elemento quedaría recortado: ahí se usa relleno compensado con margen negativo. */
+  .tap {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 50%;
+      height: max(100%, 2.75rem);
+      transform: translateY(-50%);
+    }
+    &.truncate {
+      padding-block: 0.75rem;
+      margin-block: -0.75rem;
+      &::after { content: none; }
+    }
   }
 
   /* ---- Campos ---- */

@@ -63,12 +63,12 @@ export interface PriceRange {
             <div class="grid grid-cols-2 gap-2">
               <label class="flex flex-col gap-1 text-xs text-ink-muted" for="filter-min-price">
                 Mínimo (€)
-                <input #minInput id="filter-min-price" type="number" min="0" inputmode="decimal" placeholder="0" class="field-control min-h-10 tabular-nums"
+                <input #minInput id="filter-min-price" type="number" min="0" inputmode="decimal" placeholder="0" class="field-control min-h-11 sm:min-h-10 tabular-nums"
                   [value]="range.min ?? ''" (change)="changePrice(minInput.value, maxInput.value)" />
               </label>
               <label class="flex flex-col gap-1 text-xs text-ink-muted" for="filter-max-price">
                 Máximo (€)
-                <input #maxInput id="filter-max-price" type="number" min="0" inputmode="decimal" placeholder="Sin límite" class="field-control min-h-10 tabular-nums"
+                <input #maxInput id="filter-max-price" type="number" min="0" inputmode="decimal" placeholder="Sin límite" class="field-control min-h-11 sm:min-h-10 tabular-nums"
                   [value]="range.max ?? ''" (change)="changePrice(minInput.value, maxInput.value)" />
               </label>
             </div>
@@ -87,7 +87,7 @@ export interface PriceRange {
                   <li>
                     <button
                       type="button"
-                      class="group flex min-h-9 w-full items-center gap-2.5 rounded px-1.5 text-left text-sm text-ink transition-colors duration-fast hover:bg-brand-50"
+                      class="group flex min-h-11 lg:min-h-9 w-full items-center gap-2.5 rounded px-1.5 text-left text-sm text-ink transition-colors duration-fast hover:bg-brand-50"
                       [attr.aria-pressed]="isSelected(group.key, option.value)"
                       (click)="toggleOption(group.key, option.value)"
                     >

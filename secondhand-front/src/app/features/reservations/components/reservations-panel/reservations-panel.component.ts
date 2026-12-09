@@ -52,7 +52,7 @@ const PAGE_SIZE = 20;
         <a
           [routerLink]="[]"
           [queryParams]="{ tab: 'reservas', vista: item.id, page: null }"
-          class="rounded-full px-4 py-1.5 text-sm font-semibold transition-colors"
+          class="rounded-full px-4 inline-flex min-h-11 items-center sm:min-h-9 text-sm font-semibold transition-colors"
           [class]="view() === item.id ? 'bg-brand-600 text-white' : 'bg-canvas text-ink-muted hover:text-ink'"
           [attr.aria-current]="view() === item.id ? 'page' : null"
         >
@@ -85,7 +85,7 @@ const PAGE_SIZE = 20;
                 <div>
                   <p class="text-xs text-ink-muted">{{ r.role === 'buyer' ? 'Pedida a' : 'Te la pide' }}</p>
                   @if (other(r).slug) {
-                    <a [routerLink]="['/sellers', other(r).slug]" class="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ other(r).name }}</a>
+                    <a [routerLink]="['/sellers', other(r).slug]" class="tap font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ other(r).name }}</a>
                   } @else {
                     <span class="font-semibold text-ink">{{ other(r).name }}</span>
                   }
@@ -102,7 +102,7 @@ const PAGE_SIZE = 20;
                 <li class="flex items-center gap-3 py-2">
                   <app-product-image class="h-[3.75rem] w-12 shrink-0 overflow-hidden rounded" [src]="item.imageUrl ?? undefined" [alt]="item.title" sizes="3rem" [compact]="true" />
                   <div class="min-w-0 flex-1">
-                    <a [routerLink]="['/shop', item.slug]" class="block truncate text-sm font-medium text-ink hover:underline">{{ item.title }}</a>
+                    <a [routerLink]="['/shop', item.slug]" class="tap block truncate text-sm font-medium text-ink hover:underline">{{ item.title }}</a>
                     <span class="text-xs text-ink-muted">{{ item.variantLabel ?? 'Única' }}</span>
                   </div>
                   <span class="shrink-0 text-sm font-semibold tabular-nums">{{ item.unitPrice | price }}</span>
@@ -139,7 +139,7 @@ const PAGE_SIZE = 20;
                 }
                 @case ('completed') {
                   @if (r.role === 'buyer') {
-                    Vendida. <a [routerLink]="[]" [queryParams]="{ tab: null, vista: null, page: null }" class="font-semibold text-ink underline underline-offset-4">Confirma la compra en Compras</a> para poder valoraros.
+                    Vendida. <a [routerLink]="[]" [queryParams]="{ tab: null, vista: null, page: null }" class="tap font-semibold text-ink underline underline-offset-4">Confirma la compra en Compras</a> para poder valoraros.
                   } @else {
                     Vendida. {{ r.buyer.name }} tiene que confirmar la compra; después podréis valoraros.
                   }

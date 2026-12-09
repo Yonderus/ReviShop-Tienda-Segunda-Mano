@@ -297,34 +297,75 @@ Cada módulo (reservas, pagos, favoritos…) va en `features/<nombre>/` con sus 
 
 ---
 
-## 🎨 Sistema de diseño
+## 🎨 Diseño
 
-| | |
+Dirección **«Informe de estado»**: Revishop se lee como la ficha técnica de un objeto de segunda mano. Fondo claro y
+neutro, un verde muy oscuro para el marco (cabecera, panel), texto casi negro y **las fotos mandan**. El color se
+reserva para lo que significa algo: el estado de venta, la condición y los avisos.
+
+| Tienda (escritorio) | Ficha (móvil) | Mi actividad |
+|---|---|---|
+| ![Tienda](capturas/tienda-1280.jpg) | ![Ficha de producto](capturas/ficha-375.jpg) | ![Mi actividad](capturas/actividad-1280.jpg) |
+
+| Portada | Publicar (móvil) | Panel · productos |
+|---|---|---|
+| ![Portada](capturas/portada-1280.jpg) | ![Publicar producto](capturas/publicar-375.jpg) | ![Panel de productos](capturas/admin-productos-1280.jpg) |
+
+### Tokens
+
+Los colores viven en `src/styles.scss` (`:root`) como canales RGB y Tailwind los expone con nombre
+(`tailwind.config.js`). `colors` **sustituye** la paleta de Tailwind: `red-600` o `slate-100` no existen, así que no
+se puede colar un color fuera del sistema.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `brand-900` | `#27332E` | Marco: cabecera, pie del panel, barra lateral |
+| `brand-50…800` | verdes grisáceos | Hover del marco, foco (`brand-400`) |
+| `ink` / `ink-muted` | `#1D2321` / `#5A635F` | Texto principal y secundario (14,6:1 y 5,7:1 sobre `canvas`) |
+| `canvas` / `surface` | `#F4F5F3` / `#FFFFFF` | Fondo de página / tarjetas y campos |
+| `line` / `line-strong` | `#D5D9D6` / `#858F8A` | Filetes / bordes de controles (3,3:1, WCAG 1.4.11) |
+| `success` · `warning` · `danger` · `neutral` | + `-soft` y `-line` | Disponible · avisos · errores · vendido |
+| `reserve` | `#3550D4` | **Solo** reservas: es el único azul de la web |
+| `star` | `#B7791F` | Estrellas de las valoraciones |
+
+Todos los pares texto/fondo de los estados cumplen **AA** (≥ 5,28:1).
+
+| Escala | Valores |
 |---|---|
-| **Tipografía** | Poppins (400–700) con `preconnect` y `display=swap` |
-| **Tokens** | Colores en `src/styles.scss` (`:root`) como canales RGB; Tailwind los usa como `primary-*`, `accent`, `ink`, `line`, `canvas`, `surface`. **Cambiar de paleta = cambiar el bloque `:root`** |
-| **Escala de segunda vida** | La condición en 5 tramos (Nuevo = 5 … Mejorable = 1) en la tarjeta, la ficha y el formulario |
-| **Estados de venta** | 🟢 disponible · 🟠 reservado · ⚫ vendido. Todos los pares texto/fondo cumplen **WCAG AA** (≥ 4,54:1) |
-| **Movimiento** | View Transitions de la tarjeta a la ficha; se desactivan con `prefers-reduced-motion` |
-| **Responsive** | Sin scroll horizontal desde **375 px**; el panel usa un drawer accesible en móvil |
+| **Tipografía** | Schibsted Grotesk (400–700) para todo; Azeret Mono (400–500) solo para datos medidos: condición, plazos, slugs, `Revishop · año` |
+| **Radios** | 4 px fotos y sellos · 6 px controles · 8 px tarjetas · 10 px diálogos |
+| **Sombras** | Ninguna en tarjetas (se separan con borde); `shadow-lift` solo para lo que flota: diálogos, menús, asistente |
+| **Movimiento** | `fast` 150 ms · `base` 200 ms · `slow` 400 ms, curva `out-expo`; View Transitions de la tarjeta a la ficha |
 
-<details>
-<summary><b>🎨 Paletas intercambiables</b></summary>
+### Componentes
 
-<br/>
+Clases en `@layer components` (`src/styles.scss`) y piezas en `src/app/shared/ui`:
 
-| Token | A · Azul Confianza (activa) | B · Marino + Cian | C · Índigo + Turquesa |
-| --- | --- | --- | --- |
-| `--color-primary-600` | `37 99 235` (#2563EB) | `29 78 216` (#1D4ED8) | `79 70 229` (#4F46E5) |
-| `--color-primary-900` | `30 58 138` (#1E3A8A) | `11 31 58` (#0B1F3A) | `49 46 129` (#312E81) |
-| `--color-primary-700` | `29 78 216` | `18 56 107` (#12386B) | `67 56 202` |
-| `--color-accent` | `245 158 11` (#F59E0B) | `6 182 212` (#06B6D4) | `20 184 166` (#14B8A6) |
-| `--color-canvas` | `248 250 252` (#F8FAFC) | `244 247 251` (#F4F7FB) | `250 250 249` (stone-50) |
-| `--color-ink-muted` | `71 85 105` | `71 85 105` | `87 83 78` (stone-600) |
+| Pieza | Qué es |
+|---|---|
+| `.btn` + `-primary` `-secondary` `-ghost` `-danger` `-inverse` `-reserve` · `-sm` `-lg` | Botones; con `aria-busy="true"` enseñan el giro sin tocar la plantilla |
+| `.icon-btn` | Botón solo de icono (siempre con `aria-label`) |
+| `.field-label` `.field-control` `.field-hint` `.field-error` | Campos de formulario (Reactive Forms) |
+| `.card` `.tabs`/`.tab` `.alert-*` `.dialog` | Tarjeta plana, pestañas subrayadas, avisos y diálogos |
+| `.tile-grid` `.photo-zoom` | Rejilla de piezas y foto con zoom al pasar |
+| `.tap` | Enlace de texto suelto con área táctil de 44 px de alto, sin mover el diseño |
+| `<app-badge>` `<app-level-meter>` `<app-star-rating>` `<app-toggle-switch>` | Sello de estado, medidor de condición (5 tramos), estrellas, interruptor |
+| `<app-skeleton>` `<app-empty-state>` `<app-error-state>` | Carga, vacío y error en todas las listas |
 
-Al cambiar de paleta, revisa también `primary-50/100/200/400/500` y el contraste del texto sobre `accent`. Con B y C el acento es claro, así que el texto del botón "Publicar" debe seguir siendo `ink`.
+### Decisiones
 
-</details>
+- **La condición es el dato estrella.** Un medidor de 5 tramos (Nuevo … Mejorable) en tarjeta, ficha y formulario.
+- **Fotos con proporción fija 4:5** y `object-fit: cover`, con el hueco reservado antes de que lleguen: la página no
+  salta (CLS ≈ 0 en todas las pantallas). Sin foto, un marcador con el nombre del producto, no un icono roto.
+- **Sin decoración que no informe:** nada de etiquetas en mayúsculas, bordes laterales de color ni iconos en cajas.
+  Lo elegido se marca con borde de tinta; los enlaces, con subrayado.
+- **Accesible por defecto:** foco visible (contorno `brand-400`) en todo lo enfocable; los diálogos y formularios en
+  línea meten el foco dentro y lo devuelven al cerrar (también con Escape); controles de **44 px** en móvil;
+  `prefers-reduced-motion` corta transiciones, animaciones y desplazamientos suaves. Lighthouse: accesibilidad 100.
+- **Fuentes con `display=swap`** y una cara de respaldo (Arial ajustada con `size-adjust` y métricas) para que el
+  cambio de fuente no mueva el texto. Se piden solo los pesos que se usan.
+- **Responsive desde 375 px** sin scroll horizontal; en móvil el panel usa un cajón accesible y las tablas pasan a
+  tarjetas.
 
 ---
 

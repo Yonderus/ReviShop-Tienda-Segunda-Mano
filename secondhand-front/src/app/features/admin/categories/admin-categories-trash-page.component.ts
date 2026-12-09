@@ -67,11 +67,11 @@ import { AdminTabsComponent, sectionTabs } from '../components/admin-tabs/admin-
                 </div>
 
                 <div class="flex flex-wrap gap-2 sm:justify-end">
-                  <button type="button" class="btn btn-primary min-h-9 px-3" [disabled]="store.pendingIds().has(category._id)" (click)="restore(category, true)">
+                  <button type="button" class="btn btn-primary min-h-11 sm:min-h-9 px-3" [disabled]="store.pendingIds().has(category._id)" (click)="restore(category, true)">
                     <app-icon name="restore" [size]="17" />
                     Restaurar como activa
                   </button>
-                  <button type="button" class="btn btn-secondary min-h-9 px-3" [disabled]="store.pendingIds().has(category._id)" (click)="restore(category, false)">
+                  <button type="button" class="btn btn-secondary min-h-11 sm:min-h-9 px-3" [disabled]="store.pendingIds().has(category._id)" (click)="restore(category, false)">
                     Como inactiva
                   </button>
                 </div>

@@ -40,10 +40,10 @@ const LIST_KEYS: readonly string[] = ['category', 'seller', 'location', 'conditi
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="bg-primary-900 pb-16 pt-8 text-white sm:pt-10">
+    <section class="bg-brand-900 pb-16 pt-8 text-white sm:pt-10">
       <div class="container-page">
-        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Tienda</h1>
-        <p class="mt-1 text-sm text-primary-100" aria-live="polite">
+        <h1 class="page-title">Tienda</h1>
+        <p class="mt-1 text-sm text-brand-100" aria-live="polite">
           @if (store.pagination(); as page) {
             <span class="font-semibold tabular-nums text-white">{{ page.total }}</span> {{ page.total === 1 ? 'anuncio' : 'anuncios' }}
             {{ store.hasFilters() ? 'con estos filtros' : 'a la venta' }}

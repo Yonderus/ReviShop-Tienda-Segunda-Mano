@@ -24,7 +24,7 @@ import { CartStore } from '../../store/cart.store';
         <app-icon name="cart" [size]="22" />
         @if (cart.count() > 0) {
           <span
-            class="absolute -right-0.5 -top-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[0.6875rem] font-bold leading-5 text-white ring-2 ring-primary-900 tabular-nums"
+            class="absolute -right-0.5 -top-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-canvas px-1 text-[0.6875rem] font-bold leading-5 text-ink ring-2 ring-brand-900 tabular-nums"
             aria-hidden="true"
           >{{ cart.count() > 99 ? '99+' : cart.count() }}</span>
         }

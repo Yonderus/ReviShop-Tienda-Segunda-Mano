@@ -66,7 +66,7 @@ const errorMessages = (error: unknown): string[] =>
                 />
                 <button
                   type="button"
-                  class="icon-btn hover:!bg-red-50 hover:!text-red-700"
+                  class="icon-btn hover:!bg-danger-soft hover:!text-danger"
                   [attr.aria-label]="'Eliminar la variante ' + label(variant)"
                   [title]="canDelete() ? 'Eliminar variante' : 'Un producto necesita al menos una variante'"
                   [disabled]="!canDelete() || busy(variant._id)"
@@ -129,7 +129,7 @@ const errorMessages = (error: unknown): string[] =>
               <p class="field-hint mt-2">Usa el precio base del producto: {{ product().basePrice | price }}.</p>
             }
             @for (message of rowErrors()[variant._id] ?? []; track $index) {
-              <p class="mt-2 text-sm font-medium text-red-700" role="alert">{{ message }}</p>
+              <p class="mt-2 text-sm font-medium text-danger" role="alert">{{ message }}</p>
             }
           </li>
         }
@@ -200,7 +200,7 @@ const errorMessages = (error: unknown): string[] =>
             </div>
           </div>
           @for (message of addErrors(); track $index) {
-            <p class="mt-2 text-sm font-medium text-red-700" role="alert">{{ message }}</p>
+            <p class="mt-2 text-sm font-medium text-danger" role="alert">{{ message }}</p>
           }
           <button type="button" class="btn btn-secondary mt-4" [disabled]="busy('new')" (click)="add()">
             <app-icon name="plus" [size]="18" />

@@ -27,7 +27,7 @@ import { CLOSE_REASON_TEXT, SALE_STATE_LABELS, SALE_STATE_TONES, Sale, otherPart
     @if (sale(); as sale) {
       <article
         class="rounded-2xl border bg-surface p-4 shadow-card sm:p-5"
-        [class]="sale.can.confirm || sale.can.review ? 'border-amber-300 ring-1 ring-amber-200' : 'border-line'"
+        [class]="sale.can.confirm || sale.can.review ? 'border-warning-line ring-1 ring-warning-line' : 'border-line'"
       >
         <div class="flex gap-4">
           <div class="size-16 shrink-0 overflow-hidden rounded-xl bg-canvas sm:size-20">
@@ -41,7 +41,7 @@ import { CLOSE_REASON_TEXT, SALE_STATE_LABELS, SALE_STATE_TONES, Sale, otherPart
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
-                <a [routerLink]="['/shop', sale.product.slug]" class="font-semibold text-ink hover:text-primary-700 hover:underline">{{ sale.product.title }}</a>
+                <a [routerLink]="['/shop', sale.product.slug]" class="font-semibold text-ink hover:text-brand-700 hover:underline">{{ sale.product.title }}</a>
                 @if (sale.product.variantLabel) {
                   <p class="text-sm text-ink-muted">{{ sale.product.variantLabel }}</p>
                 }
@@ -97,7 +97,7 @@ import { CLOSE_REASON_TEXT, SALE_STATE_LABELS, SALE_STATE_TONES, Sale, otherPart
 
                 <!-- Valorar (sistema ciego: la del otro no se ve hasta que valores tú o pasen las 72 h) -->
                 @if (sale.can.review) {
-                  <div class="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+                  <div class="alert alert-warning mt-3">
                     <p>
                       @if (sale.reviews.theirsSubmitted) {
                         <strong>{{ otherName() }} ya te ha valorado.</strong> Valora tú para ver las dos.
@@ -132,7 +132,7 @@ import { CLOSE_REASON_TEXT, SALE_STATE_LABELS, SALE_STATE_TONES, Sale, otherPart
                       <p class="mt-1 whitespace-pre-line break-words text-ink">{{ sale.reviews.mine!.comment }}</p>
                     }
                     @if (sale.reviews.mine!.reply; as reply) {
-                      <p class="mt-2 border-l-4 border-primary-200 pl-2 text-ink-muted">Respuesta: {{ reply.text }}</p>
+                      <p class="mt-2 border-l-4 border-brand-200 pl-2 text-ink-muted">Respuesta: {{ reply.text }}</p>
                     }
                   </div>
                 }

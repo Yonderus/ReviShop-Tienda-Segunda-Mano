@@ -14,7 +14,7 @@ import { CategoryFormComponent } from './category-form.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-3xl">
-      <h1 class="text-2xl font-semibold tracking-tight text-ink">Nueva categoría</h1>
+      <h1 class="page-title">Nueva categoría</h1>
       <p class="mt-1 text-sm text-ink-muted">Nace como borrador salvo que la publiques: así puedes prepararla antes de que salga en la tienda.</p>
       <div class="mt-6">
         <app-category-form

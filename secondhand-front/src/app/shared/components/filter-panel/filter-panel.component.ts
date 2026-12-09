@@ -34,15 +34,15 @@ export interface PriceRange {
     <section class="rounded-2xl border border-line bg-surface shadow-card" aria-labelledby="filters-title">
       <div class="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
         <h2 id="filters-title" class="flex items-center gap-2 text-sm font-semibold text-ink">
-          <app-icon name="sliders" [size]="18" class="text-primary-600" />
+          <app-icon name="sliders" [size]="18" class="text-brand-600" />
           Filtros
           @if (activeCount()) {
-            <span class="rounded-full bg-primary-600 px-2 py-0.5 text-xs font-semibold text-white">{{ activeCount() }}</span>
+            <span class="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">{{ activeCount() }}</span>
           }
         </h2>
         <div class="flex items-center gap-2">
           @if (activeCount()) {
-            <button type="button" class="text-sm font-medium text-primary-700 hover:underline" (click)="clear.emit()">Limpiar filtros</button>
+            <button type="button" class="text-sm font-medium text-brand-700 hover:underline" (click)="clear.emit()">Limpiar filtros</button>
           }
           <button
             type="button"
@@ -67,7 +67,7 @@ export interface PriceRange {
                   <button
                     type="button"
                     class="inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors"
-                    [class]="isSelected(group.key, option.value) ? 'border-primary-600 bg-primary-600 text-white' : 'border-line bg-surface text-ink hover:border-primary-300 hover:bg-primary-50'"
+                    [class]="isSelected(group.key, option.value) ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-surface text-ink hover:border-brand-300 hover:bg-brand-50'"
                     [attr.aria-pressed]="isSelected(group.key, option.value)"
                     (click)="toggleOption(group.key, option.value)"
                   >
@@ -95,7 +95,7 @@ export interface PriceRange {
                 [value]="range.max ?? ''" (change)="changePrice(minInput.value, maxInput.value)" />
             </div>
             @if (range.min !== null && range.max !== null && range.min > range.max) {
-              <p class="mt-1.5 text-sm font-medium text-red-700" role="alert">El mínimo no puede ser mayor que el máximo.</p>
+              <p class="mt-1.5 text-sm font-medium text-danger" role="alert">El mínimo no puede ser mayor que el máximo.</p>
             }
           </fieldset>
         }

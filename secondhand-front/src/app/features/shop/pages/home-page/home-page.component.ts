@@ -38,13 +38,13 @@ const LATEST = 8;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="bg-primary-900 pb-16 pt-10 text-white sm:pb-20 sm:pt-14">
+    <section class="bg-brand-900 pb-16 pt-10 text-white sm:pb-20 sm:pt-14">
       <div class="container-page">
         <h1 class="max-w-2xl text-3xl font-semibold leading-tight tracking-tight sm:text-[2.5rem]">Dale una segunda vida a lo que ya no usas</h1>
-        <p class="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-primary-100 sm:text-base">
+        <p class="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-brand-100 sm:text-base">
           Encuentra por categoría, por vendedor o cerca de ti.
         </p>
-        <a routerLink="/shop" class="btn btn-accent mt-6">
+        <a routerLink="/shop" class="btn btn-inverse mt-6">
           <app-icon name="search" [size]="18" />
           Ver todos los anuncios
         </a>
@@ -74,7 +74,7 @@ const LATEST = 8;
             <h2 id="latest-title" class="text-xl font-semibold tracking-tight text-ink">Lo último</h2>
             <p class="mt-1 text-sm text-ink-muted">Recién publicado</p>
           </div>
-          <a routerLink="/shop" class="text-sm font-semibold text-primary-700 hover:underline">Ver todo</a>
+          <a routerLink="/shop" class="text-sm font-semibold text-brand-700 hover:underline">Ver todo</a>
         </div>
         @if (latestError(); as error) {
           <app-error-state title="No hemos podido cargar lo último" [error]="error" (retry)="loadLatest()" />

@@ -37,7 +37,7 @@ import { IconComponent } from '../../ui/icon.component';
           <app-avatar size="sm" [name]="user.name" [src]="user.avatarUrl" />
           @if (pending.total()) {
             <!-- El número va en el menú; aquí solo un punto (el aria-label del botón lo dice). -->
-            <span class="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-accent ring-2" [class]="tone() === 'dark' ? 'ring-primary-900' : 'ring-surface'" aria-hidden="true"></span>
+            <span class="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-warning-line ring-2" [class]="tone() === 'dark' ? 'ring-brand-900' : 'ring-surface'" aria-hidden="true"></span>
           }
         </span>
         <span class="hidden max-w-[10rem] truncate text-sm font-medium sm:inline">{{ firstName() }}</span>
@@ -55,7 +55,7 @@ import { IconComponent } from '../../ui/icon.component';
               <p class="truncate text-sm font-semibold">{{ user.name }}</p>
               <p class="truncate text-xs text-ink-muted">{{ user.email }}</p>
               @if (user.role) {
-                <p class="mt-0.5 text-xs font-medium text-primary-700">{{ user.role.name }}</p>
+                <p class="mt-0.5 text-xs font-medium text-brand-700">{{ user.role.name }}</p>
               }
             </div>
           </div>
@@ -68,7 +68,7 @@ import { IconComponent } from '../../ui/icon.component';
               <app-icon name="package" [size]="18" />
               <span class="flex-1">Mi actividad</span>
               @if (pending.total()) {
-                <span class="min-w-5 rounded-full bg-accent px-1.5 text-center text-xs font-bold tabular-nums text-ink" [attr.aria-label]="pendingText()">
+                <span class="min-w-5 rounded-full bg-warning-soft px-1.5 text-center text-xs font-bold tabular-nums text-warning" [attr.aria-label]="pendingText()">
                   {{ pending.total() }}
                 </span>
               }
@@ -84,7 +84,7 @@ import { IconComponent } from '../../ui/icon.component';
                 Panel de administración
               </a>
             }
-            <button type="button" role="menuitem" [class]="item + ' w-full text-red-700 hover:!bg-red-50'" [disabled]="leaving()" (click)="logout()">
+            <button type="button" role="menuitem" [class]="item + ' w-full text-danger hover:!bg-danger-soft'" [disabled]="leaving()" (click)="logout()">
               <app-icon name="logOut" [size]="18" />
               {{ leaving() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
             </button>

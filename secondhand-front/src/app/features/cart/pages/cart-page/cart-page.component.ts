@@ -40,7 +40,7 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
     <div class="container-page py-6 sm:py-10">
       <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Tu carrito</h1>
+          <h1 class="page-title">Tu carrito</h1>
           @if (store.loaded() && !store.isEmpty()) {
             <p class="mt-1 text-sm text-ink-muted">{{ countText() }}</p>
           }
@@ -54,12 +54,12 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
       </header>
 
       @if (sentTo(); as names) {
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-success-line bg-success-soft p-4 text-sm text-success" role="status">
           <p class="flex items-center gap-2">
             <app-icon name="checkCircle" [size]="18" />
             <span>{{ sentCount() === 1 ? 'Reserva enviada' : 'Reservas enviadas' }} a <strong>{{ names }}</strong>. Lo verás en Mi actividad cuando {{ sentCount() === 1 ? 'conteste' : 'contesten' }}.</span>
           </p>
-          <a routerLink="/activity" [queryParams]="{ tab: 'reservas' }" class="font-semibold text-emerald-900 underline">Ver mis reservas</a>
+          <a routerLink="/activity" [queryParams]="{ tab: 'reservas' }" class="font-semibold text-success underline">Ver mis reservas</a>
         </div>
       }
 
@@ -77,7 +77,7 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
         </div>
       } @else {
         @if (store.unavailableCount() > 0) {
-          <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <div class="alert alert-warning mb-6 flex flex-wrap items-center justify-between gap-3">
             <p class="flex items-center gap-2">
               <app-icon name="eyeOff" [size]="18" />
               <span><strong>{{ unavailableText() }}</strong> ya no {{ store.unavailableCount() === 1 ? 'está disponible' : 'están disponibles' }} y no cuenta{{ store.unavailableCount() === 1 ? '' : 'n' }} en el total.</span>
@@ -98,7 +98,7 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
                     <div>
                       <p class="text-xs text-ink-muted">Vendedor</p>
                       @if (group.seller.slug) {
-                        <a [routerLink]="['/sellers', group.seller.slug]" class="font-semibold text-primary-700 hover:underline">{{ group.seller.name }}</a>
+                        <a [routerLink]="['/sellers', group.seller.slug]" class="font-semibold text-brand-700 hover:underline">{{ group.seller.name }}</a>
                       } @else {
                         <span class="font-semibold text-ink">{{ group.seller.name }}</span>
                       }
@@ -120,7 +120,7 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
                 <footer class="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
                   <p class="text-xs text-ink-muted">{{ group.availableCount > 0 ? 'Le pides la reserva a ' + group.seller.name + ' y, si la acepta, acordáis el pago y la entrega.' : 'Nada de este vendedor se puede comprar ahora.' }}</p>
                   @if (group.availableCount > 0) {
-                    <button type="button" class="btn btn-accent !py-2 text-sm" [disabled]="busy()" (click)="requesting.set([group])">
+                    <button type="button" class="btn btn-reserve btn-sm" [disabled]="busy()" (click)="requesting.set([group])">
                       <app-icon name="calendarCheck" [size]="16" />
                       Pedir reserva
                     </button>
@@ -153,7 +153,7 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
               </div>
             </dl>
             @if (reservable().length > 1) {
-              <button type="button" class="btn btn-accent mt-5 w-full" [disabled]="busy()" (click)="requesting.set(reservable())">
+              <button type="button" class="btn btn-reserve mt-5 w-full" [disabled]="busy()" (click)="requesting.set(reservable())">
                 <app-icon name="calendarCheck" [size]="18" />
                 Pedir todo ({{ reservable().length }} reservas)
               </button>

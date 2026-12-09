@@ -8,7 +8,7 @@ import { IconComponent, IconName } from '../../ui/icon.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="mx-auto flex max-w-md flex-col items-center px-4 py-16 text-center">
-      <span class="mb-5 inline-flex size-14 items-center justify-center rounded-2xl bg-primary-50 text-primary-600">
+      <span class="mb-5 inline-flex size-14 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted">
         <app-icon [name]="icon()" [size]="28" />
       </span>
       <h2 class="text-lg font-semibold text-ink">{{ title() }}</h2>

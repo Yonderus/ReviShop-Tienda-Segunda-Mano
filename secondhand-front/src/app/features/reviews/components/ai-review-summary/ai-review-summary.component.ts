@@ -26,9 +26,9 @@ import { ReviewsService } from '../../services/reviews.service';
       </div>
     }
     @if (!loading() && data(); as s) {
-      <section class="rounded-2xl border border-primary-100 bg-primary-50/50 p-5 shadow-card" aria-labelledby="ai-summary-title">
+      <section class="rounded-2xl border border-brand-100 bg-brand-50/50 p-5 shadow-card" aria-labelledby="ai-summary-title">
         <h3 id="ai-summary-title" class="flex items-center gap-2 text-base font-semibold text-ink">
-          <app-icon name="sparkles" [size]="18" class="text-primary-600" />
+          <app-icon name="sparkles" [size]="18" class="text-brand-600" />
           Lo que dicen de {{ firstName() }}
         </h3>
         <p class="mt-2 text-[0.9375rem] leading-relaxed text-ink">{{ s.summary }}</p>
@@ -37,20 +37,20 @@ import { ReviewsService } from '../../services/reviews.service';
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             @if (s.strengths.length) {
               <div>
-                <p class="text-xs font-semibold uppercase tracking-wide text-emerald-800">Destacan</p>
+                <p class="text-xs font-semibold uppercase tracking-wide text-success">Destacan</p>
                 <ul class="mt-1.5 space-y-1 text-sm text-ink">
                   @for (point of s.strengths; track point) {
-                    <li class="flex gap-2"><span class="text-emerald-700" aria-hidden="true">✓</span>{{ point }}</li>
+                    <li class="flex gap-2"><span class="text-success" aria-hidden="true">✓</span>{{ point }}</li>
                   }
                 </ul>
               </div>
             }
             @if (s.improvements.length) {
               <div>
-                <p class="text-xs font-semibold uppercase tracking-wide text-amber-800">A mejorar</p>
+                <p class="text-xs font-semibold uppercase tracking-wide text-warning">A mejorar</p>
                 <ul class="mt-1.5 space-y-1 text-sm text-ink">
                   @for (point of s.improvements; track point) {
-                    <li class="flex gap-2"><span class="text-amber-700" aria-hidden="true">!</span>{{ point }}</li>
+                    <li class="flex gap-2"><span class="text-warning" aria-hidden="true">!</span>{{ point }}</li>
                   }
                 </ul>
               </div>

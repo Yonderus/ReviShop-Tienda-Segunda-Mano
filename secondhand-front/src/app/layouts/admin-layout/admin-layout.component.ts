@@ -36,7 +36,7 @@ function deepestData(root: ActivatedRouteSnapshot): AdminRouteMeta {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-h-screen bg-canvas' },
   template: `
-    <a href="#admin-main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-700 focus:shadow-lift">
+    <a href="#admin-main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-700 focus:shadow-lift">
       Saltar al contenido
     </a>
     <app-loader />
@@ -77,7 +77,7 @@ function deepestData(root: ActivatedRouteSnapshot): AdminRouteMeta {
                   @for (crumb of meta().crumbs; track crumb.label; let last = $last) {
                     <li class="flex items-center gap-1">
                       @if (crumb.link && !last) {
-                        <a [routerLink]="crumb.link" class="rounded hover:text-primary-700 hover:underline">{{ crumb.label }}</a>
+                        <a [routerLink]="crumb.link" class="rounded hover:text-brand-700 hover:underline">{{ crumb.label }}</a>
                       } @else {
                         <span [attr.aria-current]="last ? 'page' : null">{{ crumb.label }}</span>
                       }
@@ -107,7 +107,7 @@ function deepestData(root: ActivatedRouteSnapshot): AdminRouteMeta {
   `,
   styles: `
     .drawer::backdrop {
-      background: rgb(15 23 42 / 0.5);
+      background: rgb(var(--color-ink) / 0.5);
     }
     .drawer[open] {
       animation: drawer-in 200ms cubic-bezier(0.16, 1, 0.3, 1);

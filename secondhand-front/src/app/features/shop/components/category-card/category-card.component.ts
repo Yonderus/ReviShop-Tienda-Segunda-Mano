@@ -14,13 +14,13 @@ import { ShopCategory } from '../../models/shop.model';
     <a
       routerLink="/shop"
       [queryParams]="{ category: category().slug }"
-      class="group flex h-full flex-col justify-between gap-6 rounded-2xl border border-line bg-surface p-5 shadow-card transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+      class="group flex h-full flex-col justify-between gap-6 rounded-2xl border border-line bg-surface p-5 shadow-card transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
     >
-      <span class="inline-flex size-12 items-center justify-center rounded-2xl bg-primary-50 text-lg font-semibold text-primary-700" aria-hidden="true">
+      <span class="inline-flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-lg font-semibold text-brand-700" aria-hidden="true">
         {{ initial() }}
       </span>
       <span class="min-w-0">
-        <span class="block truncate font-semibold text-ink group-hover:text-primary-700">{{ category().name }}</span>
+        <span class="block truncate font-semibold text-ink group-hover:text-brand-700">{{ category().name }}</span>
         <span class="mt-1 flex items-center gap-1 text-sm text-ink-muted">
           <app-icon name="tag" [size]="14" />
           {{ countLabel() }}

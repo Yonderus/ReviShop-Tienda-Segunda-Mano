@@ -36,7 +36,7 @@ import { AdminThumbComponent } from '../components/admin-thumb/admin-thumb.compo
   template: `
     <div class="mx-auto max-w-6xl" [@.disabled]="reducedMotion">
       <header class="mb-5">
-        <h1 class="text-2xl font-semibold tracking-tight text-ink">Productos</h1>
+        <h1 class="page-title">Productos</h1>
         <p class="mt-1 max-w-2xl text-sm text-ink-muted">
           Borrados con soft delete. No aparecen en la tienda ni en las listas, pero no se pierden:
           restáuralos como activos o como inactivos.
@@ -56,23 +56,23 @@ import { AdminThumbComponent } from '../components/admin-thumb/admin-thumb.compo
       } @else {
         <ul class="space-y-3" aria-label="Productos en la papelera">
           @for (product of trash.items(); track product._id) {
-            <li @rowLeave class="retired rounded-2xl border border-slate-400 bg-surface p-4 sm:p-5">
+            <li @rowLeave class="retired rounded-2xl border border-line-strong bg-surface p-4 sm:p-5">
               <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div class="flex min-w-0 flex-1 items-start gap-3">
                   <app-admin-thumb class="retired-dim" [src]="primaryImage(product)?.url" [title]="product.title" />
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
                       <p class="font-medium text-ink">{{ product.title }}</p>
-                      <span class="retired-tag text-slate-600">
+                      <span class="retired-tag text-neutral">
                         <app-icon name="trash" [size]="12" />
                         En papelera
                       </span>
                     </div>
                     <p class="mt-1 text-sm text-ink-muted">
                       {{ product.category.name }} · {{ product.seller.name }} ·
-                      <span class="retired-dim line-through decoration-slate-400 tabular-nums">{{ product.basePrice | price }}</span>
+                      <span class="retired-dim line-through decoration-line-strong tabular-nums">{{ product.basePrice | price }}</span>
                     </p>
-                    <p class="mt-1 text-xs font-medium text-slate-700">
+                    <p class="mt-1 text-xs font-medium text-neutral">
                       Eliminado
                       <time [attr.datetime]="product.deletedAt" [title]="product.deletedAt | date: 'd MMMM y, HH:mm'">
                         {{ product.deletedAt | relativeTime }}

@@ -30,7 +30,7 @@ type FieldName = (typeof FIELD_ORDER)[number];
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-page max-w-3xl py-6 sm:py-10">
-      <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Mi perfil</h1>
+      <h1 class="page-title">Mi perfil</h1>
       <p class="mt-2 text-[0.9375rem] text-ink-muted">Lo que verán los demás cuando compren o vendan contigo.</p>
 
       @if (auth.user(); as user) {
@@ -40,7 +40,7 @@ type FieldName = (typeof FIELD_ORDER)[number];
             <p class="truncate text-lg font-semibold text-ink">{{ user.name }}</p>
             <p class="truncate text-sm text-ink-muted">{{ user.email }}</p>
             @if (user.role) {
-              <p class="mt-1 text-sm font-medium text-primary-700">{{ user.role.name }}</p>
+              <p class="mt-1 text-sm font-medium text-brand-700">{{ user.role.name }}</p>
             }
             <p class="mt-3 text-xs text-ink-muted">Para cambiar el nombre, el email o la contraseña, habla con un administrador.</p>
           </div>
@@ -54,7 +54,7 @@ type FieldName = (typeof FIELD_ORDER)[number];
       } @else {
         <form [formGroup]="form" (ngSubmit)="save()" novalidate class="mt-6 space-y-6">
           @if (generalError(); as error) {
-            <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+            <div class="alert alert-danger" role="alert">
               <p class="font-semibold">{{ error.message }}</p>
               @if (error.items.length) {
                 <ul class="mt-2 list-disc space-y-1 pl-5">
@@ -154,7 +154,7 @@ type FieldName = (typeof FIELD_ORDER)[number];
           <div class="mt-4">
             <button
               type="button"
-              class="btn btn-secondary w-full text-red-700 hover:border-red-200 hover:bg-red-50 sm:w-auto"
+              class="btn btn-secondary w-full text-danger hover:border-danger-line hover:bg-danger-soft sm:w-auto"
               [disabled]="closingAll()"
               [attr.aria-busy]="closingAll()"
               (click)="logoutEverywhere()"

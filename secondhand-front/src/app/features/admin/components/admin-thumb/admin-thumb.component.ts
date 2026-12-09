@@ -5,12 +5,12 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
   selector: 'app-admin-thumb',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'relative inline-flex size-11 shrink-0 overflow-hidden rounded-lg border border-line bg-primary-50' },
+  host: { class: 'relative inline-flex size-11 shrink-0 overflow-hidden rounded-lg border border-line bg-brand-50' },
   template: `
     @if (src() && failedSrc() !== src()) {
       <img [src]="src()" alt="" width="44" height="44" loading="lazy" class="size-full object-cover" (error)="failedSrc.set(src() ?? null)" />
     } @else {
-      <span class="m-auto text-base font-bold text-primary-400" aria-hidden="true">{{ initial() }}</span>
+      <span class="m-auto text-base font-bold text-brand-400" aria-hidden="true">{{ initial() }}</span>
     }
   `,
 })

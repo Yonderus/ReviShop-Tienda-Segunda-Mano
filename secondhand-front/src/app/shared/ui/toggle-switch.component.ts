@@ -18,17 +18,17 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     >
       <span
         class="relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors duration-200 ease-out"
-        [class.bg-emerald-600]="checked()"
-        [class.bg-slate-500]="!checked()"
+        [class.bg-success]="checked()"
+        [class.bg-neutral]="!checked()"
         [class.opacity-60]="busy()"
       >
         <span
-          class="absolute left-0.5 size-5 rounded-full bg-white shadow-[0_1px_2px_rgb(15_23_42/0.25)] transition-transform duration-200 ease-out"
+          class="absolute left-0.5 size-5 rounded-full bg-white shadow-[0_1px_2px_rgb(29_35_33/0.25)] transition-transform duration-200 ease-out"
           [class.translate-x-4]="checked()"
         ></span>
       </span>
       @if (showText()) {
-        <span class="toggle-text w-14 text-left text-sm font-medium" [class.text-emerald-800]="checked()" [class.text-ink-muted]="!checked()" aria-hidden="true">
+        <span class="toggle-text w-14 text-left text-sm font-medium" [class.text-success]="checked()" [class.text-ink-muted]="!checked()" aria-hidden="true">
           {{ checked() ? onText() : offText() }}
         </span>
       }

@@ -45,7 +45,7 @@ import { ProductsStore } from '../../products/store/products.store';
         @default {
           @if (store.selectedComplete(); as product) {
             <div class="flex flex-wrap items-center gap-3">
-              <h1 class="text-2xl font-semibold tracking-tight text-ink">Editar producto</h1>
+              <h1 class="page-title">Editar producto</h1>
               <app-badge [tone]="product.isActive ? 'success' : 'neutral'">{{ product.isActive ? 'Activo' : 'Inactivo' }}</app-badge>
             </div>
             <p class="mt-1 text-sm text-ink-muted">Solo se guardan los campos que cambies. La visibilidad se cambia desde la lista.</p>

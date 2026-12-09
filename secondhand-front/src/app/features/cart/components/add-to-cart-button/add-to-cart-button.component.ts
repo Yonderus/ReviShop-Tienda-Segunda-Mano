@@ -28,28 +28,28 @@ import { CartStore } from '../../store/cart.store';
     <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
       @if (inCart()) {
         <a routerLink="/cart" class="btn btn-secondary">
-          <app-icon name="checkCircle" [size]="18" class="text-emerald-600" />
+          <app-icon name="checkCircle" [size]="18" class="text-success" />
           En tu carrito · Ver carrito
         </a>
       } @else if (heldForMe()) {
         <a routerLink="/activity" [queryParams]="{ tab: 'reservas', vista: 'pedidas' }" class="btn btn-secondary">
-          <app-icon name="calendarCheck" [size]="18" class="text-primary-600" />
+          <app-icon name="calendarCheck" [size]="18" class="text-brand-600" />
           Reservado para ti · Ver reserva
         </a>
       } @else if (unavailableText()) {
-        <button type="button" class="btn btn-accent" disabled>
+        <button type="button" class="btn btn-primary" disabled>
           <app-icon name="cart" [size]="18" />
           {{ unavailableText() }}
         </button>
       } @else {
-        <button type="button" class="btn btn-accent" [disabled]="adding()" [attr.aria-busy]="adding()" (click)="add()">
+        <button type="button" class="btn btn-primary" [disabled]="adding()" [attr.aria-busy]="adding()" (click)="add()">
           <app-icon name="cart" [size]="18" />
           {{ adding() ? 'Añadiendo…' : 'Añadir al carrito' }}
         </button>
       }
     </div>
     @if (error(); as message) {
-      <p class="mt-2 text-sm font-medium text-red-700" role="alert">{{ message }}</p>
+      <p class="mt-2 text-sm font-medium text-danger" role="alert">{{ message }}</p>
     }
   `,
 })

@@ -70,19 +70,19 @@ export type ProductsView = 'active' | 'inactive';
       padding-right: 0.625rem;
     }
     .status-disponible {
-      background-color: #ecfdf5;
-      border-color: rgb(5 150 105 / 0.25);
-      color: #065f46;
+      background-color: rgb(var(--color-success-soft));
+      border-color: rgb(var(--color-success-line));
+      color: rgb(var(--color-success));
     }
     .status-reservado {
-      background-color: #fffbeb;
-      border-color: rgb(217 119 6 / 0.3);
-      color: #92400e;
+      background-color: rgb(var(--color-reserve-soft));
+      border-color: rgb(var(--color-reserve-line));
+      color: rgb(var(--color-reserve-strong));
     }
     .status-vendido {
-      background-color: #f1f5f9;
-      border-color: rgb(100 116 139 / 0.25);
-      color: #334155;
+      background-color: rgb(var(--color-neutral-soft));
+      border-color: rgb(var(--color-line-strong));
+      color: rgb(var(--color-neutral));
     }
   `,
 })

@@ -64,7 +64,7 @@ const LISTINGS_PREVIEW = 8;
         <section class="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:p-6" aria-label="Perfil">
           <app-avatar size="lg" [name]="p.name" [src]="p.avatarUrl" />
           <div class="min-w-0 flex-1">
-            <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{{ p.name }}</h1>
+            <h1 class="page-title">{{ p.name }}</h1>
             <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
               @if (p.location) {
                 <li class="flex items-center gap-1"><app-icon name="pin" [size]="16" />{{ p.location }}</li>
@@ -91,7 +91,7 @@ const LISTINGS_PREVIEW = 8;
                 [queryParams]="{ role: tab.role === 'seller' ? null : tab.role, rating: null, page: null }"
                 queryParamsHandling="merge"
                 class="-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors"
-                [class]="activeRole() === tab.role ? 'border-primary-600 text-primary-700' : 'border-transparent text-ink-muted hover:text-ink'"
+                [class]="activeRole() === tab.role ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-muted hover:text-ink'"
                 [attr.aria-current]="activeRole() === tab.role ? 'page' : null"
               >
                 {{ tab.label }} <span class="tabular-nums text-ink-muted">({{ summaryOf(tab.role).count }})</span>
@@ -121,7 +121,7 @@ const LISTINGS_PREVIEW = 8;
               @if (ratingFilter()) {
                 <p class="mb-3 flex flex-wrap items-center gap-2 text-sm text-ink">
                   Solo las de {{ ratingFilter() }} {{ ratingFilter() === 1 ? 'estrella' : 'estrellas' }}.
-                  <button type="button" class="font-semibold text-primary-700 hover:underline" (click)="filterBy(null)">Ver todas</button>
+                  <button type="button" class="font-semibold text-brand-700 hover:underline" (click)="filterBy(null)">Ver todas</button>
                 </p>
               }
               @if (reviewsError(); as err) {
@@ -156,7 +156,7 @@ const LISTINGS_PREVIEW = 8;
           <div class="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="listings-title" class="text-xl font-semibold text-ink">Sus anuncios</h2>
             @if (listingsTotal() > listings().length) {
-              <a routerLink="/shop" [queryParams]="{ seller: p.slug }" class="text-sm font-semibold text-primary-700 hover:underline">Ver los {{ listingsTotal() }} en la tienda</a>
+              <a routerLink="/shop" [queryParams]="{ seller: p.slug }" class="text-sm font-semibold text-brand-700 hover:underline">Ver los {{ listingsTotal() }} en la tienda</a>
             }
           </div>
           @if (listings().length) {

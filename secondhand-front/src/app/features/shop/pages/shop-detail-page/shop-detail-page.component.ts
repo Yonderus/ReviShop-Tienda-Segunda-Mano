@@ -68,11 +68,11 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
         <div class="container-page py-6 sm:py-10">
           <nav aria-label="Ruta de navegación" class="mb-6">
             <ol class="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted">
-              <li><a routerLink="/shop" class="rounded hover:text-primary-700 hover:underline">Tienda</a></li>
+              <li><a routerLink="/shop" class="rounded hover:text-brand-700 hover:underline">Tienda</a></li>
               @if (product(); as p) {
                 <li aria-hidden="true">/</li>
                 <li>
-                  <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="rounded hover:text-primary-700 hover:underline">{{ p.category.name }}</a>
+                  <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="rounded hover:text-brand-700 hover:underline">{{ p.category.name }}</a>
                 </li>
                 <li aria-hidden="true">/</li>
                 <li class="max-w-[16rem] truncate font-medium text-ink" aria-current="page">{{ p.title }}</li>
@@ -107,9 +107,9 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                   <app-badge tone="info">{{ p.category.name }}</app-badge>
                 </div>
 
-                <h1 class="mt-3 text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">{{ p.title }}</h1>
+                <h1 class="page-title mt-3">{{ p.title }}</h1>
 
-                <div class="mt-5 rounded-2xl border border-primary-100 bg-primary-50/60 p-4">
+                <div class="mt-5 rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
                   <p class="text-sm font-semibold text-ink">Condición: {{ conditionLabels[p.condition] }}</p>
                   <app-level-meter class="mt-2" size="lg" [value]="conditionLevel()" [label]="conditionLabels[p.condition]" caption="Condición" [showLabel]="false" />
                 </div>
@@ -120,17 +120,17 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                   </div>
                 }
 
-                <p class="mt-5 self-start rounded-xl bg-accent-soft px-3 py-1 text-4xl font-bold tabular-nums tracking-tight text-accent-strong" aria-live="polite">
+                <p class="mt-5 self-start text-4xl font-semibold tabular-nums tracking-tight text-ink" aria-live="polite">
                   {{ currentPrice() | price }}
                 </p>
 
                 <dl class="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
                   <div class="flex items-start gap-3">
-                    <app-icon name="user" [size]="18" class="mt-0.5 text-primary-600" />
+                    <app-icon name="user" [size]="18" class="mt-0.5 text-brand-600" />
                     <div>
                       <dt class="text-ink-muted">Vendedor</dt>
                       <dd>
-                        <a [routerLink]="['/sellers', p.seller.slug]" class="font-medium text-primary-700 hover:underline">{{ p.seller.name }}</a>
+                        <a [routerLink]="['/sellers', p.seller.slug]" class="font-medium text-brand-700 hover:underline">{{ p.seller.name }}</a>
                         <!-- Su nota como vendedor: lo que más pesa al decidir si fiarse -->
                         <a [routerLink]="['/sellers', p.seller.slug]" class="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted hover:text-ink">
                           @if (p.seller.rating?.count) {
@@ -148,12 +148,12 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                   </div>
                   @if (p.location) {
                     <div class="flex items-start gap-3">
-                      <app-icon name="pin" [size]="18" class="mt-0.5 text-primary-600" />
+                      <app-icon name="pin" [size]="18" class="mt-0.5 text-brand-600" />
                       <div>
                         <dt class="text-ink-muted">Ubicación</dt>
                         <dd>
                           @if (p.locationSlug) {
-                            <a routerLink="/shop" [queryParams]="{ location: p.locationSlug }" class="font-medium text-primary-700 hover:underline">{{ p.location }}</a>
+                            <a routerLink="/shop" [queryParams]="{ location: p.locationSlug }" class="font-medium text-brand-700 hover:underline">{{ p.location }}</a>
                           } @else {
                             <span class="font-medium text-ink">{{ p.location }}</span>
                           }
@@ -162,7 +162,7 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                     </div>
                   }
                   <div class="flex items-start gap-3">
-                    <app-icon name="calendar" [size]="18" class="mt-0.5 text-primary-600" />
+                    <app-icon name="calendar" [size]="18" class="mt-0.5 text-brand-600" />
                     <div>
                       <dt class="text-ink-muted">Publicado</dt>
                       <dd class="font-medium text-ink"><time [attr.datetime]="p.createdAt">{{ p.createdAt | date: 'd MMMM y' : undefined : 'es-ES' }}</time></dd>

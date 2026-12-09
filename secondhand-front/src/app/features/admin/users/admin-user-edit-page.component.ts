@@ -36,7 +36,7 @@ import { UserFormComponent } from './user-form.component';
         @default {
           @if (store.selectedComplete(); as user) {
             <div class="flex flex-wrap items-center gap-3">
-              <h1 class="text-2xl font-semibold tracking-tight text-ink">Editar usuario</h1>
+              <h1 class="page-title">Editar usuario</h1>
               <app-badge [tone]="statusTones[user.status]">{{ statusLabels[user.status] }}</app-badge>
               <app-badge [tone]="user.isActive ? 'success' : 'neutral'">{{ user.isActive ? 'Activo' : 'Inactivo' }}</app-badge>
             </div>

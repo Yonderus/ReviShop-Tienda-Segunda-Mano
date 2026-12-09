@@ -11,7 +11,7 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'close()' },
   template: `
-    <header class="sticky top-0 z-50 bg-primary-900 text-white shadow-[0_1px_0_rgb(255_255_255/0.08)]">
+    <header class="sticky top-0 z-50 bg-brand-900 text-white shadow-[0_1px_0_rgb(255_255_255/0.08)]">
       <nav class="container-page flex h-16 items-center justify-between gap-4" aria-label="Principal">
         <a routerLink="/" class="flex items-center gap-2.5 rounded-lg font-semibold" (click)="close()">
           <img src="assets/logo.svg" alt="" width="34" height="34" class="size-[34px]" />
@@ -24,14 +24,14 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
               routerLink="/"
               routerLinkActive="!bg-white/10 !text-white"
               [routerLinkActiveOptions]="{ exact: true }"
-              class="rounded-lg px-3.5 py-2 text-sm font-medium text-primary-100 transition-colors hover:bg-white/10 hover:text-white"
+              class="rounded-lg px-3.5 py-2 text-sm font-medium text-brand-100 transition-colors hover:bg-white/10 hover:text-white"
             >Inicio</a>
             <a
               routerLink="/shop"
               routerLinkActive="!bg-white/10 !text-white"
-              class="rounded-lg px-3.5 py-2 text-sm font-medium text-primary-100 transition-colors hover:bg-white/10 hover:text-white"
+              class="rounded-lg px-3.5 py-2 text-sm font-medium text-brand-100 transition-colors hover:bg-white/10 hover:text-white"
             >Tienda</a>
-            <a routerLink="/products/new" class="btn btn-accent mx-2">
+            <a routerLink="/products/new" class="btn btn-inverse mx-2">
               <app-icon name="plus" [size]="18" />
               Publicar producto
             </a>
@@ -63,16 +63,16 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
               routerLink="/"
               routerLinkActive="bg-white/10"
               [routerLinkActiveOptions]="{ exact: true }"
-              class="rounded-lg px-3 py-2.5 font-medium text-primary-50 hover:bg-white/10"
+              class="rounded-lg px-3 py-2.5 font-medium text-brand-50 hover:bg-white/10"
               (click)="close()"
             >Inicio</a>
             <a
               routerLink="/shop"
               routerLinkActive="bg-white/10"
-              class="rounded-lg px-3 py-2.5 font-medium text-primary-50 hover:bg-white/10"
+              class="rounded-lg px-3 py-2.5 font-medium text-brand-50 hover:bg-white/10"
               (click)="close()"
             >Tienda</a>
-            <a routerLink="/products/new" class="btn btn-accent mt-1 w-full" (click)="close()">
+            <a routerLink="/products/new" class="btn btn-inverse mt-1 w-full" (click)="close()">
               <app-icon name="plus" [size]="18" />
               Publicar producto
             </a>

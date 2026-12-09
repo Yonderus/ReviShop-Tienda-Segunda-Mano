@@ -34,7 +34,7 @@ import { SimilarListingsLinkComponent } from '../similar-listings-link/similar-l
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0" [class.opacity-60]="!it.available">
             @if (it.product.slug) {
-              <a [routerLink]="['/shop', it.product.slug]" class="font-semibold text-ink hover:text-primary-700 hover:underline" [class.line-through]="!it.available">{{ it.product.title }}</a>
+              <a [routerLink]="['/shop', it.product.slug]" class="font-semibold text-ink hover:text-brand-700 hover:underline" [class.line-through]="!it.available">{{ it.product.title }}</a>
             } @else {
               <span class="font-semibold text-ink line-through">{{ it.product.title }}</span>
             }
@@ -81,7 +81,7 @@ import { SimilarListingsLinkComponent } from '../similar-listings-link/similar-l
               <span class="text-sm text-ink-muted">Pieza única</span>
             }
             @if (it.quantityLimited) {
-              <span class="text-sm font-medium text-amber-800">Solo hay {{ it.maxQuantity }} disponible{{ it.maxQuantity === 1 ? '' : 's' }}</span>
+              <span class="text-sm font-medium text-warning">Solo hay {{ it.maxQuantity }} disponible{{ it.maxQuantity === 1 ? '' : 's' }}</span>
             }
           }
         </div>
@@ -94,7 +94,7 @@ import { SimilarListingsLinkComponent } from '../similar-listings-link/similar-l
 
         <button
           type="button"
-          class="mt-2 inline-flex items-center gap-1.5 rounded text-sm font-medium text-ink-muted hover:text-red-700 disabled:opacity-50"
+          class="mt-2 inline-flex items-center gap-1.5 rounded text-sm font-medium text-ink-muted hover:text-danger disabled:opacity-50"
           [disabled]="busy()"
           [attr.aria-label]="'Quitar ' + it.product.title + ' del carrito'"
           (click)="remove.emit()"

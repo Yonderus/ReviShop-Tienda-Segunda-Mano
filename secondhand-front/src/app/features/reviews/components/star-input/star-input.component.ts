@@ -16,7 +16,7 @@ const WORDS = ['', 'Muy mal', 'Mal', 'Normal', 'Bien', 'Muy bien'];
   // global. Con la clase de Tailwind `has-[:focus-visible]:…` el build descartaba la regla y no se veía.
   styles: `
     label:has(:focus-visible) {
-      outline: 2px solid rgb(var(--color-primary-500));
+      outline: 2px solid rgb(var(--color-brand-500));
       outline-offset: 2px;
     }
   `,
@@ -43,7 +43,7 @@ const WORDS = ['', 'Muy mal', 'Mal', 'Normal', 'Bien', 'Muy bien'];
                 fill="currentColor"
                 aria-hidden="true"
                 class="transition-colors"
-                [class]="(value() ?? 0) >= star ? 'text-amber-500' : 'text-slate-300 hover:text-amber-300'"
+                [class]="(value() ?? 0) >= star ? 'text-star' : 'text-line-strong hover:text-star/60'"
               >
                 <path [attr.d]="path" />
               </svg>

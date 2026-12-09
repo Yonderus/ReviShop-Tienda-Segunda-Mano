@@ -51,14 +51,14 @@ const PAGE_SIZE = 20;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-page max-w-4xl py-6 sm:py-10">
-      <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Mi actividad</h1>
+      <h1 class="page-title">Mi actividad</h1>
       <p class="mt-2 text-[0.9375rem] text-ink-muted">Tus compras, tus ventas y tus reservas. Cuando una venta se confirma, podéis valoraros durante 72 horas.</p>
 
       @if (pending.counts()?.reservationsToAnswer; as count) {
         <a
           [routerLink]="[]"
           [queryParams]="{ tab: 'reservas', vista: 'recibidas', page: null }"
-          class="mt-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 hover:bg-amber-100"
+          class="alert alert-warning mt-5 flex items-start gap-3 hover:border-warning"
         >
           <app-icon name="calendarCheck" [size]="20" class="mt-0.5 shrink-0" />
           <span>
@@ -69,7 +69,7 @@ const PAGE_SIZE = 20;
       }
 
       @if (pending.counts()?.salesToConfirm; as count) {
-        <p class="mt-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status">
+        <p class="alert alert-warning mt-5 flex items-start gap-3" role="status">
           <app-icon name="package" [size]="20" class="mt-0.5 shrink-0" />
           <span>
             {{ count === 1 ? 'Tienes 1 compra por confirmar.' : 'Tienes ' + count + ' compras por confirmar.' }}
@@ -80,7 +80,7 @@ const PAGE_SIZE = 20;
 
       <!-- Preguntas sin responder en mis anuncios: cada una lleva a la sección de preguntas de su ficha -->
       @if (unanswered().length) {
-        <section class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950" aria-labelledby="unanswered-title">
+        <section class="alert alert-warning mt-5" aria-labelledby="unanswered-title">
           <h2 id="unanswered-title" class="font-semibold">
             {{ unanswered().length === 1 ? '1 pregunta sin responder' : unanswered().length + ' preguntas sin responder' }} en tus anuncios
           </h2>
@@ -94,7 +94,7 @@ const PAGE_SIZE = 20;
                 } @else {
                   <span>«{{ q.text }}»</span>
                 }
-                <span class="text-amber-800"> · {{ q.createdAt | relativeTime }}</span>
+                <span class="text-warning"> · {{ q.createdAt | relativeTime }}</span>
               </li>
             }
           </ul>
@@ -107,15 +107,15 @@ const PAGE_SIZE = 20;
             [routerLink]="[]"
             [queryParams]="{ tab: item.id === 'compras' ? null : item.id, vista: null, page: null }"
             class="-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors"
-            [class]="activeTab() === item.id ? 'border-primary-600 text-primary-700' : 'border-transparent text-ink-muted hover:text-ink'"
+            [class]="activeTab() === item.id ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-muted hover:text-ink'"
             [attr.aria-current]="activeTab() === item.id ? 'page' : null"
           >
             {{ item.label }}
             @if (item.id === 'compras' && pending.counts()?.salesToConfirm) {
-              <span class="ml-1 rounded-full bg-accent px-1.5 text-xs tabular-nums text-ink">{{ pending.counts()?.salesToConfirm }}</span>
+              <span class="ml-1 rounded-full bg-warning-soft px-1.5 text-xs font-semibold tabular-nums text-warning">{{ pending.counts()?.salesToConfirm }}</span>
             }
             @if (item.id === 'reservas' && reservationsToDo()) {
-              <span class="ml-1 rounded-full bg-accent px-1.5 text-xs tabular-nums text-ink">{{ reservationsToDo() }}</span>
+              <span class="ml-1 rounded-full bg-reserve-soft px-1.5 text-xs font-semibold tabular-nums text-reserve-strong">{{ reservationsToDo() }}</span>
             }
           </a>
         }

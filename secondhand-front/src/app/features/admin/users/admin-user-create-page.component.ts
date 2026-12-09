@@ -14,7 +14,7 @@ import { UserFormComponent } from './user-form.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-3xl">
-      <h1 class="text-2xl font-semibold tracking-tight text-ink">Nuevo usuario</h1>
+      <h1 class="page-title">Nuevo usuario</h1>
       <p class="mt-1 text-sm text-ink-muted">Nace activo. Mientras no esté suspendido, puede comprar y vender.</p>
       <div class="mt-6">
         <app-user-form

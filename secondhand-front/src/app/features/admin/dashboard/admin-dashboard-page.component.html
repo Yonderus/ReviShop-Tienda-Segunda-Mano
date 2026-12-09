@@ -1,7 +1,7 @@
 <div class="mx-auto max-w-6xl">
   <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-semibold tracking-tight text-ink">Resumen</h1>
+      <h1 class="page-title">Resumen</h1>
       <p class="mt-1 text-sm text-ink-muted">Estado del catálogo de Revishop en tiempo real.</p>
     </div>
     <button type="button" class="btn btn-secondary min-h-9 px-3" (click)="retry()" [disabled]="!store.statsReady() && !error()">
@@ -14,7 +14,7 @@
   @if (openReports(); as count) {
     <a
       routerLink="/admin/reports"
-      class="mb-6 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 transition-colors hover:border-amber-300 hover:bg-amber-100/70"
+      class="alert alert-warning mb-6 flex items-center gap-3 transition-colors hover:border-warning"
     >
       <app-icon name="star" [size]="20" class="shrink-0" />
       <span class="flex-1">
@@ -48,14 +48,14 @@
       <div class="px-5 pb-5">
         <div class="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-canvas" role="img" [attr.aria-label]="inventorySplit().label">
           @if (inventorySplit().active) {
-            <span class="h-full bg-emerald-600 transition-[width] duration-500" [style.width.%]="inventorySplit().active"></span>
+            <span class="h-full bg-success transition-[width] duration-500" [style.width.%]="inventorySplit().active"></span>
           }
           @if (inventorySplit().inactive) {
-            <span class="h-full bg-slate-500 transition-[width] duration-500" [style.width.%]="inventorySplit().inactive"></span>
+            <span class="h-full bg-neutral transition-[width] duration-500" [style.width.%]="inventorySplit().inactive"></span>
           }
           @if (inventorySplit().trashed) {
             <span
-              class="h-full rounded-r-full border border-dashed border-slate-500 bg-[repeating-linear-gradient(135deg,rgb(148_163_184/0.35)_0_3px,transparent_3px_7px)] transition-[width] duration-500"
+              class="h-full rounded-r-full border border-dashed border-line-strong bg-[repeating-linear-gradient(135deg,rgb(133_143_138/0.35)_0_3px,transparent_3px_7px)] transition-[width] duration-500"
               [style.width.%]="inventorySplit().trashed"
             ></span>
           }
@@ -93,7 +93,7 @@
               <li class="grid grid-cols-[7rem_1fr_2rem] items-center gap-3 text-sm">
                 <span class="truncate text-ink">{{ row.label }}</span>
                 <div class="h-2 overflow-hidden rounded-full bg-canvas" aria-hidden="true">
-                  <div class="h-full rounded-full bg-primary-600 transition-[width] duration-500" [style.width.%]="row.width"></div>
+                  <div class="h-full rounded-full bg-brand-600 transition-[width] duration-500" [style.width.%]="row.width"></div>
                 </div>
                 <span class="text-right font-semibold tabular-nums text-ink">{{ row.count }}</span>
               </li>
@@ -109,7 +109,7 @@
     <section class="mt-6 rounded-2xl border border-line bg-surface shadow-card" aria-labelledby="recent-title">
       <div class="flex items-center justify-between px-5 py-4">
         <h2 id="recent-title" class="text-sm font-semibold text-ink">Últimos productos</h2>
-        <a routerLink="/admin/products" class="text-sm font-medium text-primary-700 hover:underline">Ver todos</a>
+        <a routerLink="/admin/products" class="text-sm font-medium text-brand-700 hover:underline">Ver todos</a>
       </div>
       @if (store.recentProducts().length) {
         <ul class="divide-y divide-line border-t border-line">
@@ -117,7 +117,7 @@
             <li class="flex items-center gap-3 px-5 py-3">
               <app-admin-thumb [src]="primaryImage(product)?.url" [title]="product.title" />
               <div class="min-w-0 flex-1">
-                <a [routerLink]="['/admin/products', product.slug, 'edit']" class="block truncate text-sm font-medium text-ink hover:text-primary-700 hover:underline">
+                <a [routerLink]="['/admin/products', product.slug, 'edit']" class="block truncate text-sm font-medium text-ink hover:text-brand-700 hover:underline">
                   {{ product.title }}
                 </a>
                 <p class="truncate text-xs text-ink-muted">
@@ -141,15 +141,15 @@
       <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         @for (module of modules; track module.label) {
           <li
-            class="retired cursor-not-allowed rounded-2xl border border-slate-400 bg-surface p-4"
+            class="retired cursor-not-allowed rounded-2xl border border-line-strong bg-surface p-4"
             aria-disabled="true"
             title="Disponible próximamente"
           >
             <div class="flex items-start justify-between gap-3">
-              <span class="retired-dim inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
+              <span class="retired-dim inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                 <app-icon [name]="module.icon" [size]="20" />
               </span>
-              <span class="retired-tag text-slate-600" aria-hidden="true">Próximamente</span>
+              <span class="retired-tag text-neutral" aria-hidden="true">Próximamente</span>
             </div>
             <p class="mt-3 text-sm font-semibold text-ink">{{ module.label }}<span class="sr-only">, próximamente</span></p>
             <p class="mt-0.5 text-xs text-ink-muted">{{ module.description }}</p>

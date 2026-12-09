@@ -5,11 +5,11 @@ import { RouterLink } from '@angular/router';
 export type StatTone = 'primary' | 'success' | 'neutral' | 'warning' | 'retired';
 
 const DOTS: Record<StatTone, string> = {
-  primary: 'bg-primary-600',
-  success: 'bg-emerald-600',
-  neutral: 'bg-slate-500',
-  warning: 'bg-amber-500',
-  retired: 'border border-dashed border-slate-500 bg-transparent',
+  primary: 'bg-brand-600',
+  success: 'bg-success',
+  neutral: 'bg-neutral',
+  warning: 'bg-warning',
+  retired: 'border border-dashed border-line-strong bg-transparent',
 };
 
 /** Una cifra real con su etiqueta; si recibe `link` toda la tarjeta navega a esa sección. */

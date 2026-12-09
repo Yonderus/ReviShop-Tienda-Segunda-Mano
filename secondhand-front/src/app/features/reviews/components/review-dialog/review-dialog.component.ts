@@ -30,15 +30,10 @@ import { StarInputComponent } from '../star-input/star-input.component';
   standalone: true,
   imports: [DatePipe, IconComponent, StarInputComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    dialog::backdrop {
-      background: rgb(15 23 42 / 0.55);
-    }
-  `,
   template: `
     <dialog
       #dialog
-      class="m-auto w-[min(34rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-0 text-ink shadow-lift"
+      class="dialog"
       aria-labelledby="review-title"
       (close)="closed.emit()"
     >
@@ -59,7 +54,7 @@ import { StarInputComponent } from '../star-input/star-input.component';
           <div>
             <app-star-input legend="Nota general" name="review-rating" [big]="true" [(value)]="rating" describedBy="rating-error" />
             @if (show() && !rating()) {
-              <p id="rating-error" class="mt-1 text-sm font-medium text-red-700">Elige de 1 a 5 estrellas.</p>
+              <p id="rating-error" class="mt-1 text-sm font-medium text-danger">Elige de 1 a 5 estrellas.</p>
             }
           </div>
 
@@ -68,7 +63,7 @@ import { StarInputComponent } from '../star-input/star-input.component';
               <div>
                 <app-star-input [legend]="labels[key]" [name]="'review-' + key" [value]="criteriaValues()[key] ?? null" (valueChange)="setCriterion(key, $event)" />
                 @if (fieldError('criteria.' + key); as message) {
-                  <p class="mt-1 text-sm font-medium text-red-700">{{ message }}</p>
+                  <p class="mt-1 text-sm font-medium text-danger">{{ message }}</p>
                 }
               </div>
             }
@@ -93,10 +88,10 @@ import { StarInputComponent } from '../star-input/star-input.component';
               <span>{{ commentRequired() ? 'Con 1 o 2 estrellas, explica qué pasó (al menos ' + commentMin + ' caracteres).' : '' }}</span>
               <span class="tabular-nums">{{ comment().length }}/{{ commentMax }}</span>
             </p>
-            <p id="review-comment-error" class="text-sm font-medium text-red-700" aria-live="polite">{{ commentError() }}</p>
+            <p id="review-comment-error" class="text-sm font-medium text-danger" aria-live="polite">{{ commentError() }}</p>
           </div>
 
-          <p class="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          <p class="alert alert-warning flex gap-2">
             <app-icon name="lock" [size]="18" class="mt-0.5 shrink-0" />
             <span>
               <strong>No podrás cambiarla.</strong> Se publicará cuando {{ otherName() }} te valore o, si no lo hace, el
@@ -105,7 +100,7 @@ import { StarInputComponent } from '../star-input/star-input.component';
           </p>
 
           @if (generalError(); as message) {
-            <p class="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800" role="alert">{{ message }}</p>
+            <p class="alert alert-danger font-medium" role="alert">{{ message }}</p>
           }
         </div>
 
@@ -181,7 +176,7 @@ export class ReviewDialogComponent implements AfterViewInit {
     if (!complete) {
       // El foco al primer problema (el campo del primer mensaje de error), para que el teclado y el lector lleguen a él.
       setTimeout(() => {
-        const messages = Array.from(this.dialog().nativeElement.querySelectorAll('p.text-red-700')) as HTMLElement[];
+        const messages = Array.from(this.dialog().nativeElement.querySelectorAll('p.text-danger')) as HTMLElement[];
         const firstError = messages.find((p) => p.textContent?.trim());
         (firstError?.parentElement?.querySelector('input, textarea') as HTMLElement | null)?.focus();
       });

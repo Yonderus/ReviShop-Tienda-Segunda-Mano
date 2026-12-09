@@ -15,11 +15,11 @@ import { INLINE_FORM_STATUSES } from '../../../../core/config/app.constants';
   template: `
     <div class="container-page max-w-3xl py-6 sm:py-10">
       <nav aria-label="Ruta de navegación" class="mb-4 text-sm text-ink-muted">
-        <a routerLink="/shop" class="hover:text-primary-700 hover:underline">Catálogo</a>
+        <a routerLink="/shop" class="hover:text-brand-700 hover:underline">Catálogo</a>
         <span aria-hidden="true"> / </span>
         <span class="font-medium text-ink" aria-current="page">Publicar</span>
       </nav>
-      <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Publicar producto</h1>
+      <h1 class="page-title">Publicar producto</h1>
       <p class="mt-2 text-[0.9375rem] text-ink-muted">Cuéntalo bien y encontrará antes su segunda vida.</p>
 
       <div class="mt-8">

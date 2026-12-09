@@ -18,12 +18,12 @@ const SIZES = { sm: 14, md: 18, lg: 26 } as const;
   host: { class: 'inline-flex align-middle' },
   template: `
     <span class="relative inline-flex" role="img" [attr.aria-label]="label()">
-      <span class="flex text-slate-300" aria-hidden="true">
+      <span class="flex text-line-strong" aria-hidden="true">
         @for (star of stars; track star) {
           <svg [attr.width]="px()" [attr.height]="px()" viewBox="0 0 24 24" fill="currentColor"><path [attr.d]="path" /></svg>
         }
       </span>
-      <span class="absolute inset-y-0 left-0 flex overflow-hidden text-amber-500" [style.width.%]="percent()" aria-hidden="true">
+      <span class="absolute inset-y-0 left-0 flex overflow-hidden text-star" [style.width.%]="percent()" aria-hidden="true">
         @for (star of stars; track star) {
           <svg class="shrink-0" [attr.width]="px()" [attr.height]="px()" viewBox="0 0 24 24" fill="currentColor"><path [attr.d]="path" /></svg>
         }

@@ -40,7 +40,7 @@ import { AdminReport, ModeratedQuestion, ModeratedReview, ModerationService, Rep
   template: `
     <div class="mx-auto max-w-5xl">
       <header class="mb-5">
-        <h1 class="text-2xl font-semibold tracking-tight text-ink">Denuncias</h1>
+        <h1 class="page-title">Denuncias</h1>
         <p class="mt-1 text-sm text-ink-muted">
           {{ isOpen() ? 'Valoraciones y preguntas que los usuarios han denunciado. Ocultar algo lo quita de la tienda (una valoración, también de la media); se puede deshacer.' : 'Las ya revisadas. Lo que está oculto se puede volver a mostrar.' }}
         </p>
@@ -86,13 +86,13 @@ import { AdminReport, ModeratedQuestion, ModeratedReview, ModerationService, Rep
                   <div class="flex flex-wrap items-center gap-2 text-sm">
                     <app-badge tone="info">Pregunta</app-badge>
                     @if (question.author?.slug) {
-                      <a [routerLink]="['/sellers', question.author!.slug]" target="_blank" class="font-semibold text-ink hover:text-primary-700 hover:underline">{{ question.author!.name }}</a>
+                      <a [routerLink]="['/sellers', question.author!.slug]" target="_blank" class="font-semibold text-ink hover:text-brand-700 hover:underline">{{ question.author!.name }}</a>
                     } @else {
                       <span class="font-semibold text-ink">{{ question.author?.name ?? 'Usuario de Revishop' }}</span>
                     }
                     @if (question.product) {
                       <span class="text-ink-muted">en</span>
-                      <a [routerLink]="['/shop', question.product.slug]" fragment="preguntas" target="_blank" class="font-semibold text-ink hover:text-primary-700 hover:underline">{{ question.product.title }}</a>
+                      <a [routerLink]="['/shop', question.product.slug]" fragment="preguntas" target="_blank" class="font-semibold text-ink hover:text-brand-700 hover:underline">{{ question.product.title }}</a>
                     }
                     @if (question.hiddenAt) {
                       <app-badge tone="neutral">Oculta</app-badge>
@@ -100,7 +100,7 @@ import { AdminReport, ModeratedQuestion, ModeratedReview, ModerationService, Rep
                   </div>
                   <p class="mt-2 whitespace-pre-line break-words text-sm text-ink">{{ question.text }}</p>
                   @if (question.answer) {
-                    <p class="mt-2 border-l-4 border-primary-200 pl-2 text-sm text-ink-muted">Respuesta: {{ question.answer.text }}</p>
+                    <p class="mt-2 border-l-4 border-brand-200 pl-2 text-sm text-ink-muted">Respuesta: {{ question.answer.text }}</p>
                   }
                   @if (question.hiddenAt && question.hiddenReason) {
                     <p class="mt-2 text-xs text-ink-muted">Oculta por: {{ question.hiddenReason }}</p>
@@ -113,13 +113,13 @@ import { AdminReport, ModeratedQuestion, ModeratedReview, ModerationService, Rep
                   <div class="flex flex-wrap items-center gap-2 text-sm">
                     <app-star-rating [value]="review.rating" size="sm" />
                     @if (review.author) {
-                      <a [routerLink]="['/sellers', review.author.slug]" target="_blank" class="font-semibold text-ink hover:text-primary-700 hover:underline">{{ review.author.name }}</a>
+                      <a [routerLink]="['/sellers', review.author.slug]" target="_blank" class="font-semibold text-ink hover:text-brand-700 hover:underline">{{ review.author.name }}</a>
                     } @else {
                       <span class="font-semibold text-ink">Usuario de Revishop</span>
                     }
                     <span class="text-ink-muted">sobre</span>
                     @if (review.reviewee) {
-                      <a [routerLink]="['/sellers', review.reviewee.slug]" target="_blank" class="font-semibold text-ink hover:text-primary-700 hover:underline">{{ review.reviewee.name }}</a>
+                      <a [routerLink]="['/sellers', review.reviewee.slug]" target="_blank" class="font-semibold text-ink hover:text-brand-700 hover:underline">{{ review.reviewee.name }}</a>
                     }
                     <span class="text-ink-muted">({{ review.revieweeRole === 'seller' ? 'como vendedor' : 'como comprador' }})</span>
                     @if (review.hiddenAt) {
@@ -133,7 +133,7 @@ import { AdminReport, ModeratedQuestion, ModeratedReview, ModerationService, Rep
                     <p class="mt-2 whitespace-pre-line break-words text-sm text-ink">{{ review.comment }}</p>
                   }
                   @if (review.reply) {
-                    <p class="mt-2 border-l-4 border-primary-200 pl-2 text-sm text-ink-muted">Respuesta: {{ review.reply.text }}</p>
+                    <p class="mt-2 border-l-4 border-brand-200 pl-2 text-sm text-ink-muted">Respuesta: {{ review.reply.text }}</p>
                   }
                   @if (review.hiddenAt && review.hiddenReason) {
                     <p class="mt-2 text-xs text-ink-muted">Oculta por: {{ review.hiddenReason }}</p>

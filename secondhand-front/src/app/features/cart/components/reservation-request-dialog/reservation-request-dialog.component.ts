@@ -31,15 +31,10 @@ function newIdempotencyKey(): string {
   standalone: true,
   imports: [PricePipe, IconComponent, AvatarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
-    dialog::backdrop {
-      background: rgb(15 23 42 / 0.55);
-    }
-  `,
   template: `
     <dialog
       #dialog
-      class="m-auto w-[min(34rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-0 text-ink shadow-lift"
+      class="dialog"
       aria-labelledby="reserve-title"
       (close)="closed.emit()"
     >
@@ -106,13 +101,13 @@ function newIdempotencyKey(): string {
           </div>
 
           @if (error(); as text) {
-            <p class="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{{ text }}</p>
+            <p class="alert alert-danger" role="alert">{{ text }}</p>
           }
         </div>
 
         <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" class="btn btn-secondary" (click)="close()">Cancelar</button>
-          <button type="submit" class="btn btn-accent" [disabled]="sending()" [attr.aria-busy]="sending()">
+          <button type="submit" class="btn btn-reserve" [disabled]="sending()" [attr.aria-busy]="sending()">
             <app-icon name="calendarCheck" [size]="18" />
             {{ sending() ? 'Enviando…' : groups().length === 1 ? 'Pedir reserva' : 'Pedir ' + groups().length + ' reservas' }}
           </button>

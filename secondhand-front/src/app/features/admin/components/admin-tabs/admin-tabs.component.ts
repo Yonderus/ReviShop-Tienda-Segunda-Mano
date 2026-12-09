@@ -78,8 +78,8 @@ export function sectionTabs(
       color: rgb(var(--color-ink));
     }
     .tab.is-current {
-      color: rgb(var(--color-primary-700));
-      border-color: rgb(var(--color-primary-600));
+      color: rgb(var(--color-brand-700));
+      border-color: rgb(var(--color-brand-600));
     }
     .tab-count {
       border-radius: 9999px;
@@ -91,8 +91,8 @@ export function sectionTabs(
       color: rgb(var(--color-ink-muted));
     }
     .tab.is-current .tab-count {
-      background: rgb(var(--color-primary-50));
-      color: rgb(var(--color-primary-700));
+      background: rgb(var(--color-brand-50));
+      color: rgb(var(--color-brand-700));
     }
   `,
 })

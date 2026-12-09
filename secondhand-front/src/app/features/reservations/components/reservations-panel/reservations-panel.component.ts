@@ -53,12 +53,12 @@ const PAGE_SIZE = 20;
           [routerLink]="[]"
           [queryParams]="{ tab: 'reservas', vista: item.id, page: null }"
           class="rounded-full px-4 py-1.5 text-sm font-semibold transition-colors"
-          [class]="view() === item.id ? 'bg-primary-600 text-white' : 'bg-canvas text-ink-muted hover:text-ink'"
+          [class]="view() === item.id ? 'bg-brand-600 text-white' : 'bg-canvas text-ink-muted hover:text-ink'"
           [attr.aria-current]="view() === item.id ? 'page' : null"
         >
           {{ item.label }}
           @if (item.id === 'recibidas' && toAnswer()) {
-            <span class="ml-1 rounded-full bg-accent px-1.5 text-xs tabular-nums text-ink">{{ toAnswer() }}</span>
+            <span class="ml-1 rounded-full bg-reserve-soft px-1.5 text-xs font-semibold tabular-nums text-reserve-strong">{{ toAnswer() }}</span>
           }
         </a>
       }
@@ -78,14 +78,14 @@ const PAGE_SIZE = 20;
     } @else {
       <ul class="space-y-3" [attr.aria-label]="view() === 'pedidas' ? 'Reservas que has pedido' : 'Reservas que te han pedido'">
         @for (r of store.items(); track r._id) {
-          <li class="rounded-2xl border bg-surface p-4 shadow-card sm:p-5" [class]="highlight(r) ? 'border-amber-300 ring-1 ring-amber-200' : 'border-line'">
+          <li class="rounded-2xl border bg-surface p-4 shadow-card sm:p-5" [class]="highlight(r) ? 'border-warning-line ring-1 ring-warning-line' : 'border-line'">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="flex items-center gap-3">
                 <app-avatar [name]="other(r).name" [src]="other(r).avatarUrl" size="sm" />
                 <div>
                   <p class="text-xs text-ink-muted">{{ r.role === 'buyer' ? 'Pedida a' : 'Te la pide' }}</p>
                   @if (other(r).slug) {
-                    <a [routerLink]="['/sellers', other(r).slug]" class="font-semibold text-primary-700 hover:underline">{{ other(r).name }}</a>
+                    <a [routerLink]="['/sellers', other(r).slug]" class="font-semibold text-brand-700 hover:underline">{{ other(r).name }}</a>
                   } @else {
                     <span class="font-semibold text-ink">{{ other(r).name }}</span>
                   }
@@ -102,7 +102,7 @@ const PAGE_SIZE = 20;
                 <li class="flex items-center gap-3 py-2">
                   <app-product-image class="size-12 shrink-0 overflow-hidden rounded-lg border border-line" [src]="item.imageUrl ?? undefined" [alt]="item.title" sizes="(min-width: 640px) 6vw, 15vw" />
                   <div class="min-w-0 flex-1">
-                    <a [routerLink]="['/shop', item.slug]" class="block truncate text-sm font-medium text-ink hover:text-primary-700 hover:underline">{{ item.title }}</a>
+                    <a [routerLink]="['/shop', item.slug]" class="block truncate text-sm font-medium text-ink hover:text-brand-700 hover:underline">{{ item.title }}</a>
                     <span class="text-xs text-ink-muted">{{ item.variantLabel ?? 'Única' }}</span>
                   </div>
                   <span class="shrink-0 text-sm font-semibold tabular-nums">{{ item.unitPrice | price }}</span>
@@ -121,7 +121,7 @@ const PAGE_SIZE = 20;
               </blockquote>
             }
 
-            <p class="mt-3 text-sm" [class]="highlight(r) ? 'font-medium text-amber-900' : 'text-ink-muted'">
+            <p class="mt-3 text-sm" [class]="highlight(r) ? 'font-medium text-warning' : 'text-ink-muted'">
               @switch (r.status) {
                 @case ('pending') {
                   @if (r.role === 'seller') {
@@ -139,7 +139,7 @@ const PAGE_SIZE = 20;
                 }
                 @case ('completed') {
                   @if (r.role === 'buyer') {
-                    Vendida. <a [routerLink]="[]" [queryParams]="{ tab: null, vista: null, page: null }" class="font-semibold text-primary-700 underline">Confirma la compra en Compras</a> para poder valoraros.
+                    Vendida. <a [routerLink]="[]" [queryParams]="{ tab: null, vista: null, page: null }" class="font-semibold text-brand-700 underline">Confirma la compra en Compras</a> para poder valoraros.
                   } @else {
                     Vendida. {{ r.buyer.name }} tiene que confirmar la compra; después podréis valoraros.
                   }

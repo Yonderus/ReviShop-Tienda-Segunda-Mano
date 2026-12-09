@@ -12,8 +12,8 @@ import { ProductImage } from '../../models/image.model';
           <li class="shrink-0">
             <button
               type="button"
-              class="block size-16 overflow-hidden rounded-lg border-2 bg-primary-50 transition-[border-color,opacity] duration-150 sm:size-20"
-              [class.border-primary-600]="i === active()"
+              class="block size-16 overflow-hidden rounded-lg border-2 bg-brand-50 transition-[border-color,opacity] duration-150 sm:size-20"
+              [class.border-brand-600]="i === active()"
               [class.border-transparent]="i !== active()"
               [class.opacity-70]="i !== active()"
               [attr.aria-label]="'Ver foto ' + (i + 1) + ' de ' + images().length"

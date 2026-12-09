@@ -37,7 +37,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
       </h2>
 
       @if (pendingForMe()) {
-        <p class="mt-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950" role="status">
+        <p class="alert alert-warning mt-2" role="status">
           {{ pendingForMe() === 1 ? 'Tienes 1 pregunta sin responder.' : 'Tienes ' + pendingForMe() + ' preguntas sin responder.' }} Respondiendo pronto das confianza.
         </p>
       }
@@ -45,7 +45,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
       <!-- Preguntar -->
       @if (!auth.isAuthenticated()) {
         <p class="mt-3 text-sm text-ink-muted">
-          <a routerLink="/login" [queryParams]="{ returnUrl: router.url }" class="font-semibold text-primary-700 hover:underline">Inicia sesión</a>
+          <a routerLink="/login" [queryParams]="{ returnUrl: router.url }" class="font-semibold text-brand-700 hover:underline">Inicia sesión</a>
           para preguntar al vendedor.
         </p>
       } @else if (!isSeller()) {
@@ -65,7 +65,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
             <span>Será pública: la verán los demás junto a la respuesta.</span>
             <span class="tabular-nums">{{ draft().length }}/{{ questionMax }}</span>
           </p>
-          <p id="question-error" class="text-sm font-medium text-red-700" aria-live="polite">{{ askError() }}</p>
+          <p id="question-error" class="text-sm font-medium text-danger" aria-live="polite">{{ askError() }}</p>
           <button type="submit" class="btn btn-primary mt-2 min-h-9 px-3 text-sm" [disabled]="busy() || draft().trim().length < questionMin">
             {{ busy() ? 'Enviando…' : 'Preguntar' }}
           </button>
@@ -76,7 +76,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
       @if (loadError(); as error) {
         <p class="mt-4 text-sm text-ink-muted">
           No hemos podido cargar las preguntas.
-          <button type="button" class="font-semibold text-primary-700 hover:underline" (click)="load()">Reintentar</button>
+          <button type="button" class="font-semibold text-brand-700 hover:underline" (click)="load()">Reintentar</button>
         </p>
       } @else if (questions().length === 0 && loaded()) {
         <p class="mt-4 text-sm text-ink-muted">Aún no hay preguntas. ¡Sé el primero en preguntar!</p>
@@ -86,7 +86,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
             <li class="rounded-2xl border p-4" [class]="q.hidden ? 'border-dashed border-line bg-canvas/60' : 'border-line bg-surface'">
               <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
                 @if (q.asker.slug) {
-                  <a [routerLink]="['/sellers', q.asker.slug]" class="font-semibold text-ink hover:text-primary-700 hover:underline">{{ q.asker.name }}</a>
+                  <a [routerLink]="['/sellers', q.asker.slug]" class="font-semibold text-ink hover:text-brand-700 hover:underline">{{ q.asker.name }}</a>
                 } @else {
                   <span class="font-semibold text-ink">{{ q.asker.name }}</span>
                 }
@@ -98,7 +98,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
               <p class="mt-1 whitespace-pre-line break-words text-[0.9375rem] text-ink">{{ q.text }}</p>
 
               @if (q.answer; as answer) {
-                <div class="mt-2 rounded-xl border-l-4 border-primary-200 bg-canvas px-3 py-2">
+                <div class="mt-2 rounded-xl border-l-4 border-brand-200 bg-canvas px-3 py-2">
                   <p class="text-xs font-semibold text-ink">Respuesta de {{ sellerName() }}</p>
                   <p class="mt-0.5 whitespace-pre-line break-words text-sm text-ink">{{ answer.text }}</p>
                 </div>
@@ -112,7 +112,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
                   <div class="flex flex-wrap items-end justify-between gap-2">
                     <label [for]="'answer-' + q._id" class="field-label">Tu respuesta (pública, una sola vez)</label>
                     <!-- La IA propone una respuesta con lo que dice el anuncio; el vendedor la revisa y la publica él -->
-                    <button type="button" class="mb-1 inline-flex items-center gap-1 text-sm font-semibold text-primary-700 hover:underline disabled:opacity-60" [disabled]="suggesting()" (click)="suggest(q)">
+                    <button type="button" class="mb-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline disabled:opacity-60" [disabled]="suggesting()" (click)="suggest(q)">
                       <app-icon name="sparkles" [size]="16" />
                       {{ suggesting() ? 'Pensando…' : 'Sugerir respuesta' }}
                     </button>
@@ -123,20 +123,20 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
                     <span class="tabular-nums">{{ formText().length }}/{{ answerMax }}</span>
                   </p>
                   @if (suggestError(); as message) {
-                    <p class="text-sm font-medium text-red-700" role="alert">{{ message }}</p>
+                    <p class="text-sm font-medium text-danger" role="alert">{{ message }}</p>
                   }
                   @if (suggestion(); as text) {
-                    <div class="mt-2 rounded-xl border border-primary-100 bg-primary-50/60 p-3 text-sm">
-                      <p class="text-xs font-semibold text-primary-800">Sugerencia de la IA</p>
+                    <div class="mt-2 rounded-xl border border-brand-100 bg-brand-50/60 p-3 text-sm">
+                      <p class="text-xs font-semibold text-brand-800">Sugerencia de la IA</p>
                       <p class="mt-1 whitespace-pre-line text-ink">{{ text }}</p>
                       <div class="mt-2 flex gap-3">
-                        <button type="button" class="font-semibold text-primary-700 hover:underline" (click)="useSuggestion()">Usar esta respuesta</button>
+                        <button type="button" class="font-semibold text-brand-700 hover:underline" (click)="useSuggestion()">Usar esta respuesta</button>
                         <button type="button" class="text-ink-muted hover:text-ink hover:underline" (click)="suggestion.set(null)">Descartar</button>
                       </div>
                     </div>
                   }
                   @if (formError(); as message) {
-                    <p class="text-sm font-medium text-red-700" role="alert">{{ message }}</p>
+                    <p class="text-sm font-medium text-danger" role="alert">{{ message }}</p>
                   }
                   <div class="mt-2 flex gap-2">
                     <button type="submit" class="btn btn-primary min-h-9 px-3 text-sm" [disabled]="busy() || formText().trim().length < 2">{{ busy() ? 'Enviando…' : 'Publicar respuesta' }}</button>
@@ -156,7 +156,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
                     }
                   </select>
                   @if (formError(); as message) {
-                    <p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ message }}</p>
+                    <p class="mt-1 text-sm font-medium text-danger" role="alert">{{ message }}</p>
                   }
                   <div class="mt-2 flex gap-2">
                     <button type="submit" class="btn btn-danger min-h-9 px-3 text-sm" [disabled]="busy() || !reason()">Denunciar</button>
@@ -169,16 +169,16 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
               @if (!open() || open()!.id !== q._id) {
                 <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   @if (q.can.answer) {
-                    <button type="button" class="font-semibold text-primary-700 hover:underline" (click)="openForm(q, 'answer')">Responder</button>
+                    <button type="button" class="font-semibold text-brand-700 hover:underline" (click)="openForm(q, 'answer')">Responder</button>
                   }
                   @if (q.can.hide) {
                     <button type="button" class="text-ink-muted hover:text-ink hover:underline" [disabled]="busy()" (click)="toggleHidden(q)">{{ q.hidden ? 'Volver a mostrar' : 'Ocultar' }}</button>
                   }
                   @if (q.can.delete) {
-                    <button type="button" class="text-ink-muted hover:text-red-700 hover:underline" [disabled]="busy()" (click)="remove(q)">Borrar</button>
+                    <button type="button" class="text-ink-muted hover:text-danger hover:underline" [disabled]="busy()" (click)="remove(q)">Borrar</button>
                   }
                   @if (q.can.report && !reported().has(q._id)) {
-                    <button type="button" class="text-ink-muted hover:text-red-700 hover:underline" (click)="openForm(q, 'report')">Denunciar</button>
+                    <button type="button" class="text-ink-muted hover:text-danger hover:underline" (click)="openForm(q, 'report')">Denunciar</button>
                   }
                 </div>
               }

@@ -36,7 +36,7 @@ import { CategoryFormComponent } from './category-form.component';
         @default {
           @if (store.selectedComplete(); as category) {
             <div class="flex flex-wrap items-center gap-3">
-              <h1 class="text-2xl font-semibold tracking-tight text-ink">Editar categoría</h1>
+              <h1 class="page-title">Editar categoría</h1>
               <app-badge [tone]="statusTones[category.status]">{{ statusLabels[category.status] }}</app-badge>
               <app-badge [tone]="category.isActive ? 'success' : 'neutral'">{{ category.isActive ? 'Activa' : 'Inactiva' }}</app-badge>
             </div>

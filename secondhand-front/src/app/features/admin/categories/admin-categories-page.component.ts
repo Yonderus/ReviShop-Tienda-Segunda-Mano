@@ -48,7 +48,7 @@ export type CategoriesView = 'active' | 'inactive';
     <div class="mx-auto max-w-6xl" [@.disabled]="reducedMotion">
       <header class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-semibold tracking-tight text-ink">Categorías</h1>
+          <h1 class="page-title">Categorías</h1>
           <p class="mt-1 text-sm text-ink-muted">
             {{ isActiveView() ? 'Las publicadas salen en la tienda; los borradores solo aquí.' : 'Ocultas de la tienda y sin productos nuevos. Los que ya tienen se quedan.' }}
           </p>
@@ -102,7 +102,7 @@ export type CategoriesView = 'active' | 'inactive';
                     <div class="flex flex-wrap items-center gap-2">
                       <a
                         [routerLink]="['/admin/categories', row.category.slug, 'edit']"
-                        class="font-medium text-ink hover:text-primary-700 hover:underline"
+                        class="font-medium text-ink hover:text-brand-700 hover:underline"
                       >{{ row.category.name }}</a>
                       <app-badge [tone]="statusTones[row.category.status]">{{ statusLabels[row.category.status] }}</app-badge>
                     </div>
@@ -142,7 +142,7 @@ export type CategoriesView = 'active' | 'inactive';
                   </a>
                   <button
                     type="button"
-                    class="icon-btn hover:!bg-red-50 hover:!text-red-700"
+                    class="icon-btn hover:!bg-danger-soft hover:!text-danger"
                     [attr.aria-label]="'Mover a la papelera ' + row.category.name"
                     [title]="blockers(row.category) ? 'Tiene ' + blockers(row.category) : 'Mover a la papelera'"
                     [disabled]="store.deletingId() === row.category._id"

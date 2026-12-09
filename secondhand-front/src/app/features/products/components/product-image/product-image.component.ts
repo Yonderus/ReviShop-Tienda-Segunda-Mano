@@ -8,7 +8,7 @@ const STOPWORDS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'con', 'para',
   standalone: true,
   imports: [NgOptimizedImage],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'relative block overflow-hidden bg-primary-50' },
+  host: { class: 'relative block overflow-hidden bg-brand-50' },
   template: `
     @if (src() && failedSrc() !== src()) {
       <img
@@ -26,7 +26,7 @@ const STOPWORDS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'con', 'para',
           Sin foto
         </span>
         <span
-          class="line-clamp-2 self-start break-words font-bold uppercase leading-[0.92] tracking-tight text-primary-200"
+          class="line-clamp-2 self-start break-words font-bold uppercase leading-[0.92] tracking-tight text-brand-200"
           [class]="large() ? 'text-5xl sm:text-7xl' : 'text-[2.25rem]'"
           aria-hidden="true"
         >{{ word() }}</span>

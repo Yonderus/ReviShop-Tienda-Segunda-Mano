@@ -3,33 +3,56 @@
 @tailwind utilities;
 
 /*
- * Tokens de color (canales RGB para que Tailwind pueda aplicar opacidad).
- * Cambiar de paleta = sustituir este bloque. Paletas B y C documentadas en el README.
+ * Sistema de diseño «Informe de estado» (P5).
+ * Tokens como canales RGB para que Tailwind pueda aplicar opacidad (`bg-ink/40`). Los nombres están en
+ * `tailwind.config.js`; los contrastes comprobados, en el README.
  */
 @layer base {
   :root {
-    /* Paleta A · Azul Confianza */
-    --color-primary-50: 239 246 255;
-    --color-primary-100: 219 234 254;
-    --color-primary-200: 191 219 254;
-    --color-primary-400: 96 165 250;
-    --color-primary-500: 59 130 246;
-    --color-primary-600: 37 99 235;
-    --color-primary-700: 29 78 216;
-    --color-primary-900: 30 58 138;
-    --color-accent: 245 158 11;
-    --color-accent-soft: 254 243 199;
-    --color-accent-strong: 146 64 14;
-    --color-ink: 15 23 42;
-    --color-ink-muted: 71 85 105;
-    --color-line: 226 232 240;
-    --color-canvas: 248 250 252;
+    /* Marca: verde gris de caja de archivo */
+    --color-brand-50: 241 244 242;
+    --color-brand-100: 225 232 228;
+    --color-brand-200: 195 208 201;
+    --color-brand-300: 157 176 166;
+    --color-brand-400: 116 139 128;
+    --color-brand-500: 84 107 96;
+    --color-brand-600: 62 82 73;
+    --color-brand-700: 54 72 63;
+    --color-brand-800: 46 61 54;
+    --color-brand-900: 39 51 46;
+
+    /* Texto, superficies y filetes */
+    --color-ink: 29 35 33;
+    --color-ink-muted: 90 99 95;
+    --color-line: 213 217 214;
+    --color-line-strong: 133 143 138;
+    --color-canvas: 244 245 243;
     --color-surface: 255 255 255;
 
+    /* Reserva (azul lápiz): solo para reservar */
+    --color-reserve: 53 80 212;
+    --color-reserve-strong: 41 64 184;
+    --color-reserve-soft: 233 236 251;
+    --color-reserve-line: 199 207 243;
+
+    /* Estados */
+    --color-success: 30 107 69;
+    --color-success-soft: 228 242 234;
+    --color-success-line: 180 216 195;
+    --color-warning: 138 90 11;
+    --color-warning-soft: 251 241 222;
+    --color-warning-line: 236 210 160;
+    --color-danger: 179 38 30;
+    --color-danger-soft: 251 233 231;
+    --color-danger-line: 236 189 184;
+    --color-neutral: 74 82 78;
+    --color-neutral-soft: 231 234 232;
+    --color-star: 183 121 31;
+
     color-scheme: light;
-    accent-color: rgb(var(--color-primary-600));
-    caret-color: rgb(var(--color-primary-600));
-    scrollbar-color: rgb(var(--color-ink-muted) / 0.45) transparent;
+    accent-color: rgb(var(--color-brand-900));
+    caret-color: rgb(var(--color-ink));
+    scrollbar-color: rgb(var(--color-line-strong)) transparent;
   }
 
   html {
@@ -42,14 +65,15 @@
   }
 
   ::selection {
-    background: rgb(var(--color-primary-200));
-    color: rgb(var(--color-primary-900));
+    background: rgb(var(--color-brand-900));
+    color: rgb(var(--color-canvas));
   }
 
+  /* brand-400 da ≥ 3:1 sobre el fondo claro y sobre la cabecera oscura: el foco se ve en los dos */
   :focus-visible {
-    outline: 2px solid rgb(var(--color-primary-500));
+    outline: 2px solid rgb(var(--color-brand-400));
     outline-offset: 2px;
-    border-radius: 0.375rem;
+    border-radius: 0.25rem;
   }
 
   h1,
@@ -61,9 +85,173 @@
   a {
     text-underline-offset: 0.2em;
   }
+
+  /* Cifras alineadas en todas las tablas */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* F8: la cabecera de cada página */
+  .page-title {
+    @apply text-2xl font-semibold leading-tight tracking-tight sm:text-3xl;
+  }
+
+  /* ---- Botones ---- */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent px-4 text-sm font-semibold transition-[background-color,border-color,color,transform] duration-fast ease-out-expo active:translate-y-px disabled:pointer-events-none disabled:opacity-55;
+
+    /* Cargando: cualquier .btn con aria-busy="true" enseña el giro, sin tocar su plantilla */
+    &[aria-busy='true'] {
+      @apply cursor-wait;
+
+      &::before {
+        content: '';
+        @apply size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent;
+      }
+    }
+  }
+
+  .btn-sm {
+    @apply min-h-9 px-3 text-[0.8125rem];
+  }
+
+  .btn-lg {
+    @apply min-h-12 px-6 text-base;
+  }
+
+  /* Acción por defecto: grafito */
+  .btn-primary {
+    @apply bg-ink text-canvas hover:bg-brand-800;
+  }
+
+  /* Reservar y todo lo que pide o confirma una reserva */
+  .btn-reserve {
+    @apply bg-reserve text-white hover:bg-reserve-strong;
+  }
+
+  .btn-secondary {
+    @apply border-line-strong bg-surface text-ink hover:border-ink-muted hover:bg-canvas;
+  }
+
+  .btn-ghost {
+    @apply text-ink-muted hover:bg-brand-50 hover:text-ink;
+  }
+
+  .btn-danger {
+    @apply bg-danger text-white hover:bg-danger/90;
+  }
+
+  /* Sobre la cabecera y bloques oscuros de marca */
+  .btn-inverse {
+    @apply bg-canvas text-ink hover:bg-white;
+  }
+
+  .icon-btn {
+    @apply inline-flex size-10 items-center justify-center rounded-md text-ink-muted transition-colors duration-fast hover:bg-brand-50 hover:text-ink disabled:opacity-50;
+  }
+
+  /* ---- Campos ---- */
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .field-hint {
+    @apply mt-1.5 text-[0.8125rem] text-ink-muted;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-[0.8125rem] font-medium text-danger;
+  }
+
+  .field-control {
+    @apply block min-h-11 w-full rounded-md border border-line-strong bg-surface px-3.5 text-[0.9375rem] text-ink transition-[border-color,box-shadow] duration-fast placeholder:text-ink-muted hover:border-ink-muted focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink;
+
+    &[aria-invalid='true'] {
+      @apply border-danger focus:border-danger focus:ring-danger;
+    }
+  }
+
+  textarea.field-control {
+    @apply py-2.5 leading-relaxed;
+  }
+
+  select.field-control {
+    @apply cursor-pointer appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A635F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+
+  /* ---- Contenedores ---- */
+  .card {
+    @apply rounded-lg border border-line bg-surface;
+  }
+
+  .dialog {
+    @apply m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-line bg-surface p-0 text-ink shadow-lift;
+
+    &::backdrop {
+      background: rgb(var(--color-ink) / 0.5);
+    }
+  }
+
+  /* ---- Pestañas ---- */
+  /* El filete va como sombra interior: con un borde y `-mb-px`, el scroll horizontal sacaba también uno vertical */
+  .tabs {
+    @apply flex gap-6 overflow-x-auto;
+    box-shadow: inset 0 -1px 0 rgb(var(--color-line));
+  }
+
+  .tab {
+    @apply inline-flex px-0.5 min-h-11 items-center gap-2 whitespace-nowrap border-b-2 border-transparent text-sm font-medium text-ink-muted transition-colors duration-fast hover:text-ink;
+
+    /* Dentro del contenedor con scroll el contorno de fuera se recortaría */
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &[aria-selected='true'],
+    &.is-active {
+      @apply border-ink text-ink;
+    }
+  }
+
+  /* ---- F7: avisos ---- */
+  .alert {
+    @apply rounded-md border px-4 py-3 text-sm leading-relaxed;
+  }
+
+  .alert-danger {
+    @apply border-danger-line bg-danger-soft text-danger;
+  }
+
+  .alert-warning {
+    @apply border-warning-line bg-warning-soft text-warning;
+  }
+
+  .alert-success {
+    @apply border-success-line bg-success-soft text-success;
+  }
+
+  .alert-info {
+    @apply border-brand-200 bg-brand-50 text-brand-800;
+  }
+
+  .alert-reserve {
+    @apply border-reserve-line bg-reserve-soft text-reserve-strong;
+  }
+
+  /* ---- Sello: lo que terminó (comprada, caducada, cancelada) se sella y se queda ---- */
+  .stamp {
+    @apply inline-block -rotate-3 rounded border-[1.5px] border-current px-2 py-0.5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.06em];
+  }
+
   /*
    * Estado "retirado": un único lenguaje visual para lo que existe pero no está vivo
    * (productos en la papelera y módulos de la plataforma aún no disponibles).
@@ -80,70 +268,11 @@
   .retired-tag {
     @apply inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-current px-2 py-0.5 text-[0.6875rem] font-semibold;
   }
-
-  .container-page {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
-  }
-
-  .btn {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55;
-  }
-
-  .btn-primary {
-    @apply bg-primary-600 text-white shadow-sm hover:bg-primary-700;
-  }
-
-  .btn-accent {
-    @apply bg-accent text-ink shadow-sm hover:bg-[#FBBF24];
-  }
-
-  .btn-secondary {
-    @apply border border-line bg-surface text-ink hover:border-ink-muted/40 hover:bg-canvas;
-  }
-
-  .btn-danger {
-    @apply bg-red-600 text-white shadow-sm hover:bg-red-700;
-  }
-
-  .btn-ghost {
-    @apply text-ink-muted hover:bg-primary-50 hover:text-primary-700;
-  }
-
-  .icon-btn {
-    @apply inline-flex size-9 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-primary-50 hover:text-primary-700 disabled:opacity-50;
-  }
-
-  .field-label {
-    @apply mb-1.5 block text-sm font-medium text-ink;
-  }
-
-  .field-hint {
-    @apply mt-1.5 text-xs text-ink-muted;
-  }
-
-  .field-control {
-    @apply block min-h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-[0.9375rem] text-ink shadow-sm transition-[border-color,box-shadow] duration-150 placeholder:text-ink-muted/80 hover:border-ink-muted/40 focus:border-primary-500 focus:outline-none focus:ring-4 focus:ring-primary-100;
-
-    &[aria-invalid='true'] {
-      @apply border-red-500 focus:border-red-500 focus:ring-red-100;
-    }
-  }
-
-  textarea.field-control {
-    @apply py-2.5 leading-relaxed;
-  }
-
-  select.field-control {
-    @apply cursor-pointer appearance-none bg-no-repeat pr-10;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-position: right 0.75rem center;
-    background-size: 1rem;
-  }
 }
 
-/* SweetAlert2 con la paleta del producto */
+/* SweetAlert2 con el sistema */
 .swal-popup {
-  @apply rounded-2xl p-6 font-sans shadow-lift;
+  @apply rounded-2xl border border-line p-6 font-sans shadow-lift;
 }
 
 .swal-title {
@@ -163,7 +292,7 @@
 }
 
 .swal-icon {
-  @apply mx-auto mb-4 mt-1 rounded-2xl;
+  @apply mx-auto mb-4 mt-1 rounded-lg;
   width: 3.5rem !important;
   height: 3.5rem !important;
   border: 0 !important;
@@ -177,21 +306,21 @@
 }
 
 .swal-icon--danger {
-  @apply bg-red-50 text-red-700 #{!important};
+  @apply bg-danger-soft text-danger #{!important};
 }
 
 .swal-icon--info {
-  @apply bg-primary-50 text-primary-600 #{!important};
+  @apply bg-brand-50 text-brand-700 #{!important};
 }
 
 .swal-icon--success {
-  @apply m-0 mr-2 rounded-lg bg-emerald-50 text-emerald-700 #{!important};
+  @apply m-0 mr-2 rounded-md bg-success-soft text-success #{!important};
   width: 2rem !important;
   height: 2rem !important;
 }
 
 .swal-toast {
-  @apply rounded-xl font-sans text-sm text-ink shadow-lift;
+  @apply rounded-lg border border-line font-sans text-sm text-ink shadow-lift;
 }
 
 @media (prefers-reduced-motion: reduce) {

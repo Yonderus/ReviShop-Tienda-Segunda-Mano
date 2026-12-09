@@ -9,8 +9,8 @@ import { IconComponent } from '../../ui/icon.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="container-page flex flex-col items-center py-20 text-center sm:py-28">
-      <p class="text-6xl font-bold tracking-tight text-primary-200 sm:text-7xl" aria-hidden="true">404</p>
-      <h1 class="mt-4 text-2xl font-semibold text-ink sm:text-3xl">{{ heading() }}</h1>
+      <p class="text-6xl font-bold tracking-tight text-brand-200 sm:text-7xl" aria-hidden="true">404</p>
+      <h1 class="page-title mt-4">{{ heading() }}</h1>
       <p class="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-ink-muted">{{ text() }}</p>
       <a routerLink="/" class="btn btn-primary mt-8">
         <app-icon name="arrowLeft" [size]="18" />

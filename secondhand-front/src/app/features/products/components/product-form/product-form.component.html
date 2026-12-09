@@ -1,6 +1,6 @@
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-6">
   @if (generalError(); as error) {
-    <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+    <div class="alert alert-danger" role="alert">
       <p class="font-semibold">{{ error.message }}</p>
       @if (error.items.length) {
         <ul class="mt-2 list-disc space-y-1 pl-5">
@@ -69,10 +69,10 @@
         </div>
         <p class="sr-only" aria-live="polite">{{ draftStatus() }}</p>
         @if (draftError(); as message) {
-          <p class="mt-2 text-sm text-red-700" role="alert">{{ message }}</p>
+          <p class="mt-2 text-sm text-danger" role="alert">{{ message }}</p>
         }
         @if (suggestion(); as text) {
-          <div class="mt-3 rounded-xl border border-primary-200 bg-primary-50 p-4" role="group" aria-labelledby="pf-suggestion-title">
+          <div class="mt-3 rounded-xl border border-brand-200 bg-brand-50 p-4" role="group" aria-labelledby="pf-suggestion-title">
             <p id="pf-suggestion-title" class="flex items-center gap-1.5 text-sm font-semibold text-ink">
               <app-icon name="sparkles" [size]="16" /> Descripción sugerida
             </p>
@@ -120,7 +120,7 @@
           @if (catalog.loading() && !catalog.loaded()) {
             <div class="h-11 animate-pulse rounded-xl bg-line" role="status" aria-label="Cargando categorías"></div>
           } @else if (catalog.error()) {
-            <p class="text-sm text-red-700" role="alert">
+            <p class="text-sm text-danger" role="alert">
               No se han podido cargar las categorías.
               <button type="button" class="font-semibold underline" (click)="catalog.load({ force: true })">Reintentar</button>
             </p>
@@ -164,8 +164,8 @@
             class="relative flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-colors duration-150 sm:flex-col sm:items-start sm:justify-start"
             [ngClass]="
               f.condition.value === c
-                ? 'border-primary-600 bg-primary-50 ring-1 ring-primary-600'
-                : 'border-line hover:border-primary-200 hover:bg-canvas'
+                ? 'border-brand-600 bg-brand-50 ring-1 ring-brand-600'
+                : 'border-line hover:border-brand-200 hover:bg-canvas'
             "
           >
             <input
@@ -178,7 +178,7 @@
             />
             <span class="text-sm font-semibold text-ink">{{ conditionLabels[c] }}</span>
             <app-level-meter [value]="conditionLevel[c]" [label]="conditionLabels[c]" caption="Condición" [showLabel]="false" />
-            <span class="pointer-events-none absolute inset-0 rounded-xl peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2"></span>
+            <span class="pointer-events-none absolute inset-0 rounded-xl peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2"></span>
           </label>
         }
       </div>
@@ -225,7 +225,7 @@
         } @else if (catalog.loading() && !catalog.loaded()) {
           <div class="h-11 animate-pulse rounded-xl bg-line" role="status" aria-label="Cargando vendedores"></div>
         } @else if (catalog.error()) {
-          <p class="text-sm text-red-700" role="alert">No se han podido cargar los vendedores.</p>
+          <p class="text-sm text-danger" role="alert">No se han podido cargar los vendedores.</p>
         } @else {
           <select
             id="pf-sellerId"

@@ -14,9 +14,9 @@ import { AdminThumbComponent } from '../components/admin-thumb/admin-thumb.compo
 import { ModerationService } from '../reports/moderation.service';
 
 const STATUS_BAR: Record<ProductStatus, string> = {
-  disponible: 'bg-emerald-600',
-  reservado: 'bg-amber-500',
-  vendido: 'bg-slate-500',
+  disponible: 'bg-success',
+  reservado: 'bg-reserve',
+  vendido: 'bg-neutral',
 };
 
 const pct = (part: number, total: number) => (total ? Math.round((part / total) * 1000) / 10 : 0);

@@ -53,7 +53,7 @@ const STATUS_HINTS: Record<CategoryStatus, string> = {
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-6">
       @if (generalError(); as error) {
-        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+        <div class="alert alert-danger" role="alert">
           <p class="font-semibold">{{ error.message }}</p>
           @if (error.items.length) {
             <ul class="mt-2 list-disc space-y-1 pl-5">
@@ -153,12 +153,12 @@ const STATUS_HINTS: Record<CategoryStatus, string> = {
               @for (s of statuses; track s; let i = $index) {
                 <label
                   class="relative flex cursor-pointer flex-col gap-0.5 rounded-xl border px-3.5 py-3 transition-colors duration-150"
-                  [ngClass]="f.status.value === s ? 'border-primary-600 bg-primary-50 ring-1 ring-primary-600' : 'border-line hover:border-primary-200 hover:bg-canvas'"
+                  [ngClass]="f.status.value === s ? 'border-brand-600 bg-brand-50 ring-1 ring-brand-600' : 'border-line hover:border-brand-200 hover:bg-canvas'"
                 >
                   <input [id]="'cf-status-' + i" type="radio" formControlName="status" [value]="s" class="peer sr-only" />
                   <span class="text-sm font-semibold text-ink">{{ statusLabels[s] }}</span>
                   <span class="text-xs text-ink-muted">{{ statusHints[s] }}</span>
-                  <span class="pointer-events-none absolute inset-0 rounded-xl peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2"></span>
+                  <span class="pointer-events-none absolute inset-0 rounded-xl peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2"></span>
                 </label>
               }
             </div>
@@ -231,7 +231,7 @@ const STATUS_HINTS: Record<CategoryStatus, string> = {
                 </div>
                 <button
                   type="button"
-                  class="icon-btn self-end hover:!bg-red-50 hover:!text-red-700 sm:mt-6 sm:self-start"
+                  class="icon-btn self-end hover:!bg-danger-soft hover:!text-danger sm:mt-6 sm:self-start"
                   [attr.aria-label]="'Quitar el atributo ' + (group.controls.label.value || i + 1)"
                   title="Quitar atributo"
                   (click)="removeAttribute(i)"

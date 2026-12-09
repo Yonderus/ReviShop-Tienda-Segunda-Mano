@@ -22,7 +22,7 @@ import { AdminTabsComponent, sectionTabs } from '../components/admin-tabs/admin-
   template: `
     <div class="mx-auto max-w-6xl" [@.disabled]="reducedMotion">
       <header class="mb-5">
-        <h1 class="text-2xl font-semibold tracking-tight text-ink">Categorías</h1>
+        <h1 class="page-title">Categorías</h1>
         <p class="mt-1 max-w-2xl text-sm text-ink-muted">
           Borradas con soft delete: no salen en la tienda ni en las listas y su nombre sigue reservado.
           Una subcategoría solo se puede restaurar si su categoría padre no está aquí.
@@ -42,12 +42,12 @@ import { AdminTabsComponent, sectionTabs } from '../components/admin-tabs/admin-
       } @else {
         <ul class="space-y-3" aria-label="Categorías en la papelera">
           @for (category of trash.items(); track category._id) {
-            <li @rowLeave class="retired rounded-2xl border border-slate-400 bg-surface p-4 sm:p-5">
+            <li @rowLeave class="retired rounded-2xl border border-line-strong bg-surface p-4 sm:p-5">
               <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-2">
                     <p class="font-medium text-ink">{{ category.name }}</p>
-                    <span class="retired-tag text-slate-600">
+                    <span class="retired-tag text-neutral">
                       <app-icon name="trash" [size]="12" />
                       En papelera
                     </span>
@@ -58,7 +58,7 @@ import { AdminTabsComponent, sectionTabs } from '../components/admin-tabs/admin-
                       · subcategoría de {{ parentName(category) }}
                     }
                   </p>
-                  <p class="mt-1 text-xs font-medium text-slate-700">
+                  <p class="mt-1 text-xs font-medium text-neutral">
                     Eliminada
                     <time [attr.datetime]="category.deletedAt" [title]="category.deletedAt | date: 'd MMMM y, HH:mm'">
                       {{ category.deletedAt | relativeTime }}

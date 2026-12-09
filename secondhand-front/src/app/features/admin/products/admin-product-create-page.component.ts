@@ -14,7 +14,7 @@ import { ProductsStore } from '../../products/store/products.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-3xl">
-      <h1 class="text-2xl font-semibold tracking-tight text-ink">Nuevo producto</h1>
+      <h1 class="page-title">Nuevo producto</h1>
       <p class="mt-1 text-sm text-ink-muted">Se publica como activo y aparece al momento en la tienda.</p>
       <div class="mt-6">
         <app-product-form [saving]="store.saving()" [serverError]="serverError()" cancelLink="/admin/products" (submitted)="create($event)" />

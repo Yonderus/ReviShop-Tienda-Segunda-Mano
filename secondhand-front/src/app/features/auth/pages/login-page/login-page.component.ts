@@ -21,14 +21,14 @@ const isInternalUrl = (url: string | undefined): url is string =>
   template: `
     <section class="container-page flex justify-center py-12 sm:py-20">
       <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
-        <span class="inline-flex size-12 items-center justify-center rounded-2xl bg-primary-50 text-primary-600" aria-hidden="true">
+        <span class="inline-flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600" aria-hidden="true">
           <app-icon name="lock" [size]="24" />
         </span>
-        <h1 class="mt-4 text-2xl font-semibold tracking-tight text-ink">Iniciar sesión</h1>
+        <h1 class="page-title mt-4">Iniciar sesión</h1>
         <p class="mt-1 text-sm text-ink-muted">Entra con tu cuenta de Revishop para publicar y gestionar tus anuncios.</p>
 
         @if (serverMessage(); as message) {
-          <div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800" role="alert">{{ message }}</div>
+          <div class="alert alert-danger mt-5 font-medium" role="alert">{{ message }}</div>
         }
 
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="mt-6 space-y-5">
@@ -79,7 +79,7 @@ const isInternalUrl = (url: string | undefined): url is string =>
         </form>
 
         <p class="mt-6 text-center text-sm text-ink-muted">
-          <a routerLink="/" class="font-medium text-primary-700 hover:underline">Seguir sin iniciar sesión</a>
+          <a routerLink="/" class="font-medium text-brand-700 hover:underline">Seguir sin iniciar sesión</a>
         </p>
       </div>
     </section>

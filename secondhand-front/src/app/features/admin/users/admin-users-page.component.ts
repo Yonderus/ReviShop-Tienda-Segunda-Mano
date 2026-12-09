@@ -37,7 +37,7 @@ export type UsersView = 'active' | 'inactive';
     <div class="mx-auto max-w-6xl" [@.disabled]="reducedMotion">
       <header class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-semibold tracking-tight text-ink">Usuarios</h1>
+          <h1 class="page-title">Usuarios</h1>
           <p class="mt-1 text-sm text-ink-muted">
             {{ isActiveView() ? 'Cualquier usuario activo y no suspendido puede vender.' : 'Cuentas desactivadas: no pueden vender. Sus productos se quedan.' }}
           </p>
@@ -98,7 +98,7 @@ export type UsersView = 'active' | 'inactive';
                 <div class="flex min-w-0 basis-full items-center gap-3 sm:min-w-[14rem] sm:flex-1 sm:basis-0">
                   <app-avatar [name]="user.name" [src]="user.avatarUrl" />
                   <div class="min-w-0">
-                    <a [routerLink]="['/admin/users', user.slug, 'edit']" class="block truncate font-medium text-ink hover:text-primary-700 hover:underline">{{ user.name }}</a>
+                    <a [routerLink]="['/admin/users', user.slug, 'edit']" class="block truncate font-medium text-ink hover:text-brand-700 hover:underline">{{ user.name }}</a>
                     <p class="truncate text-xs text-ink-muted">{{ user.email }}{{ user.location ? ' · ' + user.location : '' }}</p>
                   </div>
                 </div>
@@ -125,7 +125,7 @@ export type UsersView = 'active' | 'inactive';
                   </a>
                   <button
                     type="button"
-                    class="icon-btn hover:!bg-red-50 hover:!text-red-700"
+                    class="icon-btn hover:!bg-danger-soft hover:!text-danger"
                     [attr.aria-label]="'Mover a la papelera ' + user.name"
                     [title]="user.productsCount ? 'Tiene productos: desactívalo o suspéndelo' : 'Mover a la papelera'"
                     [disabled]="store.deletingId() === user._id"

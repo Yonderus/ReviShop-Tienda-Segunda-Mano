@@ -9,7 +9,7 @@ import { IconComponent } from '../../ui/icon.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="mx-auto flex max-w-md flex-col items-center px-4 py-16 text-center" role="alert">
-      <span class="mb-5 inline-flex size-14 items-center justify-center rounded-2xl bg-red-50 text-red-700">
+      <span class="mb-5 inline-flex size-14 items-center justify-center rounded-lg border border-danger-line bg-danger-soft text-danger">
         <app-icon [name]="isOffline() ? 'wifiOff' : 'refresh'" [size]="28" />
       </span>
       <h2 class="text-lg font-semibold text-ink">{{ title() }}</h2>

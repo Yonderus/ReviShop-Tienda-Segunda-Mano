@@ -28,7 +28,7 @@ const SIZES = {
         (error)="failedSrc.set(src())"
       />
     } @else {
-      <span [class]="'grid place-items-center rounded-full bg-primary-50 font-semibold text-primary-700 ' + sizeClass()">
+      <span [class]="'grid place-items-center rounded-full bg-brand-50 font-semibold text-brand-700 ' + sizeClass()">
         {{ letters() }}
       </span>
     }

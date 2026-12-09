@@ -30,7 +30,7 @@ import { CartNavButtonComponent } from '../../features/cart/components/cart-nav-
   template: `
     <a
       href="#contenido"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-700 focus:shadow-lift"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-700 focus:shadow-lift"
     >Saltar al contenido</a>
     <app-loader />
     <app-navbar>
@@ -44,7 +44,7 @@ import { CartNavButtonComponent } from '../../features/cart/components/cart-nav-
     <footer class="border-t border-line bg-surface">
       <div class="container-page flex flex-col gap-2 py-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
         <p><span class="font-semibold text-ink">{{ appName }}</span> · Cada objeto merece una segunda vida.</p>
-        <a routerLink="/products/new" class="font-medium text-primary-700 hover:underline">Publicar un producto</a>
+        <a routerLink="/products/new" class="font-medium text-brand-700 hover:underline">Publicar un producto</a>
       </div>
     </footer>
 

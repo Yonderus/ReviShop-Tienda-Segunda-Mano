@@ -60,7 +60,7 @@ import { IconComponent } from '../../ui/icon.component';
           role="list"
           tabindex="0"
           [attr.aria-label]="label()"
-          class="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-3 outline-none focus-visible:ring-2 focus-visible:ring-primary-500 motion-reduce:scroll-auto"
+          class="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-3 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:scroll-auto"
           (scroll)="updateEdges()"
         >
           @for (item of items(); track $index) {

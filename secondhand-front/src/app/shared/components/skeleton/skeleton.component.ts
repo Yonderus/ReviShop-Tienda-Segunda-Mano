@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { NgxSkeletonLoaderComponent } from 'ngx-skeleton-loader';
 
-const BONE = { 'background-color': 'rgb(226 232 240)', margin: '0', 'border-radius': '0.5rem', display: 'block' };
+const BONE = { 'background-color': 'rgb(var(--color-line) / 0.7)', margin: '0', 'border-radius': '0.25rem', display: 'block' };
 const bone = (width: string, height: string) => ({ ...BONE, width, height });
 
 const BONES = {

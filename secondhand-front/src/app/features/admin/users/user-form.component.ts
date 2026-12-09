@@ -43,7 +43,7 @@ type FieldName = (typeof FIELD_ORDER)[number];
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-6">
       @if (generalError(); as error) {
-        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+        <div class="alert alert-danger" role="alert">
           <p class="font-semibold">{{ error.message }}</p>
           @if (error.items.length) {
             <ul class="mt-2 list-disc space-y-1 pl-5">
@@ -128,7 +128,7 @@ type FieldName = (typeof FIELD_ORDER)[number];
             @if (roles().length === 0 && !rolesFailed()) {
               <div class="h-11 animate-pulse rounded-xl bg-line" role="status" aria-label="Cargando roles"></div>
             } @else if (rolesFailed()) {
-              <p class="text-sm text-red-700" role="alert">
+              <p class="text-sm text-danger" role="alert">
                 No se han podido cargar los roles.
                 <button type="button" class="font-semibold underline" (click)="retryRoles.emit()">Reintentar</button>
               </p>

@@ -18,12 +18,12 @@ import { variantLabel } from '../../models/product.utils';
         @for (variant of variants(); track variant._id) {
           <label
             class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-colors duration-150"
-            [class.border-primary-600]="variant._id === selectedId()"
-            [class.bg-primary-50]="variant._id === selectedId()"
+            [class.border-brand-600]="variant._id === selectedId()"
+            [class.bg-brand-50]="variant._id === selectedId()"
             [class.ring-1]="variant._id === selectedId()"
-            [class.ring-primary-600]="variant._id === selectedId()"
+            [class.ring-brand-600]="variant._id === selectedId()"
             [class.border-line]="variant._id !== selectedId()"
-            [class.hover:border-primary-200]="variant._id !== selectedId()"
+            [class.hover:border-brand-200]="variant._id !== selectedId()"
           >
             <input
               type="radio"

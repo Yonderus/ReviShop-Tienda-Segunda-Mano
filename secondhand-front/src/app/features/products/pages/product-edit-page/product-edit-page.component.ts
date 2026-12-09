@@ -38,13 +38,13 @@ import { INLINE_FORM_STATUSES } from '../../../../core/config/app.constants';
               </app-empty-state>
             } @else {
               <nav aria-label="Ruta de navegación" class="mb-4 text-sm text-ink-muted">
-                <a routerLink="/shop" class="hover:text-primary-700 hover:underline">Catálogo</a>
+                <a routerLink="/shop" class="hover:text-brand-700 hover:underline">Catálogo</a>
                 <span aria-hidden="true"> / </span>
-                <a [routerLink]="['/products', product.slug]" class="hover:text-primary-700 hover:underline">{{ product.title }}</a>
+                <a [routerLink]="['/products', product.slug]" class="hover:text-brand-700 hover:underline">{{ product.title }}</a>
                 <span aria-hidden="true"> / </span>
                 <span class="font-medium text-ink" aria-current="page">Editar</span>
               </nav>
-              <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Editar anuncio</h1>
+              <h1 class="page-title">Editar anuncio</h1>
               <p class="mt-2 text-[0.9375rem] text-ink-muted">Solo se guardan los campos que cambies.</p>
 
               <div class="mt-8">

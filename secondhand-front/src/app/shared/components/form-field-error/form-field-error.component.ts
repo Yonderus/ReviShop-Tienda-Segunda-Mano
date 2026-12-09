@@ -10,7 +10,7 @@ import { describeError } from '../../utils/form-errors';
   host: { 'aria-live': 'polite' },
   template: `
     @if (message(); as text) {
-      <p [id]="errorId()" class="mt-1.5 flex items-start gap-1.5 text-sm font-medium text-red-700">{{ text }}</p>
+      <p [id]="errorId()" class="field-error flex items-start gap-1.5">{{ text }}</p>
     }
   `,
 })

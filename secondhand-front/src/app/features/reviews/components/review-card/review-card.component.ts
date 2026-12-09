@@ -34,7 +34,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
           <app-star-rating [value]="review().rating" />
           <span class="text-sm font-semibold text-ink">
             @if (review().reviewer.slug) {
-              <a [routerLink]="['/sellers', review().reviewer.slug]" class="hover:text-primary-700 hover:underline">{{ review().reviewer.name }}</a>
+              <a [routerLink]="['/sellers', review().reviewer.slug]" class="hover:text-brand-700 hover:underline">{{ review().reviewer.name }}</a>
             } @else {
               {{ review().reviewer.name }}
             }
@@ -48,7 +48,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
       @if (showProduct()) {
         <p class="mt-1 text-xs text-ink-muted">
           {{ review().revieweeRole === 'seller' ? 'Compró' : 'Le vendió' }}:
-          <a [routerLink]="['/shop', review().product.slug]" class="hover:text-primary-700 hover:underline">{{ review().product.title }}</a>
+          <a [routerLink]="['/shop', review().product.slug]" class="hover:text-brand-700 hover:underline">{{ review().product.title }}</a>
         </p>
       }
 
@@ -66,7 +66,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
       }
 
       @if (review().reply; as reply) {
-        <div class="mt-3 rounded-xl border-l-4 border-primary-200 bg-canvas px-3 py-2">
+        <div class="mt-3 rounded-xl border-l-4 border-brand-200 bg-canvas px-3 py-2">
           <p class="text-xs font-semibold text-ink">Respuesta</p>
           <p class="mt-0.5 whitespace-pre-line break-words text-sm text-ink">{{ reply.text }}</p>
         </div>
@@ -83,7 +83,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
           ></textarea>
           <p class="mt-1 text-right text-xs tabular-nums text-ink-muted">{{ replyText().length }}/{{ replyMax }}</p>
           @if (actionError(); as message) {
-            <p class="text-sm font-medium text-red-700" role="alert">{{ message }}</p>
+            <p class="text-sm font-medium text-danger" role="alert">{{ message }}</p>
           }
           <div class="mt-2 flex gap-2">
             <button type="submit" class="btn btn-primary min-h-9 px-3 text-sm" [disabled]="busy() || replyText().trim().length < 2">{{ busy() ? 'Enviando…' : 'Publicar respuesta' }}</button>
@@ -102,7 +102,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
             }
           </select>
           @if (actionError(); as message) {
-            <p class="mt-1 text-sm font-medium text-red-700" role="alert">{{ message }}</p>
+            <p class="mt-1 text-sm font-medium text-danger" role="alert">{{ message }}</p>
           }
           <p class="mt-2 text-xs text-ink-muted">La revisará un administrador. Quien la escribió no sabrá que has sido tú.</p>
           <div class="mt-2 flex gap-2">
@@ -115,10 +115,10 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
       @if (!replying() && !reporting() && (canReplyNow() || (canReport() && !reported()))) {
         <div class="mt-3 flex gap-3 text-sm">
           @if (canReplyNow()) {
-            <button type="button" class="font-semibold text-primary-700 hover:underline" (click)="openReply()">Responder</button>
+            <button type="button" class="font-semibold text-brand-700 hover:underline" (click)="openReply()">Responder</button>
           }
           @if (canReport() && !reported()) {
-            <button type="button" class="text-ink-muted hover:text-red-700 hover:underline" (click)="openReport()">Denunciar</button>
+            <button type="button" class="text-ink-muted hover:text-danger hover:underline" (click)="openReport()">Denunciar</button>
           }
         </div>
       }

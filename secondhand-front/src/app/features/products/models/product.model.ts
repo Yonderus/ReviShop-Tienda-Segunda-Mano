@@ -35,7 +35,7 @@ export const CONDITION_LEVEL: Record<ProductCondition, number> = {
 
 export const STATUS_TONES: Record<ProductStatus, BadgeTone> = {
   disponible: 'success',
-  reservado: 'warning',
+  reservado: 'reserve',
   vendido: 'neutral',
 };
 

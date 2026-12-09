@@ -23,7 +23,7 @@ import { AdminTabsComponent, sectionTabs } from '../components/admin-tabs/admin-
   template: `
     <div class="mx-auto max-w-6xl" [@.disabled]="reducedMotion">
       <header class="mb-5">
-        <h1 class="text-2xl font-semibold tracking-tight text-ink">Usuarios</h1>
+        <h1 class="page-title">Usuarios</h1>
         <p class="mt-1 max-w-2xl text-sm text-ink-muted">
           Borrados con soft delete: no pueden vender ni salen en las listas, y su email sigue reservado.
           Restáuralos como activos o como inactivos.
@@ -43,20 +43,20 @@ import { AdminTabsComponent, sectionTabs } from '../components/admin-tabs/admin-
       } @else {
         <ul class="space-y-3" aria-label="Usuarios en la papelera">
           @for (user of trash.items(); track user._id) {
-            <li @rowLeave class="retired rounded-2xl border border-slate-400 bg-surface p-4 sm:p-5">
+            <li @rowLeave class="retired rounded-2xl border border-line-strong bg-surface p-4 sm:p-5">
               <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div class="flex min-w-0 flex-1 items-center gap-3">
                   <app-avatar class="retired-dim grayscale" [name]="user.name" [src]="user.avatarUrl" />
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                       <p class="font-medium text-ink">{{ user.name }}</p>
-                      <span class="retired-tag text-slate-600">
+                      <span class="retired-tag text-neutral">
                         <app-icon name="trash" [size]="12" />
                         En papelera
                       </span>
                     </div>
                     <p class="mt-1 truncate text-sm text-ink-muted">{{ user.email }} · {{ user.role?.name ?? 'Sin rol' }}</p>
-                    <p class="mt-1 text-xs font-medium text-slate-700">
+                    <p class="mt-1 text-xs font-medium text-neutral">
                       Eliminado
                       <time [attr.datetime]="user.deletedAt" [title]="user.deletedAt | date: 'd MMMM y, HH:mm'">{{ user.deletedAt | relativeTime }}</time>
                     </p>

@@ -11,7 +11,7 @@
   </header>
 
   <!-- Denuncias por revisar: lo único del resumen que espera una acción del admin -->
-  @if (openReports(); as count) {
+  @if (reportsChecked() && store.statsReady() && openReports(); as count) {
     <a
       routerLink="/admin/reports"
       class="alert alert-warning mb-6 flex items-center gap-3 transition-colors hover:border-warning"
@@ -27,14 +27,14 @@
 
   @if (error(); as err) {
     <app-error-state title="No hemos podido cargar el resumen" [error]="err" (retry)="retry()" />
-  } @else if (!store.statsReady()) {
+  } @else if (!store.statsReady() || !reportsChecked()) {
     <div class="space-y-6">
       <app-skeleton variant="stats" [count]="4" label="Cargando resumen…" />
       <app-skeleton variant="table" [count]="5" label="Cargando últimos productos…" />
     </div>
   } @else {
     <!-- Inventario -->
-    <section class="rounded-2xl border border-line bg-surface shadow-card" aria-labelledby="inv-title">
+    <section class="rounded-lg border border-line bg-surface" aria-labelledby="inv-title">
       <div class="flex items-center justify-between px-5 pt-5">
         <h2 id="inv-title" class="text-sm font-semibold text-ink">Inventario</h2>
         <span class="text-xs text-ink-muted tabular-nums">{{ store.stats().published + store.stats().trashed }} registros en total</span>
@@ -65,7 +65,7 @@
 
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
       <!-- Estado de venta -->
-      <section class="rounded-2xl border border-line bg-surface p-5 shadow-card" aria-labelledby="status-title">
+      <section class="rounded-lg border border-line bg-surface p-5" aria-labelledby="status-title">
         <h2 id="status-title" class="text-sm font-semibold text-ink">Estado de venta</h2>
         <p class="mt-0.5 text-xs text-ink-muted">Sobre los {{ store.stats().published }} productos publicados</p>
         <ul class="mt-5 space-y-4">
@@ -84,7 +84,7 @@
       </section>
 
       <!-- Categorías -->
-      <section class="rounded-2xl border border-line bg-surface p-5 shadow-card" aria-labelledby="cat-title">
+      <section class="rounded-lg border border-line bg-surface p-5" aria-labelledby="cat-title">
         <h2 id="cat-title" class="text-sm font-semibold text-ink">Por categoría</h2>
         <p class="mt-0.5 text-xs text-ink-muted">Productos publicados en cada categoría</p>
         @if (categoryRows().length) {
@@ -106,10 +106,10 @@
     </div>
 
     <!-- Últimos productos -->
-    <section class="mt-6 rounded-2xl border border-line bg-surface shadow-card" aria-labelledby="recent-title">
+    <section class="mt-6 rounded-lg border border-line bg-surface" aria-labelledby="recent-title">
       <div class="flex items-center justify-between px-5 py-4">
         <h2 id="recent-title" class="text-sm font-semibold text-ink">Últimos productos</h2>
-        <a routerLink="/admin/products" class="text-sm font-medium text-brand-700 hover:underline">Ver todos</a>
+        <a routerLink="/admin/products" class="text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">Ver todos</a>
       </div>
       @if (store.recentProducts().length) {
         <ul class="divide-y divide-line border-t border-line">
@@ -117,7 +117,7 @@
             <li class="flex items-center gap-3 px-5 py-3">
               <app-admin-thumb [src]="primaryImage(product)?.url" [title]="product.title" />
               <div class="min-w-0 flex-1">
-                <a [routerLink]="['/admin/products', product.slug, 'edit']" class="block truncate text-sm font-medium text-ink hover:text-brand-700 hover:underline">
+                <a [routerLink]="['/admin/products', product.slug, 'edit']" class="block truncate text-sm font-medium text-ink hover:underline">
                   {{ product.title }}
                 </a>
                 <p class="truncate text-xs text-ink-muted">
@@ -141,12 +141,12 @@
       <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         @for (module of modules; track module.label) {
           <li
-            class="retired cursor-not-allowed rounded-2xl border border-line-strong bg-surface p-4"
+            class="retired cursor-not-allowed rounded-lg border border-line-strong bg-surface p-4"
             aria-disabled="true"
             title="Disponible próximamente"
           >
             <div class="flex items-start justify-between gap-3">
-              <span class="retired-dim inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <span class="retired-dim inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-canvas text-ink-muted">
                 <app-icon [name]="module.icon" [size]="20" />
               </span>
               <span class="retired-tag text-neutral" aria-hidden="true">Próximamente</span>

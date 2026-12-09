@@ -35,14 +35,14 @@ export function createImageGroup(fb: NonNullableFormBuilder, image: Partial<Prod
 
     <ol class="mt-4 space-y-3" aria-describedby="pf-images-hint">
       @for (group of images().controls; track group; let i = $index; let first = $first; let last = $last) {
-        <li class="rounded-xl border p-3" [class.border-brand-200]="first" [class.bg-brand-50]="first" [class.border-line]="!first" [formGroup]="group">
+        <li class="rounded-lg border p-3" [class.border-ink]="first" [class.border-line]="!first" [formGroup]="group">
           <div class="flex items-start gap-3">
             <div class="relative mt-0.5 size-16 shrink-0 overflow-hidden rounded-lg border border-line bg-surface">
               @if (group.controls.url.valid) {
                 <img [src]="group.controls.url.value" [alt]="group.controls.alt.value" width="64" height="64" loading="lazy" class="size-full object-cover" />
               }
               @if (first) {
-                <span class="absolute inset-x-0 bottom-0 bg-brand-600 py-0.5 text-center text-[0.625rem] font-semibold text-white">Portada</span>
+                <span class="absolute inset-x-0 bottom-0 bg-ink/85 py-0.5 text-center text-[0.6875rem] font-semibold text-white">Portada</span>
               }
             </div>
 

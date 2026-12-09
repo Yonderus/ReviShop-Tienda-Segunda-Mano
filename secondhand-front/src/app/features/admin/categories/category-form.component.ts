@@ -65,7 +65,7 @@ const STATUS_HINTS: Record<CategoryStatus, string> = {
         </div>
       }
 
-      <section class="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="cf-s-basics">
+      <section class="rounded-lg border border-line bg-surface p-5 sm:p-6" aria-labelledby="cf-s-basics">
         <h2 id="cf-s-basics" class="text-base font-semibold text-ink">Datos de la categoría</h2>
         <div class="mt-5 space-y-5">
           <div>
@@ -152,13 +152,13 @@ const STATUS_HINTS: Record<CategoryStatus, string> = {
             <div class="mt-1 grid gap-2 sm:grid-cols-2">
               @for (s of statuses; track s; let i = $index) {
                 <label
-                  class="relative flex cursor-pointer flex-col gap-0.5 rounded-xl border px-3.5 py-3 transition-colors duration-150"
-                  [ngClass]="f.status.value === s ? 'border-brand-600 bg-brand-50 ring-1 ring-brand-600' : 'border-line hover:border-brand-200 hover:bg-canvas'"
+                  class="relative flex min-h-12 cursor-pointer flex-col gap-0.5 rounded-md border bg-surface px-3.5 py-3 transition-colors duration-fast"
+                  [ngClass]="f.status.value === s ? 'border-ink ring-1 ring-ink' : 'border-line-strong hover:border-ink-muted'"
                 >
                   <input [id]="'cf-status-' + i" type="radio" formControlName="status" [value]="s" class="peer sr-only" />
                   <span class="text-sm font-semibold text-ink">{{ statusLabels[s] }}</span>
                   <span class="text-xs text-ink-muted">{{ statusHints[s] }}</span>
-                  <span class="pointer-events-none absolute inset-0 rounded-xl peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2"></span>
+                  <span class="pointer-events-none absolute inset-0 rounded-md peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-400"></span>
                 </label>
               }
             </div>
@@ -167,7 +167,7 @@ const STATUS_HINTS: Record<CategoryStatus, string> = {
         </div>
       </section>
 
-      <section class="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="cf-s-attributes">
+      <section class="rounded-lg border border-line bg-surface p-5 sm:p-6" aria-labelledby="cf-s-attributes">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="cf-s-attributes" class="text-base font-semibold text-ink">Atributos de variante</h2>
           <span class="text-xs tabular-nums text-ink-muted">{{ f.attributes.length }}/{{ maxAttributes }}</span>
@@ -177,7 +177,7 @@ const STATUS_HINTS: Record<CategoryStatus, string> = {
           si los dejas vacíos, el valor se escribe a mano en cada variante.
         </p>
         @if (inheritedAttributes().length && f.attributes.length === 0) {
-          <p class="mt-3 rounded-xl bg-canvas px-3.5 py-2.5 text-sm text-ink-muted">
+          <p class="mt-3 rounded-lg bg-canvas px-3.5 py-2.5 text-sm text-ink-muted">
             Sin atributos propios hereda los de su categoría padre:
             <span class="font-medium text-ink">{{ inheritedLabels() }}</span>.
           </p>
@@ -185,7 +185,7 @@ const STATUS_HINTS: Record<CategoryStatus, string> = {
 
         <ul class="mt-4 space-y-3" aria-label="Atributos">
           @for (group of f.attributes.controls; track group; let i = $index) {
-            <li class="rounded-xl border border-line p-3.5" [formGroup]="group">
+            <li class="rounded-lg border border-line p-3.5" [formGroup]="group">
               <div class="grid gap-3 sm:grid-cols-[8rem_10rem_1fr_auto] sm:items-start">
                 <div>
                   <label class="field-label" [for]="'cf-attr-' + i + '-key'">Clave</label>

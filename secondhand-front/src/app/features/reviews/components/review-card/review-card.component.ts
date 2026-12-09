@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { toApiError } from '../../../../core/models/api-error.model';
 import { AlertService } from '../../../../core/services/alert.service';
@@ -71,7 +71,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
           <p class="mt-0.5 whitespace-pre-line break-words text-sm text-ink">{{ reply.text }}</p>
         </div>
       } @else if (replying()) {
-        <form class="mt-3" (submit)="$event.preventDefault(); sendReply()" novalidate>
+        <form class="mt-3" (submit)="$event.preventDefault(); sendReply()" (keydown.escape)="closeReply()" novalidate>
           <label [for]="'reply-' + review()._id" class="field-label">Tu respuesta (una sola vez y pública)</label>
           <textarea
             [id]="'reply-' + review()._id"
@@ -87,13 +87,13 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
           }
           <div class="mt-2 flex gap-2">
             <button type="submit" class="btn btn-primary min-h-9 px-3 text-sm" [disabled]="busy() || replyText().trim().length < 2">{{ busy() ? 'Enviando…' : 'Publicar respuesta' }}</button>
-            <button type="button" class="btn btn-secondary min-h-9 px-3 text-sm" (click)="replying.set(false)">Cancelar</button>
+            <button type="button" class="btn btn-secondary min-h-9 px-3 text-sm" (click)="closeReply()">Cancelar</button>
           </div>
         </form>
       }
 
       @if (reporting()) {
-        <form class="mt-3 rounded-md border border-line bg-canvas p-3" (submit)="$event.preventDefault(); sendReport()" novalidate>
+        <form class="mt-3 rounded-md border border-line bg-canvas p-3" (submit)="$event.preventDefault(); sendReport()" (keydown.escape)="closeReport()" novalidate>
           <label [for]="'report-' + review()._id" class="field-label">¿Por qué la denuncias?</label>
           <select [id]="'report-' + review()._id" class="field-control" (change)="reportReason.set($any($event.target).value)">
             <option value="" [selected]="!reportReason()">Elige un motivo</option>
@@ -107,7 +107,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
           <p class="mt-2 text-xs text-ink-muted">La revisará un administrador. Quien la escribió no sabrá que has sido tú.</p>
           <div class="mt-2 flex gap-2">
             <button type="submit" class="btn btn-danger min-h-9 px-3 text-sm" [disabled]="busy() || !reportReason()">{{ busy() ? 'Enviando…' : 'Denunciar' }}</button>
-            <button type="button" class="btn btn-secondary min-h-9 px-3 text-sm" (click)="reporting.set(false)">Cancelar</button>
+            <button type="button" class="btn btn-secondary min-h-9 px-3 text-sm" (click)="closeReport()">Cancelar</button>
           </div>
         </form>
       }
@@ -115,10 +115,10 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
       @if (!replying() && !reporting() && (canReplyNow() || (canReport() && !reported()))) {
         <div class="mt-3 flex gap-3 text-sm">
           @if (canReplyNow()) {
-            <button type="button" class="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink" (click)="openReply()">Responder</button>
+            <button type="button" class="font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink" data-action="reply" (click)="openReply()">Responder</button>
           }
           @if (canReport() && !reported()) {
-            <button type="button" class="text-ink-muted hover:text-danger hover:underline" (click)="openReport()">Denunciar</button>
+            <button type="button" class="text-ink-muted hover:text-danger hover:underline" data-action="report" (click)="openReport()">Denunciar</button>
           }
         </div>
       }
@@ -128,6 +128,8 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
 export class ReviewCardComponent {
   private readonly reviews = inject(ReviewsService);
   private readonly alert = inject(AlertService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   readonly review = input.required<PublicReview>();
   readonly canReply = input(false);
@@ -156,12 +158,30 @@ export class ReviewCardComponent {
   protected openReply(): void {
     this.actionError.set(null);
     this.replying.set(true);
+    this.focusAfterRender('#reply-' + this.review()._id);
   }
 
   protected openReport(): void {
     this.actionError.set(null);
     this.reportReason.set('');
     this.reporting.set(true);
+    this.focusAfterRender('#report-' + this.review()._id);
+  }
+
+  /** Cancelar (o Escape) devuelve el foco al botón que abrió el formulario: con teclado no se pierde el sitio. */
+  protected closeReply(): void {
+    this.replying.set(false);
+    this.focusAfterRender('[data-action="reply"]');
+  }
+
+  protected closeReport(): void {
+    this.reporting.set(false);
+    this.focusAfterRender('[data-action="report"]');
+  }
+
+  /** El botón que se pulsa desaparece al abrir el formulario; sin esto el foco caería en <body>. */
+  private focusAfterRender(selector: string): void {
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus(), { injector: this.injector });
   }
 
   protected async sendReply(): Promise<void> {

@@ -91,14 +91,14 @@ export type UsersView = 'active' | 'inactive';
         @if (rows().length === 0) {
           <app-empty-state icon="search" title="Ningún usuario con esos filtros" message="Cambia el estado o el rol para ver el resto." />
         } @else {
-          <ul class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-card" [attr.aria-label]="isActiveView() ? 'Usuarios activos' : 'Usuarios inactivos'">
+          <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface" [attr.aria-label]="isActiveView() ? 'Usuarios activos' : 'Usuarios inactivos'">
             @for (user of rows(); track user._id) {
               <li @rowLeave class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 transition-colors duration-150 hover:bg-canvas/60 sm:px-5">
                 <!-- En móvil, nombre y email ocupan su propia fila; en escritorio, al menos 14rem. -->
                 <div class="flex min-w-0 basis-full items-center gap-3 sm:min-w-[14rem] sm:flex-1 sm:basis-0">
                   <app-avatar [name]="user.name" [src]="user.avatarUrl" />
                   <div class="min-w-0">
-                    <a [routerLink]="['/admin/users', user.slug, 'edit']" class="block truncate font-medium text-ink hover:text-brand-700 hover:underline">{{ user.name }}</a>
+                    <a [routerLink]="['/admin/users', user.slug, 'edit']" class="block truncate font-medium text-ink hover:underline">{{ user.name }}</a>
                     <p class="truncate text-xs text-ink-muted">{{ user.email }}{{ user.location ? ' · ' + user.location : '' }}</p>
                   </div>
                 </div>

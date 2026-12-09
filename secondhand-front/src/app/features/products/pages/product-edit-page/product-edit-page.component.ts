@@ -29,7 +29,7 @@ import { INLINE_FORM_STATUSES } from '../../../../core/config/app.constants';
         </div>
       }
       @default {
-        <div class="container-page max-w-3xl py-6 sm:py-10">
+        <div class="container-page max-w-3xl pb-16 pt-8 sm:pt-10">
           @if (store.selectedComplete(); as product) {
             @if (!canManage()) {
               <!-- Lo abre a mano quien no es su vendedor: la API lo rechazaría al guardar (403). -->
@@ -37,15 +37,17 @@ import { INLINE_FORM_STATUSES } from '../../../../core/config/app.constants';
                 <a [routerLink]="['/products', product.slug]" class="btn btn-primary">Ver el anuncio</a>
               </app-empty-state>
             } @else {
-              <nav aria-label="Ruta de navegación" class="mb-4 text-sm text-ink-muted">
-                <a routerLink="/shop" class="hover:text-brand-700 hover:underline">Catálogo</a>
+              <nav aria-label="Ruta de navegación" class="mb-5 text-[0.8125rem] text-ink-muted">
+                <a routerLink="/shop" class="hover:underline">Tienda</a>
                 <span aria-hidden="true"> / </span>
-                <a [routerLink]="['/products', product.slug]" class="hover:text-brand-700 hover:underline">{{ product.title }}</a>
+                <a [routerLink]="['/products', product.slug]" class="hover:underline">{{ product.title }}</a>
                 <span aria-hidden="true"> / </span>
-                <span class="font-medium text-ink" aria-current="page">Editar</span>
+                <span class="text-ink" aria-current="page">Editar</span>
               </nav>
-              <h1 class="page-title">Editar anuncio</h1>
-              <p class="mt-2 text-[0.9375rem] text-ink-muted">Solo se guardan los campos que cambies.</p>
+              <header class="border-b border-line pb-5">
+                <h1 class="page-title">Editar anuncio</h1>
+                <p class="mt-1.5 max-w-prose text-[0.9375rem] text-ink-muted">Solo se guardan los campos que cambies.</p>
+              </header>
 
               <div class="mt-8">
                 <app-product-form

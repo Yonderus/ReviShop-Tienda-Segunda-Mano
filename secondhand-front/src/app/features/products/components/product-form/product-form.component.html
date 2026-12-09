@@ -13,7 +13,7 @@
   }
 
   <!-- Lo esencial -->
-  <section class="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="pf-s-basics">
+  <section class="rounded-lg border border-line bg-surface p-5 sm:p-6" aria-labelledby="pf-s-basics">
     <h2 id="pf-s-basics" class="text-base font-semibold text-ink">Qué vendes</h2>
     <div class="mt-5 space-y-5">
       <div>
@@ -72,7 +72,7 @@
           <p class="mt-2 text-sm text-danger" role="alert">{{ message }}</p>
         }
         @if (suggestion(); as text) {
-          <div class="mt-3 rounded-xl border border-brand-200 bg-brand-50 p-4" role="group" aria-labelledby="pf-suggestion-title">
+          <div class="mt-3 rounded-lg border border-line-strong bg-canvas p-4" role="group" aria-labelledby="pf-suggestion-title">
             <p id="pf-suggestion-title" class="flex items-center gap-1.5 text-sm font-semibold text-ink">
               <app-icon name="sparkles" [size]="16" /> Descripción sugerida
             </p>
@@ -118,7 +118,7 @@
         <div>
           <label for="pf-categoryId" class="field-label">Categoría</label>
           @if (catalog.loading() && !catalog.loaded()) {
-            <div class="h-11 animate-pulse rounded-xl bg-line" role="status" aria-label="Cargando categorías"></div>
+            <div class="h-11 animate-pulse rounded-lg bg-line" role="status" aria-label="Cargando categorías"></div>
           } @else if (catalog.error()) {
             <p class="text-sm text-danger" role="alert">
               No se han podido cargar las categorías.
@@ -154,18 +154,18 @@
   </section>
 
   <!-- Condición: escala de segunda vida -->
-  <section class="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
+  <section class="rounded-lg border border-line bg-surface p-5 sm:p-6">
     <fieldset [attr.aria-describedby]="describedBy('condition', true)">
       <legend class="text-base font-semibold text-ink">¿Cuánta vida le queda?</legend>
       <p id="pf-condition-hint" class="field-hint mt-1">Elige la condición real: cuanto más honesta, menos devoluciones.</p>
       <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-5">
         @for (c of conditions; track c; let i = $index) {
           <label
-            class="relative flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-colors duration-150 sm:flex-col sm:items-start sm:justify-start"
+            class="relative flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-md border bg-surface px-3.5 py-3 transition-colors duration-fast sm:flex-col sm:items-start sm:justify-start"
             [ngClass]="
               f.condition.value === c
-                ? 'border-brand-600 bg-brand-50 ring-1 ring-brand-600'
-                : 'border-line hover:border-brand-200 hover:bg-canvas'
+                ? 'border-ink ring-1 ring-ink'
+                : 'border-line-strong hover:border-ink-muted'
             "
           >
             <input
@@ -178,7 +178,7 @@
             />
             <span class="text-sm font-semibold text-ink">{{ conditionLabels[c] }}</span>
             <app-level-meter [value]="conditionLevel[c]" [label]="conditionLabels[c]" caption="Condición" [showLabel]="false" />
-            <span class="pointer-events-none absolute inset-0 rounded-xl peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2"></span>
+            <span class="pointer-events-none absolute inset-0 rounded-md peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-400"></span>
           </label>
         }
       </div>
@@ -191,7 +191,7 @@
         <p class="field-hint">
           {{ hasMultipleVariants() ? 'El estado de venta se gestiona por variante.' : 'El estado de venta se cambia desde la lista del panel.' }}
         </p>
-        <ul class="mt-3 divide-y divide-line rounded-xl border border-line">
+        <ul class="mt-3 divide-y divide-line rounded-lg border border-line">
           @for (variant of variants(); track variant._id) {
             <li class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-sm">
               <span class="font-medium text-ink">{{ variantLabel(variant) }}</span>
@@ -207,23 +207,23 @@
   </section>
 
   <!-- Fotos -->
-  <section class="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="pf-s-images">
+  <section class="rounded-lg border border-line bg-surface p-5 sm:p-6" aria-labelledby="pf-s-images">
     <app-product-images-field [images]="f.images" [submitAttempted]="submitAttempted()" />
   </section>
 
   <!-- Vendedor -->
-  <section class="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="pf-s-seller">
+  <section class="rounded-lg border border-line bg-surface p-5 sm:p-6" aria-labelledby="pf-s-seller">
     <h2 id="pf-s-seller" class="text-base font-semibold text-ink">Quién vende y dónde</h2>
     <div class="mt-5 grid gap-5 sm:grid-cols-2">
       <div>
         <label for="pf-sellerId" class="field-label">Vendedor</label>
         @if (!canChooseSeller()) {
           <!-- Un usuario solo publica a su nombre: la API pone el vendedor de la sesión. -->
-          <output id="pf-sellerId" class="flex min-h-11 items-center rounded-xl border border-line bg-canvas px-3.5 text-sm text-ink">
+          <output id="pf-sellerId" class="flex min-h-11 items-center rounded-lg border border-line bg-canvas px-3.5 text-sm text-ink">
             {{ sellerName() }}
           </output>
         } @else if (catalog.loading() && !catalog.loaded()) {
-          <div class="h-11 animate-pulse rounded-xl bg-line" role="status" aria-label="Cargando vendedores"></div>
+          <div class="h-11 animate-pulse rounded-lg bg-line" role="status" aria-label="Cargando vendedores"></div>
         } @else if (catalog.error()) {
           <p class="text-sm text-danger" role="alert">No se han podido cargar los vendedores.</p>
         } @else {

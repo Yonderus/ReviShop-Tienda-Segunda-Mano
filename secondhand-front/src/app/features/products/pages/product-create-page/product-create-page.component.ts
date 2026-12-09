@@ -13,14 +13,16 @@ import { INLINE_FORM_STATUSES } from '../../../../core/config/app.constants';
   imports: [RouterLink, ProductFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="container-page max-w-3xl py-6 sm:py-10">
-      <nav aria-label="Ruta de navegación" class="mb-4 text-sm text-ink-muted">
-        <a routerLink="/shop" class="hover:text-brand-700 hover:underline">Catálogo</a>
+    <div class="container-page max-w-3xl pb-16 pt-8 sm:pt-10">
+      <nav aria-label="Ruta de navegación" class="mb-5 text-[0.8125rem] text-ink-muted">
+        <a routerLink="/shop" class="hover:underline">Tienda</a>
         <span aria-hidden="true"> / </span>
-        <span class="font-medium text-ink" aria-current="page">Publicar</span>
+        <span class="text-ink" aria-current="page">Publicar</span>
       </nav>
-      <h1 class="page-title">Publicar producto</h1>
-      <p class="mt-2 text-[0.9375rem] text-ink-muted">Cuéntalo bien y encontrará antes su segunda vida.</p>
+      <header class="border-b border-line pb-5">
+        <h1 class="page-title">Publicar producto</h1>
+        <p class="mt-1.5 max-w-prose text-[0.9375rem] text-ink-muted">Cuéntalo bien y encontrará antes su segunda vida.</p>
+      </header>
 
       <div class="mt-8">
         <app-product-form [saving]="store.saving()" [serverError]="serverError()" (submitted)="create($event)" />

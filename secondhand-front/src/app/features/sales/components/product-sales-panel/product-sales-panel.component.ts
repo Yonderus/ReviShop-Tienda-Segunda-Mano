@@ -41,7 +41,7 @@ interface VariantRow {
     <section id="ventas" class="mt-8 scroll-mt-24 border-t border-line pt-6" aria-labelledby="sales-title">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="sales-title" class="text-base font-semibold text-ink">Ventas</h2>
-        <a routerLink="/activity" [queryParams]="{ tab: 'ventas' }" class="text-sm font-medium text-brand-700 hover:underline">Ver todas en Mi actividad</a>
+        <a routerLink="/activity" [queryParams]="{ tab: 'ventas' }" class="text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">Ver todas en Mi actividad</a>
       </div>
       <p class="mt-1 text-sm text-ink-muted">
         Cuando vendas algo, regístralo con el email de la cuenta del comprador: al confirmarlo, podréis valoraros.
@@ -54,7 +54,7 @@ interface VariantRow {
       } @else {
         <ul class="mt-4 space-y-3">
           @for (row of rows(); track row.variant._id) {
-            <li class="rounded-2xl border border-line bg-surface p-4">
+            <li class="rounded-lg border border-line bg-surface p-4">
               <div class="flex flex-wrap items-center gap-2">
                 <p class="font-medium text-ink">{{ row.label }}</p>
                 <app-badge [tone]="statusTones[row.variant.status]">{{ statusLabels[row.variant.status] }}</app-badge>

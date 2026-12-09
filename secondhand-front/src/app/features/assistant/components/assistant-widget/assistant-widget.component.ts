@@ -54,7 +54,7 @@ import { AssistantProductCardComponent } from '../assistant-product-card/assista
         class="fixed inset-0 z-50 flex flex-col bg-surface sm:inset-auto sm:bottom-20 sm:right-5 sm:h-[min(36rem,calc(100vh-7rem))] sm:w-[24rem] sm:rounded-2xl sm:border sm:border-line sm:shadow-lift"
       >
         <header class="flex items-center gap-3 border-b border-line px-4 py-3">
-          <span class="flex size-9 items-center justify-center rounded-full bg-brand-50 text-brand-700" aria-hidden="true">
+          <span class="flex size-9 items-center justify-center rounded-md bg-canvas text-ink" aria-hidden="true">
             <app-icon name="sparkles" [size]="18" />
           </span>
           <div class="min-w-0 flex-1">
@@ -73,7 +73,7 @@ import { AssistantProductCardComponent } from '../assistant-product-card/assista
 
         <div #scroller class="flex-1 space-y-4 overflow-y-auto px-4 py-4" data-testid="assistant-messages">
           @if (!auth.isAuthenticated()) {
-            <div class="rounded-xl bg-canvas p-4 text-sm text-ink">
+            <div class="rounded-lg bg-canvas p-4 text-sm text-ink">
               <p class="font-semibold">Inicia sesión para usar el asistente</p>
               <p class="mt-1 text-ink-muted">Te ayuda a encontrar productos de la tienda con lo que le cuentes.</p>
               <a routerLink="/login" [queryParams]="{ returnUrl: router.url }" class="btn btn-primary mt-3 min-h-9 px-3" (click)="store.close()">Iniciar sesión</a>
@@ -85,7 +85,7 @@ import { AssistantProductCardComponent } from '../assistant-product-card/assista
                 <ul class="mt-3 flex flex-wrap gap-2" aria-label="Ejemplos">
                   @for (suggestion of suggestions; track suggestion) {
                     <li>
-                      <button type="button" class="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-brand-200 hover:bg-brand-50" (click)="sendText(suggestion)">
+                      <button type="button" class="min-h-9 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-left text-xs font-medium text-ink transition-colors duration-fast hover:border-ink" (click)="sendText(suggestion)">
                         {{ suggestion }}
                       </button>
                     </li>
@@ -97,13 +97,13 @@ import { AssistantProductCardComponent } from '../assistant-product-card/assista
             @for (message of store.messages(); track message.id) {
               @if (message.role === 'user') {
                 <div class="flex justify-end">
-                  <p class="max-w-[85%] whitespace-pre-line break-words rounded-2xl rounded-br-md bg-brand-600 px-3.5 py-2 text-sm text-white">
+                  <p class="max-w-[85%] whitespace-pre-line break-words rounded-lg rounded-br-sm bg-ink px-3.5 py-2 text-sm text-white">
                     <span class="sr-only">Tú: </span>{{ message.content }}
                   </p>
                 </div>
               } @else {
                 <div class="space-y-2" data-testid="assistant-reply">
-                  <p class="max-w-[90%] whitespace-pre-line break-words rounded-2xl rounded-bl-md bg-canvas px-3.5 py-2 text-sm text-ink">
+                  <p class="max-w-[90%] whitespace-pre-line break-words rounded-lg rounded-bl-sm bg-canvas px-3.5 py-2 text-sm text-ink">
                     <span class="sr-only">Asistente: </span>{{ message.content }}
                   </p>
                   @if (message.products.length) {
@@ -117,7 +117,7 @@ import { AssistantProductCardComponent } from '../assistant-product-card/assista
                     <a
                       routerLink="/shop"
                       [queryParams]="shopParams(query)"
-                      class="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline"
+                      class="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
                       (click)="closeOnSmallScreens()"
                     >
                       Ver todos en la tienda <app-icon name="chevronRight" [size]="16" />

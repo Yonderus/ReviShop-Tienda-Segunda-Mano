@@ -14,11 +14,11 @@
     <div class="container-page py-6 sm:py-10">
       <nav aria-label="Ruta de navegación" class="mb-6">
         <ol class="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted">
-          <li><a routerLink="/shop" class="rounded hover:text-brand-700 hover:underline">Catálogo</a></li>
+          <li><a routerLink="/shop" class="rounded hover:underline">Tienda</a></li>
           @if (product(); as p) {
             <li aria-hidden="true">/</li>
             <li>
-              <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="rounded hover:text-brand-700 hover:underline">
+              <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="rounded hover:underline">
                 {{ p.category.name }}
               </a>
             </li>
@@ -32,7 +32,7 @@
         <article class="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
           <div class="space-y-3">
             <app-product-image
-              class="aspect-[4/3] rounded-2xl border border-line"
+              class="aspect-[4/3] rounded-lg border border-line"
               [src]="activePhoto()?.url"
               [alt]="activePhoto()?.alt || p.title"
               [priority]="true"
@@ -57,7 +57,7 @@
 
             <h1 class="page-title mt-3">{{ p.title }}</h1>
 
-            <div class="mt-5 rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
+            <div class="mt-5 rounded-lg border border-brand-100 bg-brand-50/60 p-4">
               <p class="text-sm font-semibold text-ink">Condición: {{ conditionLabels[p.condition] }}</p>
               <app-level-meter
                 class="mt-2"
@@ -87,17 +87,17 @@
 
             <dl class="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
               <div class="flex items-start gap-3">
-                <app-icon name="user" [size]="18" class="mt-0.5 text-brand-600" />
+                <app-icon name="user" [size]="18" class="mt-0.5 text-ink-muted" />
                 <div><dt class="text-ink-muted">Vendedor</dt><dd class="font-medium text-ink">{{ p.seller.name }}</dd></div>
               </div>
               @if (p.location) {
                 <div class="flex items-start gap-3">
-                  <app-icon name="pin" [size]="18" class="mt-0.5 text-brand-600" />
+                  <app-icon name="pin" [size]="18" class="mt-0.5 text-ink-muted" />
                   <div><dt class="text-ink-muted">Ubicación</dt><dd class="font-medium text-ink">{{ p.location }}</dd></div>
                 </div>
               }
               <div class="flex items-start gap-3">
-                <app-icon name="calendar" [size]="18" class="mt-0.5 text-brand-600" />
+                <app-icon name="calendar" [size]="18" class="mt-0.5 text-ink-muted" />
                 <div>
                   <dt class="text-ink-muted">Publicado</dt>
                   <dd class="font-medium text-ink"><time [attr.datetime]="p.createdAt">{{ p.createdAt | date: 'd MMMM y' : undefined : 'es-ES' }}</time></dd>

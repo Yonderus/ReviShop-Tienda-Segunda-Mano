@@ -55,7 +55,7 @@ type FieldName = (typeof FIELD_ORDER)[number];
         </div>
       }
 
-      <section class="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="uf-s-account">
+      <section class="rounded-lg border border-line bg-surface p-5 sm:p-6" aria-labelledby="uf-s-account">
         <h2 id="uf-s-account" class="text-base font-semibold text-ink">Cuenta</h2>
         <div class="mt-5 grid gap-5 sm:grid-cols-2">
           <div>
@@ -126,7 +126,7 @@ type FieldName = (typeof FIELD_ORDER)[number];
           <div>
             <label for="uf-roleId" class="field-label">Rol</label>
             @if (roles().length === 0 && !rolesFailed()) {
-              <div class="h-11 animate-pulse rounded-xl bg-line" role="status" aria-label="Cargando roles"></div>
+              <div class="h-11 animate-pulse rounded-lg bg-line" role="status" aria-label="Cargando roles"></div>
             } @else if (rolesFailed()) {
               <p class="text-sm text-danger" role="alert">
                 No se han podido cargar los roles.
@@ -168,7 +168,7 @@ type FieldName = (typeof FIELD_ORDER)[number];
         </div>
       </section>
 
-      <section class="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="uf-s-profile">
+      <section class="rounded-lg border border-line bg-surface p-5 sm:p-6" aria-labelledby="uf-s-profile">
         <h2 id="uf-s-profile" class="text-base font-semibold text-ink">Perfil <span class="text-sm font-normal text-ink-muted">(opcional)</span></h2>
         <div class="mt-5 grid gap-5 sm:grid-cols-2">
           <div class="sm:col-span-2">

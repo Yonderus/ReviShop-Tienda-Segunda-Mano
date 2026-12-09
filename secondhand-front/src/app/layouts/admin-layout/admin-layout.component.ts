@@ -36,7 +36,7 @@ function deepestData(root: ActivatedRouteSnapshot): AdminRouteMeta {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-h-screen bg-canvas' },
   template: `
-    <a href="#admin-main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-700 focus:shadow-lift">
+    <a href="#admin-main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lift">
       Saltar al contenido
     </a>
     <app-loader />
@@ -71,13 +71,15 @@ function deepestData(root: ActivatedRouteSnapshot): AdminRouteMeta {
           </button>
 
           <div class="min-w-0 flex-1">
+            <!-- En móvil la ruta no cabe: el nombre de la zona deja claro dónde estás -->
+            <span class="text-sm font-semibold text-ink sm:hidden">Administración</span>
             @if (meta().crumbs?.length) {
               <nav aria-label="Ruta de navegación" class="hidden sm:block">
                 <ol class="flex items-center gap-1 text-xs text-ink-muted">
                   @for (crumb of meta().crumbs; track crumb.label; let last = $last) {
                     <li class="flex items-center gap-1">
                       @if (crumb.link && !last) {
-                        <a [routerLink]="crumb.link" class="rounded hover:text-brand-700 hover:underline">{{ crumb.label }}</a>
+                        <a [routerLink]="crumb.link" class="rounded hover:underline">{{ crumb.label }}</a>
                       } @else {
                         <span [attr.aria-current]="last ? 'page' : null">{{ crumb.label }}</span>
                       }

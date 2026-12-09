@@ -56,7 +56,7 @@ import { AdminThumbComponent } from '../components/admin-thumb/admin-thumb.compo
       } @else {
         <ul class="space-y-3" aria-label="Productos en la papelera">
           @for (product of trash.items(); track product._id) {
-            <li @rowLeave class="retired rounded-2xl border border-line-strong bg-surface p-4 sm:p-5">
+            <li @rowLeave class="retired rounded-lg border border-line-strong bg-surface p-4 sm:p-5">
               <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <div class="flex min-w-0 flex-1 items-start gap-3">
                   <app-admin-thumb class="retired-dim" [src]="primaryImage(product)?.url" [title]="product.title" />

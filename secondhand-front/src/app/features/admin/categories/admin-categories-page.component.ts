@@ -91,7 +91,7 @@ export type CategoriesView = 'active' | 'inactive';
         @if (rows().length === 0) {
           <app-empty-state icon="search" title="Ninguna categoría con ese estado" message="Cambia el filtro para ver el resto." />
         } @else {
-          <ul class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-card" [attr.aria-label]="isActiveView() ? 'Categorías activas' : 'Categorías inactivas'">
+          <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface" [attr.aria-label]="isActiveView() ? 'Categorías activas' : 'Categorías inactivas'">
             @for (row of rows(); track row.category._id) {
               <li @rowLeave class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors duration-150 hover:bg-canvas/60 sm:px-5" [class.is-child]="row.depth === 1">
                 <div class="flex min-w-0 flex-1 items-start gap-2">
@@ -102,7 +102,7 @@ export type CategoriesView = 'active' | 'inactive';
                     <div class="flex flex-wrap items-center gap-2">
                       <a
                         [routerLink]="['/admin/categories', row.category.slug, 'edit']"
-                        class="font-medium text-ink hover:text-brand-700 hover:underline"
+                        class="font-medium text-ink hover:underline"
                       >{{ row.category.name }}</a>
                       <app-badge [tone]="statusTones[row.category.status]">{{ statusLabels[row.category.status] }}</app-badge>
                     </div>

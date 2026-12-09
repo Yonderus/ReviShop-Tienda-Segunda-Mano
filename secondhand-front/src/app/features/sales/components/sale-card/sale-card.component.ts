@@ -26,13 +26,13 @@ import { CLOSE_REASON_TEXT, SALE_STATE_LABELS, SALE_STATE_TONES, Sale, otherPart
   template: `
     @if (sale(); as sale) {
       <article
-        class="rounded-2xl border bg-surface p-4 shadow-card sm:p-5"
+        class="rounded-lg border bg-surface p-4 sm:p-5"
         [class]="sale.can.confirm || sale.can.review ? 'border-warning-line ring-1 ring-warning-line' : 'border-line'"
       >
         <div class="flex gap-4">
-          <div class="size-16 shrink-0 overflow-hidden rounded-xl bg-canvas sm:size-20">
+          <div class="h-20 w-16 shrink-0 overflow-hidden rounded bg-neutral-soft sm:h-[6.25rem] sm:w-20">
             @if (sale.product.imageUrl) {
-              <img [src]="sale.product.imageUrl" alt="" class="size-full object-cover" loading="lazy" width="80" height="80" />
+              <img [src]="sale.product.imageUrl" alt="" class="size-full object-cover" loading="lazy" width="80" height="100" />
             } @else {
               <span class="flex size-full items-center justify-center text-ink-muted"><app-icon name="imageOff" [size]="22" /></span>
             }
@@ -41,7 +41,7 @@ import { CLOSE_REASON_TEXT, SALE_STATE_LABELS, SALE_STATE_TONES, Sale, otherPart
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
-                <a [routerLink]="['/shop', sale.product.slug]" class="font-semibold text-ink hover:text-brand-700 hover:underline">{{ sale.product.title }}</a>
+                <a [routerLink]="['/shop', sale.product.slug]" class="font-semibold text-ink hover:underline">{{ sale.product.title }}</a>
                 @if (sale.product.variantLabel) {
                   <p class="text-sm text-ink-muted">{{ sale.product.variantLabel }}</p>
                 }
@@ -121,18 +121,18 @@ import { CLOSE_REASON_TEXT, SALE_STATE_LABELS, SALE_STATE_TONES, Sale, otherPart
                 }
 
                 @if (sale.reviews.theirs; as theirs) {
-                  <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-ink-muted">{{ otherName() }} te valoró</p>
+                  <p class="mt-4 text-sm font-semibold text-ink">{{ otherName() }} te valoró</p>
                   <app-review-card class="mt-1 block" [review]="theirs" [canReply]="true" [showProduct]="false" (replied)="theirsReplied.emit($event)" />
                 }
                 @if (sale.reviews.mine?.isPublished) {
-                  <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-ink-muted">Tu valoración</p>
-                  <div class="mt-1 rounded-2xl border border-line p-3 text-sm">
+                  <p class="mt-4 text-sm font-semibold text-ink">Tu valoración</p>
+                  <div class="mt-1 rounded-lg border border-line p-3 text-sm">
                     <app-star-rating [value]="sale.reviews.mine!.rating" size="sm" />
                     @if (sale.reviews.mine!.comment) {
                       <p class="mt-1 whitespace-pre-line break-words text-ink">{{ sale.reviews.mine!.comment }}</p>
                     }
                     @if (sale.reviews.mine!.reply; as reply) {
-                      <p class="mt-2 border-l-4 border-brand-200 pl-2 text-ink-muted">Respuesta: {{ reply.text }}</p>
+                      <p class="mt-2 rounded-md bg-canvas px-3 py-2 text-ink-muted">Respuesta: {{ reply.text }}</p>
                     }
                   </div>
                 }

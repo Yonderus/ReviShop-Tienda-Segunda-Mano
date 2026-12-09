@@ -40,7 +40,7 @@ const errorMessages = (error: unknown): string[] =>
   imports: [IconComponent, ToggleSwitchComponent, PricePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section id="variantes" class="scroll-mt-6 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="ve-title">
+    <section id="variantes" class="scroll-mt-6 rounded-lg border border-line bg-surface p-5 sm:p-6" aria-labelledby="ve-title">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="ve-title" class="text-base font-semibold text-ink">Variantes</h2>
         <span class="text-xs tabular-nums text-ink-muted">{{ variants().length }} {{ variants().length === 1 ? 'variante' : 'variantes' }}</span>
@@ -51,7 +51,7 @@ const errorMessages = (error: unknown): string[] =>
 
       <ul class="mt-4 space-y-3" aria-label="Variantes del producto">
         @for (variant of variants(); track variant._id) {
-          <li class="rounded-xl border border-line p-3.5" [class.opacity-60]="busy(variant._id)" [class.bg-canvas]="!variant.isActive">
+          <li class="rounded-lg border border-line p-3.5" [class.opacity-60]="busy(variant._id)" [class.bg-canvas]="!variant.isActive">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="min-w-0">
                 <p class="font-medium text-ink">{{ label(variant) }}</p>

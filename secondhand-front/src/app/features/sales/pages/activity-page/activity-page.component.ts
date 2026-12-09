@@ -50,10 +50,16 @@ const PAGE_SIZE = 20;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="container-page max-w-4xl py-6 sm:py-10">
-      <h1 class="page-title">Mi actividad</h1>
-      <p class="mt-2 text-[0.9375rem] text-ink-muted">Tus compras, tus ventas y tus reservas. Cuando una venta se confirma, podéis valoraros durante 72 horas.</p>
+    <div class="container-page max-w-4xl pb-16 pt-8 sm:pt-10">
+      <header class="border-b border-line pb-5">
+        <h1 class="page-title">Mi actividad</h1>
+        <p class="mt-1.5 max-w-prose text-[0.9375rem] text-ink-muted">Tus compras, tus ventas y tus reservas. Cuando una venta se confirma, podéis valoraros durante 72 horas.</p>
+      </header>
 
+      <!-- Avisos, pestañas y lista llegan juntos: si el aviso de preguntas llegara después, empujaría todo (CLS). -->
+      @if (!unansweredChecked()) {
+        <div class="mt-6"><app-skeleton variant="table" [count]="4" label="Cargando tu actividad…" /></div>
+      } @else {
       @if (pending.counts()?.reservationsToAnswer; as count) {
         <a
           [routerLink]="[]"
@@ -101,21 +107,21 @@ const PAGE_SIZE = 20;
         </section>
       }
 
-      <nav class="mt-6 flex gap-1 border-b border-line" aria-label="Compras, ventas o reservas">
+      <nav class="tabs mt-6" aria-label="Compras, ventas o reservas">
         @for (item of tabs; track item.id) {
           <a
             [routerLink]="[]"
             [queryParams]="{ tab: item.id === 'compras' ? null : item.id, vista: null, page: null }"
-            class="-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors"
-            [class]="activeTab() === item.id ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-muted hover:text-ink'"
+            class="tab"
+            [class.is-active]="activeTab() === item.id"
             [attr.aria-current]="activeTab() === item.id ? 'page' : null"
           >
             {{ item.label }}
             @if (item.id === 'compras' && pending.counts()?.salesToConfirm) {
-              <span class="ml-1 rounded-full bg-warning-soft px-1.5 text-xs font-semibold tabular-nums text-warning">{{ pending.counts()?.salesToConfirm }}</span>
+              <span class="rounded-full bg-warning-soft px-1.5 text-xs font-semibold tabular-nums text-warning">{{ pending.counts()?.salesToConfirm }}</span>
             }
             @if (item.id === 'reservas' && reservationsToDo()) {
-              <span class="ml-1 rounded-full bg-reserve-soft px-1.5 text-xs font-semibold tabular-nums text-reserve-strong">{{ reservationsToDo() }}</span>
+              <span class="rounded-full bg-reserve-soft px-1.5 text-xs font-semibold tabular-nums text-reserve-strong">{{ reservationsToDo() }}</span>
             }
           </a>
         }
@@ -159,6 +165,7 @@ const PAGE_SIZE = 20;
           }
         }
       </div>
+      }
     </div>
 
     @if (reviewing(); as sale) {
@@ -214,6 +221,8 @@ export class ActivityPageComponent implements OnChanges, OnDestroy {
   protected readonly busyId = signal<string | null>(null);
   /** Preguntas sin responder en mis anuncios (se piden solo si el aviso dice que hay alguna). */
   protected readonly unanswered = signal<UnansweredQuestion[]>([]);
+  /** Ya se ha preguntado una vez (aunque fallara): hasta entonces la página enseña el esqueleto. */
+  protected readonly unansweredChecked = signal(false);
   /** La venta que se está valorando (abre el diálogo). */
   protected readonly reviewing = signal<Sale | null>(null);
   /** La hora, refrescada cada minuto: las cuentas atrás («Quedan 41 h») de las tarjetas se mantienen al día solas. */
@@ -231,6 +240,8 @@ export class ActivityPageComponent implements OnChanges, OnDestroy {
       this.unanswered.set(await this.questions.mineUnanswered());
     } catch {
       this.unanswered.set([]); // un aviso: si falla, no se enseña
+    } finally {
+      this.unansweredChecked.set(true);
     }
   }
 

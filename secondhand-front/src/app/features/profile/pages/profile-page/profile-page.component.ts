@@ -29,18 +29,20 @@ type FieldName = (typeof FIELD_ORDER)[number];
   imports: [ReactiveFormsModule, AvatarComponent, FormFieldErrorComponent, SkeletonComponent, ErrorStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="container-page max-w-3xl py-6 sm:py-10">
-      <h1 class="page-title">Mi perfil</h1>
-      <p class="mt-2 text-[0.9375rem] text-ink-muted">Lo que verán los demás cuando compren o vendan contigo.</p>
+    <div class="container-page max-w-3xl pb-16 pt-8 sm:pt-10">
+      <header class="border-b border-line pb-5">
+        <h1 class="page-title">Mi perfil</h1>
+        <p class="mt-1.5 max-w-prose text-[0.9375rem] text-ink-muted">Lo que verán los demás cuando compren o vendan contigo.</p>
+      </header>
 
       @if (auth.user(); as user) {
-        <section class="mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:p-6" aria-label="Tu cuenta">
+        <section class="mt-8 flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 sm:flex-row sm:items-center sm:p-6" aria-label="Tu cuenta">
           <app-avatar size="lg" [name]="user.name" [src]="previewUrl()" />
           <div class="min-w-0">
             <p class="truncate text-lg font-semibold text-ink">{{ user.name }}</p>
             <p class="truncate text-sm text-ink-muted">{{ user.email }}</p>
             @if (user.role) {
-              <p class="mt-1 text-sm font-medium text-brand-700">{{ user.role.name }}</p>
+              <p class="mt-1 text-sm font-medium text-ink-muted">{{ user.role.name }}</p>
             }
             <p class="mt-3 text-xs text-ink-muted">Para cambiar el nombre, el email o la contraseña, habla con un administrador.</p>
           </div>
@@ -66,7 +68,7 @@ type FieldName = (typeof FIELD_ORDER)[number];
             </div>
           }
 
-          <section class="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="pp-s-profile">
+          <section class="rounded-lg border border-line bg-surface p-5 sm:p-6" aria-labelledby="pp-s-profile">
             <h2 id="pp-s-profile" class="text-base font-semibold text-ink">Perfil <span class="text-sm font-normal text-ink-muted">(todo opcional)</span></h2>
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
               <div class="sm:col-span-2">
@@ -144,7 +146,7 @@ type FieldName = (typeof FIELD_ORDER)[number];
 
       @if (auth.user()) {
         <!-- Fuera del formulario: no guarda nada del perfil. -->
-        <section class="mt-6 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6" aria-labelledby="pp-s-security">
+        <section class="mt-6 rounded-lg border border-line bg-surface p-5 sm:p-6" aria-labelledby="pp-s-security">
           <h2 id="pp-s-security" class="text-base font-semibold text-ink">Seguridad</h2>
           <p class="mt-2 text-sm text-ink-muted">
             Tu sesión se renueva sola mientras usas la tienda. Si has entrado desde un ordenador que no es tuyo o crees

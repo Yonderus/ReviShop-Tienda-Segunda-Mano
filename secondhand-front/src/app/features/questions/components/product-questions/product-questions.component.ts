@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnChanges, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, OnChanges, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { PendingStore } from '../../../../core/activity/pending.store';
 import { AuthStore } from '../../../../core/auth/auth.store';
@@ -108,7 +108,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
 
               <!-- Responder (el vendedor) -->
               @if (isOpen(q, 'answer')) {
-                <form class="mt-3" (submit)="$event.preventDefault(); answerQuestion(q)" novalidate>
+                <form class="mt-3" (submit)="$event.preventDefault(); answerQuestion(q)" (keydown.escape)="closeForm(q)" novalidate>
                   <div class="flex flex-wrap items-end justify-between gap-2">
                     <label [for]="'answer-' + q._id" class="field-label">Tu respuesta (pública, una sola vez)</label>
                     <!-- La IA propone una respuesta con lo que dice el anuncio; el vendedor la revisa y la publica él -->
@@ -140,14 +140,14 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
                   }
                   <div class="mt-2 flex gap-2">
                     <button type="submit" class="btn btn-primary min-h-9 px-3 text-sm" [disabled]="busy() || formText().trim().length < 2">{{ busy() ? 'Enviando…' : 'Publicar respuesta' }}</button>
-                    <button type="button" class="btn btn-secondary min-h-9 px-3 text-sm" (click)="open.set(null)">Cancelar</button>
+                    <button type="button" class="btn btn-secondary min-h-9 px-3 text-sm" (click)="closeForm(q)">Cancelar</button>
                   </div>
                 </form>
               }
 
               <!-- Denunciar -->
               @if (isOpen(q, 'report')) {
-                <form class="mt-3 rounded-md border border-line bg-canvas p-3" (submit)="$event.preventDefault(); reportQuestion(q)" novalidate>
+                <form class="mt-3 rounded-md border border-line bg-canvas p-3" (submit)="$event.preventDefault(); reportQuestion(q)" (keydown.escape)="closeForm(q)" novalidate>
                   <label [for]="'qreport-' + q._id" class="field-label">¿Por qué la denuncias?</label>
                   <select [id]="'qreport-' + q._id" class="field-control" (change)="reason.set($any($event.target).value)">
                     <option value="" [selected]="!reason()">Elige un motivo</option>
@@ -160,7 +160,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
                   }
                   <div class="mt-2 flex gap-2">
                     <button type="submit" class="btn btn-danger min-h-9 px-3 text-sm" [disabled]="busy() || !reason()">Denunciar</button>
-                    <button type="button" class="btn btn-secondary min-h-9 px-3 text-sm" (click)="open.set(null)">Cancelar</button>
+                    <button type="button" class="btn btn-secondary min-h-9 px-3 text-sm" (click)="closeForm(q)">Cancelar</button>
                   </div>
                 </form>
               }
@@ -169,7 +169,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
               @if (!open() || open()!.id !== q._id) {
                 <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   @if (q.can.answer) {
-                    <button type="button" class="font-semibold text-ink underline underline-offset-4" (click)="openForm(q, 'answer')">Responder</button>
+                    <button type="button" class="font-semibold text-ink underline underline-offset-4" [attr.data-action]="'answer-' + q._id" (click)="openForm(q, 'answer')">Responder</button>
                   }
                   @if (q.can.hide) {
                     <button type="button" class="text-ink-muted hover:text-ink hover:underline" [disabled]="busy()" (click)="toggleHidden(q)">{{ q.hidden ? 'Volver a mostrar' : 'Ocultar' }}</button>
@@ -178,7 +178,7 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
                     <button type="button" class="text-ink-muted hover:text-danger hover:underline" [disabled]="busy()" (click)="remove(q)">Borrar</button>
                   }
                   @if (q.can.report && !reported().has(q._id)) {
-                    <button type="button" class="text-ink-muted hover:text-danger hover:underline" (click)="openForm(q, 'report')">Denunciar</button>
+                    <button type="button" class="text-ink-muted hover:text-danger hover:underline" [attr.data-action]="'report-' + q._id" (click)="openForm(q, 'report')">Denunciar</button>
                   }
                 </div>
               }
@@ -193,6 +193,8 @@ export class ProductQuestionsComponent implements OnChanges {
   private readonly api = inject(QuestionsService);
   private readonly alert = inject(AlertService);
   private readonly pending = inject(PendingStore);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   protected readonly auth = inject(AuthStore);
   protected readonly router = inject(Router);
 
@@ -260,6 +262,19 @@ export class ProductQuestionsComponent implements OnChanges {
     this.formError.set(null);
     this.reason.set('');
     this.open.set({ id: q._id, kind });
+    this.focusAfterRender(kind === 'answer' ? '#answer-' + q._id : '#qreport-' + q._id);
+  }
+
+  /** Cancelar (o Escape) devuelve el foco al botón que abrió el formulario. */
+  protected closeForm(q: Question): void {
+    const kind = this.open()?.kind;
+    this.open.set(null);
+    if (kind) this.focusAfterRender('[data-action="' + kind + '-' + q._id + '"]');
+  }
+
+  /** El botón pulsado desaparece al abrir el formulario: sin esto el foco caería en <body>. */
+  private focusAfterRender(selector: string): void {
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus(), { injector: this.injector });
   }
 
   private replace(updated: Question): void {

@@ -17,7 +17,7 @@ import { primaryImage } from '../../../products/models/product.utils';
   template: `
     <a
       [routerLink]="['/shop', product().slug]"
-      class="flex items-center gap-3 rounded-xl border border-line bg-surface p-2 transition-colors hover:border-brand-200 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+      class="flex items-center gap-3 rounded-lg border border-line bg-surface p-2 transition-colors hover:border-brand-200 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       (click)="opened.emit()"
     >
       <!--

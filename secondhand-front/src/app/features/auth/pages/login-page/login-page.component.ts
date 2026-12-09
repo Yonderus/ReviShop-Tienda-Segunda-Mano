@@ -20,11 +20,8 @@ const isInternalUrl = (url: string | undefined): url is string =>
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="container-page flex justify-center py-12 sm:py-20">
-      <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
-        <span class="inline-flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600" aria-hidden="true">
-          <app-icon name="lock" [size]="24" />
-        </span>
-        <h1 class="page-title mt-4">Iniciar sesión</h1>
+      <div class="w-full max-w-md rounded-lg border border-line bg-surface p-6 sm:p-8">
+        <h1 class="page-title">Iniciar sesión</h1>
         <p class="mt-1 text-sm text-ink-muted">Entra con tu cuenta de Revishop para publicar y gestionar tus anuncios.</p>
 
         @if (serverMessage(); as message) {
@@ -79,7 +76,7 @@ const isInternalUrl = (url: string | undefined): url is string =>
         </form>
 
         <p class="mt-6 text-center text-sm text-ink-muted">
-          <a routerLink="/" class="font-medium text-brand-700 hover:underline">Seguir sin iniciar sesión</a>
+          <a routerLink="/" class="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">Seguir sin iniciar sesión</a>
         </p>
       </div>
     </section>

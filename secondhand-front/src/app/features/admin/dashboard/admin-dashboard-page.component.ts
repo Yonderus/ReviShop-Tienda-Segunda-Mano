@@ -79,6 +79,8 @@ export class AdminDashboardPageComponent implements OnInit {
 
   /** Denuncias abiertas (0 si no se pudieron pedir: es un aviso, no algo que tenga que fallar delante del admin). */
   protected readonly openReports = signal(0);
+  /** Ya se sabe cuántas hay: el resumen no se pinta antes, para que el aviso no empuje lo de debajo al llegar (CLS). */
+  protected readonly reportsChecked = signal(false);
 
   ngOnInit(): void {
     void this.store.loadCollections();
@@ -95,6 +97,8 @@ export class AdminDashboardPageComponent implements OnInit {
       this.openReports.set((await this.moderation.counts()).open);
     } catch {
       this.openReports.set(0);
+    } finally {
+      this.reportsChecked.set(true);
     }
   }
 }

@@ -88,9 +88,21 @@ export const orderRepository = {
     return OrderItem.updateOne({ _id: itemId }, { $set: { saleId } }, { session });
   },
 
-  /** Los pendientes de pago ya vencidos (para la caducidad, CP4), los más antiguos primero. */
-  findOverdue(now, limit = 50) {
-    return Order.find({ status: ORDER_STATE.PENDING_PAYMENT, expiresAt: { $lt: now } }).sort({ expiresAt: 1 }).limit(limit).lean();
+  /**
+   * Los pendientes de pago ya vencidos, los más antiguos primero: todos (la caducidad periódica, CP4), los de un
+   * comprador (`buyerId`) o los que retienen alguna de `variantIds` (caducidad perezosa antes de usarlas).
+   */
+  async findOverdue(now, { buyerId, variantIds } = {}, limit = 50) {
+    const filter = { status: ORDER_STATE.PENDING_PAYMENT, expiresAt: { $lt: now }, ...(buyerId && { buyerId }) };
+    if (variantIds) {
+      filter._id = { $in: await OrderItem.distinct("orderId", { variantId: { $in: variantIds }, orderStatus: ORDER_STATE.PENDING_PAYMENT }) };
+    }
+    return Order.find(filter).sort({ expiresAt: 1 }).limit(limit).lean();
+  },
+
+  /** ¿Es `userId` vendedor de algún artículo del pedido? */
+  isSellerOf(orderId, userId) {
+    return OrderItem.exists({ orderId, sellerId: userId });
   },
 
   /** ¿Alguna de estas variantes está en un pedido vivo? (integridad: no se borra lo que se está comprando). */

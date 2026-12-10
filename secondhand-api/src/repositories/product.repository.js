@@ -99,6 +99,11 @@ export const productRepository = {
     return Product.findOne({ slug }).setOptions(WITH_DELETED).lean();
   },
 
+  /** El vendedor de cada producto (también los eliminados): el checkout lo necesita antes de leer el catálogo. */
+  findSellersOf(ids) {
+    return Product.find({ _id: { $in: ids } }).setOptions(WITH_DELETED).select("sellerId").lean();
+  },
+
   create(data) {
     return Product.create(data);
   },

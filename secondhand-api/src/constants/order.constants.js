@@ -34,3 +34,34 @@ export const ORDER_CLOSE_REASONS = Object.freeze(Object.values(ORDER_CLOSE_REASO
 
 /** Número legible del pedido: RV-2026-000123 (el contador es por año). */
 export const ORDER_NUMBER_PREFIX = "RV";
+
+/** Como mucho, los artículos de un carrito lleno en un pedido. */
+export const CHECKOUT_MAX_ITEMS = 50;
+
+/** «Comprar ya», por usuario: cada intento retiene artículos de otros vendedores. */
+export const CHECKOUT_RATE_LIMIT = Object.freeze({ WINDOW_MS: 60 * 60 * 1000, PER_USER: 20 });
+
+export const ORDER_PAGE = Object.freeze({ DEFAULT_LIMIT: 20, MAX_LIMIT: 50 });
+
+/** Lo que se enseña al comprador por cada motivo de cierre. */
+export const ORDER_CLOSE_REASON_LABELS = Object.freeze({
+  [ORDER_CLOSE_REASON.BUYER_CANCELLED]: "Lo cancelaste antes de pagar",
+  [ORDER_CLOSE_REASON.EXPIRED]: "Se acabó el tiempo para pagar",
+  [ORDER_CLOSE_REASON.LATE_PAYMENT_UNAVAILABLE]: "El pago llegó cuando el artículo ya no estaba disponible: te hemos devuelto el dinero",
+  [ORDER_CLOSE_REASON.ADMIN_REFUND]: "Reembolsado por Revishop",
+});
+
+export const ORDER_MESSAGES = Object.freeze({
+  NOT_FOUND: "Pedido no encontrado",
+  NOTHING_TO_BUY: "No hay nada disponible que comprar en tu carrito",
+  NOT_IN_CART: "Ese artículo no está en tu carrito",
+  ITEM_UNAVAILABLE: "«{title}» ya no está disponible: {reason}",
+  ITEM_TAKEN: "«{title}» lo acaba de comprar o reservar otra persona",
+  OFFER_NOT_FOUND: "Oferta no encontrada",
+  OFFER_NOT_PAYABLE: "Esa oferta no se puede pagar: no está aceptada o ya ha caducado",
+  OFFER_ALREADY_ORDERED: "Ya tienes un pedido pendiente de pago para esa oferta",
+  NOT_CANCELLABLE: "Solo se puede cancelar un pedido pendiente de pago",
+  TOO_MANY: "Has intentado comprar demasiadas veces. Espera un poco",
+  VARIANT_IN_CHECKOUT: "Alguien está pagando este artículo ahora mismo: no se puede cambiar ni vender por otro camino",
+  VARIANT_IN_OFFER: "Este artículo está reservado por una oferta aceptada: no se puede cambiar ni vender por otro camino",
+});

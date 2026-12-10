@@ -40,6 +40,7 @@ export const swaggerSpec = swaggerJSDoc({
       { name: "Valoraciones", description: "Valoraciones ciegas entre comprador y vendedor (72 h, sin edición), respuesta, denuncias y perfil público" },
       { name: "Carrito", description: "Mi carrito (solo con sesión): disponibilidad y precio recalculados al leerlo, totales generales y por vendedor" },
       { name: "Reservas", description: "Lo que se pide desde el carrito, una por vendedor: aceptar retiene las variantes y «Marcar como vendida» crea las ventas" },
+      { name: "Pedidos", description: "«Comprar ya»: el pedido retiene los artículos durante el plazo de pago (t_reserva), en una transacción" },
     ],
     components: {
       securitySchemes: {

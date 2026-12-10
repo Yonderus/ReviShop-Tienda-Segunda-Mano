@@ -2,6 +2,7 @@ import { RESERVATION_CLOSE_REASON, RESERVATION_MESSAGES, RESERVATION_STATE } fro
 import { productVariantRepository } from "../repositories/productVariant.repository.js";
 import { reservationRepository } from "../repositories/reservation.repository.js";
 import { ConflictError } from "../utils/AppError.js";
+import { assertVariantNotHeld } from "./orderHold.service.js";
 import { recalculateProductsStatus } from "./productStatus.service.js";
 
 /*
@@ -90,4 +91,6 @@ export async function cancelLiveReservations(filter, reason, now = new Date()) {
 export async function assertNoAcceptedReservation(variantId) {
   await expireOverdueReservations({ "items.variantId": variantId });
   if (await reservationRepository.findAcceptedByVariant(variantId)) throw new ConflictError(RESERVATION_MESSAGES.VARIANT_RESERVED);
+  // Lo mismo si la retiene un pedido que se está pagando o una oferta aceptada (CP2).
+  await assertVariantNotHeld(variantId);
 }

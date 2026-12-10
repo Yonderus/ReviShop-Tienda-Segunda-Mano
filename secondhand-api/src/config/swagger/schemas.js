@@ -1,6 +1,8 @@
 import { UNAVAILABLE_REASONS } from "../../constants/cart.constants.js";
 import { CATEGORY_STATUSES } from "../../constants/category.constants.js";
 import { IMAGE_KINDS } from "../../constants/image.constants.js";
+import { ORDER_CLOSE_REASONS, ORDER_STATES } from "../../constants/order.constants.js";
+import { PAYMENT_STATES } from "../../constants/payment.constants.js";
 import { PRODUCT_CONDITIONS, SALE_STATUSES } from "../../constants/product.constants.js";
 import { RESERVATION_CLOSE_REASONS, RESERVATION_STATES } from "../../constants/reservation.constants.js";
 import { SALE_CLOSE_REASONS, SALE_ROLES, SALE_STATES } from "../../constants/sale.constants.js";
@@ -583,6 +585,77 @@ export const schemas = {
       reservations: { type: "array", items: { $ref: "#/components/schemas/Reservation" } },
       cart: { $ref: "#/components/schemas/Cart" },
     },
+  }),
+  OrderCheckoutInput: {
+    type: "object",
+    description: "Sin cuerpo: todo lo disponible del carrito. `items` y `offerId` no van juntos",
+    properties: {
+      items: { type: "array", items: objectId, maxItems: 50, description: "IDs de variantes de tu carrito" },
+      offerId: { ...objectId, description: "Pagar una oferta aceptada (al precio de la oferta)" },
+    },
+  },
+  Order: {
+    type: "object",
+    description: "Un pedido visto por su comprador o un admin (entero) o por un vendedor (solo sus artículos)",
+    properties: {
+      _id: objectId,
+      number: { type: "string", example: "RV-2026-000123" },
+      status: { type: "string", enum: ORDER_STATES },
+      role: { type: "string", enum: ["buyer", "seller", "admin"] },
+      buyer: { $ref: "#/components/schemas/ReservationParty" },
+      items: {
+        type: "array",
+        items: {
+          type: "object",
+          description: "La foto del anuncio de cuando se compró",
+          properties: {
+            _id: objectId,
+            variantId: objectId,
+            productId: objectId,
+            unitPrice: { type: "number", example: 85 },
+            quantity: { type: "integer", example: 1 },
+            title: { type: "string" },
+            slug: { type: "string" },
+            variantLabel: { type: "string", nullable: true },
+            price: { type: "number", example: 85 },
+            imageUrl: { type: "string", nullable: true },
+            seller: { $ref: "#/components/schemas/ReservationParty" },
+            saleId: { ...objectId, nullable: true },
+          },
+        },
+      },
+      subtotal: { type: "number", example: 85 },
+      total: { type: "number", example: 85 },
+      currency: { type: "string", example: "eur" },
+      totalItems: { type: "integer", example: 1 },
+      offerId: { ...objectId, nullable: true },
+      createdAt: { type: "string", format: "date-time" },
+      expiresAt: { type: "string", format: "date-time", description: "Hasta cuándo se puede pagar (t_reserva)" },
+      secondsLeft: { type: "integer", description: "Para la cuenta atrás; 0 si ya no está pendiente", example: 873 },
+      paidAt: nullableDate,
+      closedAt: nullableDate,
+      closeReason: { type: "string", nullable: true, enum: [...ORDER_CLOSE_REASONS, null] },
+      closeReasonText: { type: "string", nullable: true, example: "Se acabó el tiempo para pagar" },
+      payment: {
+        type: "object",
+        nullable: true,
+        description: "Solo para el comprador y un admin",
+        properties: { status: { type: "string", enum: PAYMENT_STATES }, paidAt: nullableDate, lastError: { type: "string", nullable: true } },
+      },
+      can: { type: "object", properties: { pay: { type: "boolean" }, cancel: { type: "boolean" } } },
+    },
+  },
+  OrderResponse: success({ $ref: "#/components/schemas/Order" }),
+  OrderPageResponse: success({
+    type: "object",
+    properties: {
+      items: { type: "array", items: { $ref: "#/components/schemas/Order" } },
+      pagination: { $ref: "#/components/schemas/Pagination" },
+    },
+  }),
+  OrderCheckoutResponse: success({
+    type: "object",
+    properties: { order: { $ref: "#/components/schemas/Order" }, cart: { $ref: "#/components/schemas/Cart" } },
   }),
   SaleInput: {
     type: "object",

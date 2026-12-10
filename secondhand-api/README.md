@@ -440,6 +440,10 @@ Todo con sesión (sin login no hay carrito). Cada respuesta del carrito es el ca
 | 👤 | `POST` | `/api/reservations/:id/accept` · `/reject` | El vendedor, en una pendiente. Aceptar **retiene** las variantes y rechaza las demás solicitudes de ellas |
 | 👤 | `POST` | `/api/reservations/:id/complete` | «Marcar como vendida»: una **venta** (V1) por artículo, que confirma el comprador |
 | 👤 | `POST` | `/api/reservations/:id/cancel` | El comprador, mientras esté viva; el vendedor, la aceptada («anular») |
+| 🔑 | `POST` | `/api/checkout` | **Comprar ya** · `Idempotency-Key` obligatoria. `{ items? }` (de tu carrito; sin cuerpo, todo lo disponible) o `{ offerId }`. En **una transacción**: retiene los artículos, crea el pedido `pending_payment` y su pago · 20/h |
+| 🔑 | `GET` | `/api/orders/mine?status=` | Mis pedidos, con `secondsLeft` (cuenta atrás) y `can` |
+| 🔑 | `GET` | `/api/orders/:id` | El comprador y un admin, entero; el vendedor de alguno de sus artículos, solo lo suyo |
+| 👤 | `POST` | `/api/orders/:id/cancel` | El comprador, mientras esté pendiente de pago: suelta lo retenido |
 
 </details>
 
@@ -563,6 +567,28 @@ flowchart LR
 | 🙅 **Pedir no bloquea** | Varios pueden pedir lo mismo. Al **aceptar**, las variantes pasan a `reservado` con una operación atómica (todas o ninguna) y las demás solicitudes se rechazan solas |
 | ⏰ **Caducidad perezosa** | 48 h para contestar y 7 días de reserva. Se marcan al leer, como las ventas: sin cron |
 | 🔗 **Integridad** | Una variante retenida no se cambia a mano ni se vende por email; retirar o borrar el anuncio, o suspender a una de las partes, cancela sus reservas y libera las variantes |
+
+### 💳 Comprar ya (pedidos)
+
+`POST /api/checkout` convierte lo que eliges en un **pedido pendiente de pago** que retiene los artículos durante
+`CHECKOUT_HOLD_MINUTES` (t_reserva). El cobro con Stripe llega en la fase siguiente.
+
+```mermaid
+flowchart LR
+    C["🛒 carrito · oferta aceptada"] -->|"POST /checkout<br/>(una transacción)"| P["⏳ pending_payment<br/>artículos retenidos 15 min"]
+    P -->|"pagar (Stripe)"| OK["✅ paid → ventas"]
+    P -->|"cancel"| X["✖ cancelled"]
+    P -->|"vence el plazo"| E["⌛ expired"]
+```
+
+| | Cómo |
+|---|---|
+| 🔒 **Retención atómica** | Cada variante pasa a `reservado` con un `findOneAndUpdate({ status: "disponible" })` y queda marcada con quién la retiene (`holdKind`, `holdRef`, `holdUntil`). Sin «leer, validar y guardar» |
+| 🧾 **Todo o nada** | Retener, crear el pedido, sus artículos y el pago y quitar lo comprado del carrito van en **una transacción** (`runInTransaction`, con reintentos). Si un artículo ya no se puede retener, no se queda nada a medias: 409 diciendo cuál |
+| 👆 **Doble clic** | `Idempotency-Key` obligatoria: la misma clave devuelve el mismo pedido. Debajo, el índice único de variantes en pedidos vivos |
+| 💶 **Importes** | Los calcula la API (precio del anuncio o de la oferta) y son inmutables |
+| ⏰ **Caducidad** | Perezosa: al leer el carrito o los pedidos, y antes de retener, los vencidos pasan a `expired` y sueltan lo suyo. Una oferta en plazo recupera su artículo |
+| 🔗 **Integridad** | Lo que se está pagando no se cambia a mano ni se vende por otro camino (409) |
 
 ---
 

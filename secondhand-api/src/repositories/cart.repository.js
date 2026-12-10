@@ -70,6 +70,12 @@ export const cartRepository = {
     return deletedCount;
   },
 
+  /** Al comprar: quita del carrito esas variantes (dentro de la transacción del checkout). */
+  async deleteItemsByVariants(cartId, variantIds, session = null) {
+    const { deletedCount } = await CartItem.deleteMany({ cartId, variantId: { $in: variantIds } }, { session });
+    return deletedCount;
+  },
+
   async clear(cartId) {
     const { deletedCount } = await CartItem.deleteMany({ cartId });
     return deletedCount;
@@ -84,10 +90,10 @@ export const cartRepository = {
    * (`expectedVersion`; sin ella no se comprueba) y no está bloqueado por otro (o el bloqueo es de `lockId` o ya caducó).
    * Todo en una operación: si dos peticiones con la misma versión llegan a la vez, solo una la sube. true si la ha subido.
    */
-  async advanceVersion(cartId, { expectedVersion, lockId = null, now = new Date() } = {}) {
+  async advanceVersion(cartId, { expectedVersion, lockId = null, now = new Date(), session = null } = {}) {
     const notLocked = [{ lockedUntil: null }, { lockedUntil: { $lte: now } }, ...(lockId ? [{ lockId }] : [])];
     const filter = { _id: cartId, $or: notLocked, ...(expectedVersion !== undefined && { version: expectedVersion }) };
-    const { modifiedCount } = await Cart.updateOne(filter, { $inc: { version: 1 }, $currentDate: { updatedAt: true } });
+    const { modifiedCount } = await Cart.updateOne(filter, { $inc: { version: 1 }, $currentDate: { updatedAt: true } }, { session });
     return modifiedCount === 1;
   },
 

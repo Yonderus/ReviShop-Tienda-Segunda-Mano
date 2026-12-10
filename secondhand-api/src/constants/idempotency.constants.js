@@ -13,6 +13,7 @@ export const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9_-]{8,100}$/;
 export const IDEMPOTENCY_STATE = Object.freeze({ PROCESSING: "processing", DONE: "done" });
 
 export const IDEMPOTENCY_MESSAGES = Object.freeze({
+  REQUIRED: "Falta la cabecera Idempotency-Key: una clave nueva (p. ej. un UUID) por cada intento",
   BAD_KEY: "Idempotency-Key debe tener entre 8 y 100 caracteres (letras, números, - o _)",
   IN_PROGRESS: "Esa petición aún se está procesando. Espera un momento",
   REUSED: "Esa Idempotency-Key ya se usó con otra petición distinta",

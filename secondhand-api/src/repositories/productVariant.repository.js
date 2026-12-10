@@ -1,3 +1,4 @@
+import { HOLD_KIND } from "../constants/product.constants.js";
 import { ProductVariant } from "../models/productVariant.model.js";
 import { uniqueSlug } from "../utils/slugify.js";
 
@@ -39,9 +40,37 @@ export const productVariantRepository = {
     return modifiedCount === 1;
   },
 
-  /** Reservas: devuelve a `disponible` las que sigan `reservado` (al anular, caducar o deshacer una reserva). */
+  /**
+   * Reservas: devuelve a `disponible` las que sigan `reservado` (al anular, caducar o deshacer una reserva). Nunca las
+   * que retiene un pedido o una oferta (`holdKind`): esas solo las suelta quien las retiene.
+   */
   releaseHeld(ids) {
-    return ProductVariant.updateMany({ _id: { $in: ids }, status: "reservado" }, { status: "disponible" });
+    return ProductVariant.updateMany({ _id: { $in: ids }, status: "reservado", holdKind: null }, { status: "disponible" });
+  },
+
+  /**
+   * ⭐ Checkout (pizarra ①): retiene una variante para un pedido en UNA operación atómica, sin «leer, validar y
+   * guardar». Solo si sigue `disponible` y activa o, si se paga una oferta, si la retiene esa oferta. Dos compras a la
+   * vez de la misma: una la consigue y la otra recibe null (o, dentro de transacciones, un WriteConflict que se
+   * reintenta y entonces recibe null). Devuelve la variante retenida o null.
+   */
+  holdForOrder(id, { orderId, until, offerId = null }, session = null) {
+    const from = offerId ? { status: "reservado", holdKind: HOLD_KIND.OFFER, holdRef: offerId } : { status: "disponible", holdKind: null };
+    return ProductVariant.findOneAndUpdate(
+      { _id: id, isActive: true, ...from },
+      { $set: { status: "reservado", holdKind: HOLD_KIND.CHECKOUT, holdRef: orderId, holdUntil: until } },
+      { new: true, session },
+    ).lean();
+  },
+
+  /** Pasa lo que retiene `holdRef` (y solo eso) a otro dueño o lo suelta. Cuántas ha cambiado. */
+  async moveHold(holdRef, set, session = null) {
+    const { modifiedCount } = await ProductVariant.updateMany({ holdRef, status: "reservado" }, { $set: set }, { session }).setOptions(WITH_DELETED);
+    return modifiedCount;
+  },
+
+  findHoldsOf(holdRef, session = null) {
+    return ProductVariant.find({ holdRef }).setOptions(WITH_DELETED).session(session).lean();
   },
 
   /** Varias a la vez, también las eliminadas (para saber de qué productos son). */

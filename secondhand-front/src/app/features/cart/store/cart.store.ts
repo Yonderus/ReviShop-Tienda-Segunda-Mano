@@ -70,11 +70,25 @@ export class CartStore {
     return (this.inFlight = this.fetch().finally(() => (this.inFlight = null)));
   }
 
-  /** Añade una variante. Los errores (ya está, vendido, es tuyo…) los pinta quien lo llama; si el carrito cambió, se recarga. */
+  /**
+   * Añade una variante. Los errores (ya está, vendido, es tuyo…) los pinta quien lo llama; si el carrito cambió, se recarga.
+   * Un 412 aquí solo dice que la versión que conocíamos estaba vieja (el carrito cambió en otra pestaña): añadir no pisa
+   * nada de lo que hubiera, así que se recarga y se reintenta una vez sin molestar al usuario.
+   */
   async add(variantId: string, quantity = 1): Promise<void> {
     try {
       this.save(await this.service.add(variantId, quantity, this.version()));
     } catch (error) {
+      if (error instanceof ApiError && error.status === 412) {
+        await this.load(true);
+        try {
+          this.save(await this.service.add(variantId, quantity, this.version()));
+          return;
+        } catch (retryError) {
+          await this.recoverFrom(retryError);
+          throw toApiError(retryError);
+        }
+      }
       await this.recoverFrom(error);
       throw toApiError(error);
     }

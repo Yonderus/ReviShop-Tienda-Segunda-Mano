@@ -300,7 +300,7 @@ Cada módulo (reservas, pagos, favoritos…) va en `features/<nombre>/` con sus 
 ## 🎨 Diseño
 
 Dirección **«Informe de estado»**: Revishop se lee como la ficha técnica de un objeto de segunda mano. Fondo claro y
-neutro, un verde muy oscuro para el marco (cabecera, panel), texto casi negro y **las fotos mandan**. Un **azul
+neutro, un azul marino muy oscuro para el marco (cabecera, panel), texto casi negro y **las fotos mandan**. Un **azul
 eléctrico** marca lo que se pulsa y lo elegido; el resto del color se reserva para lo que significa algo: el estado
 de venta, la condición y los avisos.
 
@@ -320,13 +320,13 @@ se puede colar un color fuera del sistema.
 
 | Token | Valor | Uso |
 |---|---|---|
-| `brand-900` | `#27332E` | Marco: cabecera, pie del panel, barra lateral |
-| `brand-50…800` | verdes grisáceos | Hover y textos del marco |
+| `brand-900` | `#0F1B3D` | Marco: cabecera, portada, barra lateral del panel |
+| `brand-50…800` | azules marino | Hover y textos del marco |
 | `accent` | `#2563EB` | **Acento**: botón principal, «Publicar», pestaña y página activas, opciones elegidas, casillas (5,2:1 con blanco) |
 | `focus` | `#3B82F6` | Contorno de foco: ≥ 3:1 sobre el fondo claro y sobre la cabecera oscura |
-| `ink` / `ink-muted` | `#1D2321` / `#5A635F` | Texto principal y secundario (14,6:1 y 5,7:1 sobre `canvas`) |
-| `canvas` / `surface` | `#F4F5F3` / `#FFFFFF` | Fondo de página / tarjetas y campos |
-| `line` / `line-strong` | `#D5D9D6` / `#858F8A` | Filetes / bordes de controles (3,3:1, WCAG 1.4.11) |
+| `ink` / `ink-muted` | `#0F172A` / `#475569` | Texto principal y secundario (16,6:1 y 7,1:1 sobre `canvas`) |
+| `canvas` / `surface` | `#F5F7FA` / `#FFFFFF` | Fondo de página / tarjetas y campos |
+| `line` / `line-strong` | `#D6DCE6` / `#808B9E` | Filetes / bordes de controles (3,4:1, WCAG 1.4.11) |
 | `success` · `warning` · `danger` · `neutral` | + `-soft` y `-line` | Disponible · avisos · errores · vendido |
 | `reserve` | `#6D28D9` | **Solo** reservas, en violeta para no confundirse con el acento |
 | `star` | `#B7791F` | Estrellas de las valoraciones |

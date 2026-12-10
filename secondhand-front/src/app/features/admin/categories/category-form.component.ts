@@ -153,12 +153,12 @@ const STATUS_HINTS: Record<CategoryStatus, string> = {
               @for (s of statuses; track s; let i = $index) {
                 <label
                   class="relative flex min-h-12 cursor-pointer flex-col gap-0.5 rounded-md border bg-surface px-3.5 py-3 transition-colors duration-fast"
-                  [ngClass]="f.status.value === s ? 'border-ink ring-1 ring-ink' : 'border-line-strong hover:border-ink-muted'"
+                  [ngClass]="f.status.value === s ? 'border-accent ring-1 ring-accent' : 'border-line-strong hover:border-ink-muted'"
                 >
                   <input [id]="'cf-status-' + i" type="radio" formControlName="status" [value]="s" class="peer sr-only" />
                   <span class="text-sm font-semibold text-ink">{{ statusLabels[s] }}</span>
                   <span class="text-xs text-ink-muted">{{ statusHints[s] }}</span>
-                  <span class="pointer-events-none absolute inset-0 rounded-md peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-400"></span>
+                  <span class="pointer-events-none absolute inset-0 rounded-md peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus"></span>
                 </label>
               }
             </div>

@@ -164,7 +164,7 @@ const LISTINGS_PREVIEW = 8;
           <div class="mb-6 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
             <h2 id="listings-title" class="text-xl font-semibold text-ink">Sus anuncios</h2>
             @if (listingsTotal() > listings().length) {
-              <a routerLink="/shop" [queryParams]="{ seller: p.slug }" class="tap text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">Ver los {{ listingsTotal() }} en la tienda</a>
+              <a routerLink="/shop" [queryParams]="{ seller: p.slug }" class="tap text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">Ver los {{ listingsTotal() }} en la tienda</a>
             }
           </div>
           @if (listings().length) {

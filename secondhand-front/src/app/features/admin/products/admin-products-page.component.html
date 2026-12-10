@@ -82,7 +82,7 @@
                   <a
                     [routerLink]="['/admin/products', product.slug, 'edit']"
                     fragment="variantes"
-                    class="tap mt-1 block whitespace-nowrap text-xs font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                    class="tap mt-1 block whitespace-nowrap text-xs font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent"
                     [attr.aria-label]="'Gestionar las variantes de ' + product.title"
                   >Gestionar variantes</a>
                 }
@@ -153,7 +153,7 @@
             @if (product.variantsCount > 1) {
               <p class="field-hint">
                 Se gestiona por variante:
-                <a [routerLink]="['/admin/products', product.slug, 'edit']" fragment="variantes" class="tap font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">gestionar variantes</a>.
+                <a [routerLink]="['/admin/products', product.slug, 'edit']" fragment="variantes" class="tap font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">gestionar variantes</a>.
               </p>
             }
           </div>

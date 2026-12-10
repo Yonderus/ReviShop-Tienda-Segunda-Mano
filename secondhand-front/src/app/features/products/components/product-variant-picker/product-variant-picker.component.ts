@@ -15,7 +15,7 @@ import { variantLabel } from '../../models/product.utils';
   // de Tailwind (`has-[:focus-visible]`) porque el build de los estilos globales vacía ese `:has()`.
   styles: `
     label:has(:focus-visible) {
-      outline: 2px solid rgb(var(--color-brand-400));
+      outline: 2px solid rgb(var(--color-focus));
       outline-offset: 2px;
     }
   `,

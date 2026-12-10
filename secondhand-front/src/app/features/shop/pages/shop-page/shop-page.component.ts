@@ -81,7 +81,8 @@ const LIST_KEYS: readonly string[] = ['category', 'seller', 'location', 'conditi
         }
       </div>
 
-      <aside class="lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
+      <!-- Sticky con la altura de la ventana y scroll propio: los filtros de abajo se alcanzan sin llegar al final de la página -->
+      <aside class="lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:-mx-1 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:pb-4">
         <app-filter-panel [groups]="groups()" [selected]="selected()" [price]="price()" (toggle)="toggle($event)" (priceChange)="changePrice($event)" (clear)="clearFilters()" />
       </aside>
 

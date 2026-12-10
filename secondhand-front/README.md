@@ -300,8 +300,9 @@ Cada módulo (reservas, pagos, favoritos…) va en `features/<nombre>/` con sus 
 ## 🎨 Diseño
 
 Dirección **«Informe de estado»**: Revishop se lee como la ficha técnica de un objeto de segunda mano. Fondo claro y
-neutro, un verde muy oscuro para el marco (cabecera, panel), texto casi negro y **las fotos mandan**. El color se
-reserva para lo que significa algo: el estado de venta, la condición y los avisos.
+neutro, un verde muy oscuro para el marco (cabecera, panel), texto casi negro y **las fotos mandan**. Un **azul
+eléctrico** marca lo que se pulsa y lo elegido; el resto del color se reserva para lo que significa algo: el estado
+de venta, la condición y los avisos.
 
 | Tienda (escritorio) | Ficha (móvil) | Mi actividad |
 |---|---|---|
@@ -320,12 +321,14 @@ se puede colar un color fuera del sistema.
 | Token | Valor | Uso |
 |---|---|---|
 | `brand-900` | `#27332E` | Marco: cabecera, pie del panel, barra lateral |
-| `brand-50…800` | verdes grisáceos | Hover del marco, foco (`brand-400`) |
+| `brand-50…800` | verdes grisáceos | Hover y textos del marco |
+| `accent` | `#2563EB` | **Acento**: botón principal, «Publicar», pestaña y página activas, opciones elegidas, casillas (5,2:1 con blanco) |
+| `focus` | `#3B82F6` | Contorno de foco: ≥ 3:1 sobre el fondo claro y sobre la cabecera oscura |
 | `ink` / `ink-muted` | `#1D2321` / `#5A635F` | Texto principal y secundario (14,6:1 y 5,7:1 sobre `canvas`) |
 | `canvas` / `surface` | `#F4F5F3` / `#FFFFFF` | Fondo de página / tarjetas y campos |
 | `line` / `line-strong` | `#D5D9D6` / `#858F8A` | Filetes / bordes de controles (3,3:1, WCAG 1.4.11) |
 | `success` · `warning` · `danger` · `neutral` | + `-soft` y `-line` | Disponible · avisos · errores · vendido |
-| `reserve` | `#3550D4` | **Solo** reservas: es el único azul de la web |
+| `reserve` | `#6D28D9` | **Solo** reservas, en violeta para no confundirse con el acento |
 | `star` | `#B7791F` | Estrellas de las valoraciones |
 
 Todos los pares texto/fondo de los estados cumplen **AA** (≥ 5,28:1).
@@ -358,8 +361,8 @@ Clases en `@layer components` (`src/styles.scss`) y piezas en `src/app/shared/ui
 - **Fotos con proporción fija 4:5** y `object-fit: cover`, con el hueco reservado antes de que lleguen: la página no
   salta (CLS ≈ 0 en todas las pantallas). Sin foto, un marcador con el nombre del producto, no un icono roto.
 - **Sin decoración que no informe:** nada de etiquetas en mayúsculas, bordes laterales de color ni iconos en cajas.
-  Lo elegido se marca con borde de tinta; los enlaces, con subrayado.
-- **Accesible por defecto:** foco visible (contorno `brand-400`) en todo lo enfocable; los diálogos y formularios en
+  Lo elegido se marca con borde azul; los enlaces, con subrayado.
+- **Accesible por defecto:** foco visible (contorno `focus`) en todo lo enfocable; los diálogos y formularios en
   línea meten el foco dentro y lo devuelven al cerrar (también con Escape); controles de **44 px** en móvil;
   `prefers-reduced-motion` corta transiciones, animaciones y desplazamientos suaves. Lighthouse: accesibilidad 100.
 - **Fuentes con `display=swap`** y una cara de respaldo (Arial ajustada con `size-adjust` y métricas) para que el

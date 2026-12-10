@@ -115,7 +115,7 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
       @if (!replying() && !reporting() && (canReplyNow() || (canReport() && !reported()))) {
         <div class="mt-3 flex gap-3 text-sm">
           @if (canReplyNow()) {
-            <button type="button" class="tap font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink" data-action="reply" (click)="openReply()">Responder</button>
+            <button type="button" class="tap font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent" data-action="reply" (click)="openReply()">Responder</button>
           }
           @if (canReport() && !reported()) {
             <button type="button" class="tap text-ink-muted hover:text-danger hover:underline" data-action="report" (click)="openReport()">Denunciar</button>

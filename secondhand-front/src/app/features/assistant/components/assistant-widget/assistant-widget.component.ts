@@ -117,7 +117,7 @@ import { AssistantProductCardComponent } from '../assistant-product-card/assista
                     <a
                       routerLink="/shop"
                       [queryParams]="shopParams(query)"
-                      class="inline-flex min-h-11 sm:min-h-9 items-center gap-1 text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                      class="inline-flex min-h-11 sm:min-h-9 items-center gap-1 text-sm font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent"
                       (click)="closeOnSmallScreens()"
                     >
                       Ver todos en la tienda <app-icon name="chevronRight" [size]="16" />

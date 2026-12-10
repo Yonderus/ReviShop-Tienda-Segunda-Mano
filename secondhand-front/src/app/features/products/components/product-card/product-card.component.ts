@@ -45,7 +45,7 @@ import { ProductImageComponent } from '../product-image/product-image.component'
           }{{ price().amount | price }}
         </p>
         <h3 class="line-clamp-2 text-[0.9375rem] font-medium leading-snug text-ink">
-          <a [routerLink]="link()" class="outline-none after:absolute after:inset-0 after:rounded after:content-[''] focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-brand-400">
+          <a [routerLink]="link()" class="outline-none after:absolute after:inset-0 after:rounded after:content-[''] focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-focus">
             {{ product().title }}
           </a>
         </h3>

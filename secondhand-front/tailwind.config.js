@@ -21,6 +21,8 @@ module.exports = {
       canvas: token('canvas'),
       surface: token('surface'),
       /** Solo la reserva: botón, plazo, avisos de reserva. Un color, un trabajo. */
+      accent: { DEFAULT: token('accent'), strong: token('accent-strong'), soft: token('accent-soft'), line: token('accent-line') },
+      focus: token('focus'),
       reserve: { DEFAULT: token('reserve'), strong: token('reserve-strong'), soft: token('reserve-soft'), line: token('reserve-line') },
       success: { DEFAULT: token('success'), soft: token('success-soft'), line: token('success-line') },
       warning: { DEFAULT: token('warning'), soft: token('warning-soft'), line: token('warning-line') },

@@ -85,7 +85,7 @@ const PAGE_SIZE = 20;
                 <div>
                   <p class="text-xs text-ink-muted">{{ r.role === 'buyer' ? 'Pedida a' : 'Te la pide' }}</p>
                   @if (other(r).slug) {
-                    <a [routerLink]="['/sellers', other(r).slug]" class="tap font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ other(r).name }}</a>
+                    <a [routerLink]="['/sellers', other(r).slug]" class="tap font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">{{ other(r).name }}</a>
                   } @else {
                     <span class="font-semibold text-ink">{{ other(r).name }}</span>
                   }

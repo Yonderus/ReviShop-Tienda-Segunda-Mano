@@ -42,8 +42,10 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
         </p>
       }
 
-      <!-- Preguntar -->
-      @if (!auth.isAuthenticated()) {
+      <!-- Preguntar (un artículo vendido ya no admite preguntas nuevas; la API respondería 409) -->
+      @if (sold()) {
+        <p class="mt-3 text-sm text-ink-muted">Este artículo ya se ha vendido, así que no admite preguntas nuevas.</p>
+      } @else if (!auth.isAuthenticated()) {
         <p class="mt-3 text-sm text-ink-muted">
           <a routerLink="/login" [queryParams]="{ returnUrl: router.url }" class="tap font-semibold text-ink underline underline-offset-4">Inicia sesión</a>
           para preguntar al vendedor.
@@ -79,7 +81,9 @@ type OpenForm = { id: string; kind: 'answer' | 'report' } | null;
           <button type="button" class="tap font-semibold text-ink underline underline-offset-4" (click)="load()">Reintentar</button>
         </p>
       } @else if (questions().length === 0 && loaded()) {
-        <p class="mt-4 text-sm text-ink-muted">Aún no hay preguntas. ¡Sé el primero en preguntar!</p>
+        @if (!sold()) {
+          <p class="mt-4 text-sm text-ink-muted">Aún no hay preguntas. ¡Sé el primero en preguntar!</p>
+        }
       } @else {
         <ul class="mt-4 space-y-3">
           @for (q of questions(); track q._id) {
@@ -202,6 +206,8 @@ export class ProductQuestionsComponent implements OnChanges {
   readonly slug = input.required<string>();
   readonly sellerId = input.required<string>();
   readonly sellerName = input.required<string>();
+  /** Vendido: se ven las preguntas y respuestas, pero no se puede preguntar. */
+  readonly sold = input(false);
 
   protected readonly questionMin = QUESTION_MIN;
   protected readonly questionMax = QUESTION_MAX;

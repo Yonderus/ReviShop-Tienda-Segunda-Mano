@@ -98,7 +98,7 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
                     <div>
                       <p class="text-xs text-ink-muted">Vendedor</p>
                       @if (group.seller.slug) {
-                        <a [routerLink]="['/sellers', group.seller.slug]" class="tap font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ group.seller.name }}</a>
+                        <a [routerLink]="['/sellers', group.seller.slug]" class="tap font-semibold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">{{ group.seller.name }}</a>
                       } @else {
                         <span class="font-semibold text-ink">{{ group.seller.name }}</span>
                       }

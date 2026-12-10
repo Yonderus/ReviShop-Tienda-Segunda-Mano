@@ -82,16 +82,17 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
 
           @if (product(); as p) {
             <article>
-              <div class="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
-                <div class="space-y-3 lg:sticky lg:top-24 lg:self-start">
+              <!-- La foto no pasa de 27rem de ancho (≈34rem de alto en 4:5): cabe entera en una pantalla y deja sitio a los datos -->
+              <div class="grid gap-8 lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)] lg:gap-14">
+                <div class="mx-auto w-full max-w-md space-y-3 lg:sticky lg:top-24 lg:max-w-none lg:self-start">
                   <app-product-image
-                    class="aspect-[4/5] rounded"
+                    class="aspect-square rounded sm:aspect-[4/5]"
                     [class.grayscale]="currentStatus() === 'vendido'"
                     [src]="activePhoto()?.url"
                     [alt]="activePhoto()?.alt || p.title"
                     [priority]="true"
                     [large]="true"
-                    sizes="(min-width: 1024px) 38rem, 100vw"
+                    sizes="(min-width: 1024px) 27rem, 100vw"
                     [style.view-transition-name]="'product-' + p._id"
                   />
                   @if (p.images.length > 1) {
@@ -145,13 +146,13 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                     <dl class="grid grid-cols-[8.5rem_minmax(0,1fr)] text-sm tabular-nums">
                       <dt class="border-t border-line py-2.5 text-ink-muted">Categoría</dt>
                       <dd class="border-t border-line py-2.5">
-                        <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="tap text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ p.category.name }}</a>
+                        <a routerLink="/shop" [queryParams]="{ category: p.category.slug }" class="tap text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">{{ p.category.name }}</a>
                       </dd>
                       @if (p.location) {
                         <dt class="border-t border-line py-2.5 text-ink-muted">Ubicación</dt>
                         <dd class="border-t border-line py-2.5">
                           @if (p.locationSlug) {
-                            <a routerLink="/shop" [queryParams]="{ location: p.locationSlug }" class="tap text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">{{ p.location }}</a>
+                            <a routerLink="/shop" [queryParams]="{ location: p.locationSlug }" class="tap text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">{{ p.location }}</a>
                           } @else {
                             {{ p.location }}
                           }
@@ -191,7 +192,7 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                   <h2 id="desc-title" class="text-xl font-semibold text-ink">Descripción</h2>
                   <p class="mt-3 max-w-[65ch] whitespace-pre-line text-base leading-relaxed text-ink">{{ p.description }}</p>
                 </section>
-                <app-product-questions [productId]="p._id" [slug]="p.slug" [sellerId]="sellerOf(p)" [sellerName]="p.seller.name" />
+                <app-product-questions [productId]="p._id" [slug]="p.slug" [sellerId]="sellerOf(p)" [sellerName]="p.seller.name" [sold]="p.status === 'vendido'" />
               </div>
             </article>
           } @else {

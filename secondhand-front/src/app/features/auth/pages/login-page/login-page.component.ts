@@ -76,7 +76,7 @@ const isInternalUrl = (url: string | undefined): url is string =>
         </form>
 
         <p class="mt-6 text-center text-sm text-ink-muted">
-          <a routerLink="/" class="tap font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">Seguir sin iniciar sesión</a>
+          <a routerLink="/" class="tap font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">Seguir sin iniciar sesión</a>
         </p>
       </div>
     </section>

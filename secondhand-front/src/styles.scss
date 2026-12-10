@@ -51,10 +51,18 @@
     --color-surface: 255 255 255;
 
     /* Reserva (azul lápiz): solo para reservar */
-    --color-reserve: 53 80 212;
-    --color-reserve-strong: 41 64 184;
-    --color-reserve-soft: 233 236 251;
-    --color-reserve-line: 199 207 243;
+    /* Acento: lo que se pulsa y lo elegido. Blanco encima 5,2:1; sobre blanco 5,2:1 */
+    --color-accent: 37 99 235;
+    --color-accent-strong: 29 78 216;
+    --color-accent-soft: 239 246 255;
+    --color-accent-line: 191 219 254;
+    /* Foco: ≥ 3:1 sobre el fondo claro y sobre la cabecera oscura */
+    --color-focus: 59 130 246;
+    /* Reservas en violeta (el azul ya es el acento): blanco encima 7:1 */
+    --color-reserve: 109 40 217;
+    --color-reserve-strong: 91 33 182;
+    --color-reserve-soft: 237 233 254;
+    --color-reserve-line: 221 214 254;
 
     /* Estados */
     --color-success: 30 107 69;
@@ -71,7 +79,7 @@
     --color-star: 183 121 31;
 
     color-scheme: light;
-    accent-color: rgb(var(--color-brand-900));
+    accent-color: rgb(var(--color-accent));
     caret-color: rgb(var(--color-ink));
     scrollbar-color: rgb(var(--color-line-strong)) transparent;
   }
@@ -86,13 +94,13 @@
   }
 
   ::selection {
-    background: rgb(var(--color-brand-900));
+    background: rgb(var(--color-accent));
     color: rgb(var(--color-canvas));
   }
 
-  /* brand-400 da ≥ 3:1 sobre el fondo claro y sobre la cabecera oscura: el foco se ve en los dos */
+  /* El azul de foco da ≥ 3:1 sobre el fondo claro y sobre la cabecera oscura: se ve en los dos */
   :focus-visible {
-    outline: 2px solid rgb(var(--color-brand-400));
+    outline: 2px solid rgb(var(--color-focus));
     outline-offset: 2px;
     border-radius: 0.25rem;
   }
@@ -115,7 +123,7 @@
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[88rem] px-4 sm:px-6 lg:px-8;
   }
 
   /* F8: la cabecera de cada página */
@@ -148,7 +156,7 @@
 
   /* Acción por defecto: grafito */
   .btn-primary {
-    @apply bg-ink text-canvas hover:bg-brand-800;
+    @apply bg-accent text-white hover:bg-accent-strong;
   }
 
   /* Reservar y todo lo que pide o confirma una reserva */
@@ -258,7 +266,7 @@
 
     &[aria-selected='true'],
     &.is-active {
-      @apply border-ink text-ink;
+      @apply border-accent text-ink;
     }
   }
 
@@ -289,11 +297,11 @@
 
   /* ---- Rejilla de piezas: celdas enteras, 2 en móvil; .tile-grid-3 para cuando hay columna de filtros ---- */
   .tile-grid {
-    @apply grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 lg:gap-y-10;
+    @apply grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-12;
   }
 
   .tile-grid-3 {
-    @apply grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:gap-y-10;
+    @apply grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:gap-x-8 lg:gap-y-12 min-[1440px]:grid-cols-4;
   }
 
   /* ---- Fotos: mandan las fotos; al pasar por encima de la pieza, la foto se acerca un poco ---- */

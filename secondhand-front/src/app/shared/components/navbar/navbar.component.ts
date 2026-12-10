@@ -33,7 +33,7 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
               ariaCurrentWhenActive="page"
               class="rounded flex min-h-11 items-center text-[0.9375rem] font-medium text-brand-100 transition-colors duration-fast hover:text-white"
             >Tienda</a>
-            <a routerLink="/products/new" class="btn btn-inverse btn-sm mr-1">
+            <a routerLink="/products/new" class="btn btn-primary btn-sm mr-1">
               <app-icon name="plus" [size]="18" />
               Publicar producto
             </a>
@@ -74,7 +74,7 @@ import { UserMenuComponent } from '../user-menu/user-menu.component';
               class="rounded-md px-3 py-2.5 font-medium text-brand-50 hover:bg-white/10"
               (click)="close()"
             >Tienda</a>
-            <a routerLink="/products/new" class="btn btn-inverse mt-1 w-full" (click)="close()">
+            <a routerLink="/products/new" class="btn btn-primary mt-1 w-full" (click)="close()">
               <app-icon name="plus" [size]="18" />
               Publicar producto
             </a>

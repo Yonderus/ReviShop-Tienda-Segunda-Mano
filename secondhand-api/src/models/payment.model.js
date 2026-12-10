@@ -21,6 +21,8 @@ const paymentSchema = new mongoose.Schema(
     // La que se le pasa a Stripe al crear el intent (`order-<id>`): un doble clic no crea dos.
     idempotencyKey: { type: String, required: true, immutable: true },
     stripeRefundId: { type: String, default: null },
+    // Cuándo se canceló el intent en Stripe tras cerrar el pedido sin pagar. null = aún no (la caducidad lo reintenta).
+    stripeIntentClosedAt: { type: Date, default: null },
 
     // ── Importe (copiado del pedido, en euros) ──
     amount: { type: Number, required: true, min: 0, immutable: true },
@@ -39,6 +41,8 @@ const paymentSchema = new mongoose.Schema(
 // ── Índices ──
 paymentSchema.index({ stripePaymentIntentId: 1 }, { unique: true, partialFilterExpression: { stripePaymentIntentId: { $type: "string" } } });
 paymentSchema.index({ status: 1, createdAt: -1 });
+// Los intents de pagos cancelados que aún hay que cancelar en Stripe (caducidad periódica).
+paymentSchema.index({ status: 1, stripeIntentClosedAt: 1 }, { partialFilterExpression: { stripePaymentIntentId: { $type: "string" } } });
 paymentSchema.index({ buyerId: 1, createdAt: -1 });
 
 export const Payment = mongoose.model("Payment", paymentSchema);

@@ -55,6 +55,7 @@ Se validan con Zod en un único sitio (`src/config/env.js`): si falta una obliga
 | `STRIPE_PUBLISHABLE_KEY` | 💳 | Clave publicable **de prueba** (`pk_test_…`). La API se la pasa al front: ninguna clave vive en el código |
 | `STRIPE_WEBHOOK_SECRET` | | Firma de los webhooks (`whsec_…`). Sin ella, el pago se confirma solo desde el front |
 | `STRIPE_API_URL` | | **Solo pruebas**: un Stripe simulado en `http://localhost:<puerto>`. Prohibida en producción |
+| `EXPIRY_JOB_SECONDS` | | Cada cuántos segundos pasa la **caducidad periódica** (pedidos y ofertas sin pagar, reservas y ventas). Por defecto `60`; `0` la apaga |
 | `CHECKOUT_HOLD_MINUTES` | | **t_reserva**: minutos que «Comprar ya» retiene el artículo mientras se paga (por defecto `15`, de 1 a 60) |
 | `OFFER_PAY_HOURS` | | Horas para pagar una oferta aceptada (por defecto `24`, de 1 a 168) |
 | `SEED_DEFAULT_PASSWORD` | 🌱 | Contraseña de todos los usuarios del seed (mínimo 8 caracteres) |
@@ -592,7 +593,7 @@ flowchart LR
 | 🧾 **Todo o nada** | Retener, crear el pedido, sus artículos y el pago y quitar lo comprado del carrito van en **una transacción** (`runInTransaction`, con reintentos). Si un artículo ya no se puede retener, no se queda nada a medias: 409 diciendo cuál |
 | 👆 **Doble clic** | `Idempotency-Key` obligatoria: la misma clave devuelve el mismo pedido. Debajo, el índice único de variantes en pedidos vivos |
 | 💶 **Importes** | Los calcula la API (precio del anuncio o de la oferta) y son inmutables |
-| ⏰ **Caducidad** | Perezosa: al leer el carrito o los pedidos, y antes de retener, los vencidos pasan a `expired` y sueltan lo suyo. Una oferta en plazo recupera su artículo |
+| ⏰ **Caducidad** | **Perezosa** (al leer el carrito o los pedidos, y antes de retener) y **periódica** (cada `EXPIRY_JOB_SECONDS`, sin solapes): los vencidos pasan a `expired` y sueltan lo suyo; una oferta en plazo recupera su artículo. Las mismas funciones en los dos casos |
 | 🔗 **Integridad** | Lo que se está pagando no se cambia a mano ni se vende por otro camino (409) |
 
 ### 💳 Pagar con Stripe
@@ -617,7 +618,7 @@ sequenceDiagram
 | 🧾 **Stripe no manda** | El importe sale del pedido; al confirmar se pregunta a Stripe y el intent tiene que ser de ese pedido y por ese importe (si no, 409) |
 | 🔁 **Idempotente** | El front, sus reintentos y el webhook pueden llegar a la vez: la transacción relee el pedido y el segundo encuentra `paid`. Una sola venta por artículo |
 | ⌛ **Pago tardío** | Si el pedido caducó pero Stripe cobró: si el artículo sigue libre se vende igual; si ya es de otro, **reembolso automático** (idempotente) y `refunded` con el motivo |
-| 🧹 **Al cerrar un pedido** | Cancelar o caducar también cancela su intent en Stripe |
+| 🧹 **Al cerrar un pedido** | Cancelar o caducar también cancela su intent en Stripe. Si Stripe no responde, la caducidad periódica lo reintenta; si resulta que estaba cobrado, lo confirma ella (se vende o se devuelve) |
 | 🔐 **Secretos** | Claves solo de prueba; la publicable se sirve en `/payments/config`; el `client_secret` nunca se guarda ni se loguea |
 
 ---

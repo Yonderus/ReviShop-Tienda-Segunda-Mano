@@ -1,3 +1,4 @@
+import { getStripe } from "../config/stripe.js";
 import { OFFER_CLOSE_REASON, OFFER_STATE } from "../constants/offer.constants.js";
 import { ORDER_CLOSE_REASON, ORDER_MESSAGES, ORDER_STATE } from "../constants/order.constants.js";
 import { PAYMENT_STATE } from "../constants/payment.constants.js";
@@ -6,7 +7,6 @@ import { offerRepository } from "../repositories/offer.repository.js";
 import { orderRepository } from "../repositories/order.repository.js";
 import { paymentRepository } from "../repositories/payment.repository.js";
 import { productVariantRepository } from "../repositories/productVariant.repository.js";
-import { getStripe } from "../config/stripe.js";
 import { ConflictError } from "../utils/AppError.js";
 import { runInTransaction } from "../utils/transaction.js";
 import { recalculateProductsStatus } from "./productStatus.service.js";
@@ -59,14 +59,37 @@ export async function closePendingOrder(orderId, { status, closeReason, now = ne
   return result.order;
 }
 
-/** Cancela un PaymentIntent que ya no se va a usar. Si no se puede (ya cobrado, Stripe caído), solo se apunta. */
-async function cancelIntent(intentId) {
+/** Lo que pasó al cancelar en Stripe el intent de un pedido cerrado. */
+export const INTENT_CLOSE = Object.freeze({ CLOSED: "closed", SUCCEEDED: "succeeded", RETRY: "retry" });
+
+/**
+ * ⭐ Cancela en Stripe el PaymentIntent de un pedido que se ha cerrado sin pagar y lo apunta (`stripeIntentClosedAt`).
+ * - Si Stripe no deja porque **ya está cobrado** (el comprador pagó en el último segundo), devuelve `succeeded`: quien
+ *   llama tiene que confirmarlo (pago tardío: se vende o se devuelve).
+ * - Si Stripe no responde, `retry`: la caducidad periódica lo vuelve a intentar en la siguiente pasada.
+ */
+export async function cancelIntent(intentId) {
   const stripe = getStripe();
-  if (!stripe) return;
+  if (!stripe) return INTENT_CLOSE.RETRY;
   try {
     await stripe.paymentIntents.cancel(intentId);
+    await paymentRepository.markIntentClosed(intentId);
+    return INTENT_CLOSE.CLOSED;
   } catch (error) {
-    console.warn(`[stripe] no se ha podido cancelar el intent de un pedido cerrado: ${error.message}`);
+    if (error?.code === "payment_intent_unexpected_state") {
+      try {
+        const intent = await stripe.paymentIntents.retrieve(intentId);
+        if (intent.status === "succeeded") return INTENT_CLOSE.SUCCEEDED;
+        if (intent.status === "canceled") {
+          await paymentRepository.markIntentClosed(intentId);
+          return INTENT_CLOSE.CLOSED;
+        }
+      } catch {
+        // Stripe no responde: se reintenta.
+      }
+    }
+    console.warn(`[stripe] no se ha podido cancelar el intent de un pedido cerrado (se reintentará): ${error.message}`);
+    return INTENT_CLOSE.RETRY;
   }
 }
 
@@ -79,6 +102,32 @@ export async function expireOverdueOrders(scope, now = new Date()) {
   const overdue = await orderRepository.findOverdue(now, scope);
   for (const order of overdue) await closePendingOrder(order._id, { status: ORDER_STATE.EXPIRED, closeReason: ORDER_CLOSE_REASON.EXPIRED, now });
   return overdue.length;
+}
+
+/**
+ * ⭐ Ofertas vencidas (CP4): las pendientes que el vendedor no contestó a tiempo y las aceptadas que el comprador no
+ * pagó en OFFER_PAY_HOURS pasan a `expired`; las aceptadas sueltan su variante. Cada una en su transacción. Las que
+ * están `used` (con un pedido en marcha) no se tocan: las cierra la caducidad de su pedido.
+ */
+export async function expireOverdueOffers(now = new Date(), limit = 50) {
+  const overdue = await offerRepository.findOverdue(now, limit);
+  const productIds = [];
+  let expired = 0;
+  for (const offer of overdue) {
+    const wasAccepted = offer.status === OFFER_STATE.ACCEPTED;
+    const closeReason = wasAccepted ? OFFER_CLOSE_REASON.NOT_PAID : OFFER_CLOSE_REASON.EXPIRED;
+    const done = await runInTransaction(async (session) => {
+      const closed = await offerRepository.transition(offer._id, [offer.status], { status: OFFER_STATE.EXPIRED, closeReason, closedAt: now }, session);
+      if (closed && wasAccepted) await productVariantRepository.moveHold(offer._id, NO_HOLD, session);
+      return Boolean(closed);
+    });
+    if (done) {
+      expired++;
+      if (wasAccepted) productIds.push(offer.productId);
+    }
+  }
+  await recalculateProductsStatus(productIds);
+  return expired;
 }
 
 /**

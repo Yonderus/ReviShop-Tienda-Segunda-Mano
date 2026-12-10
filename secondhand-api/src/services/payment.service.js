@@ -276,6 +276,14 @@ export const paymentService = {
     };
   },
 
+  /**
+   * Sin sesión, para la caducidad periódica: un pedido cerrado cuyo intent resultó estar cobrado se confirma como
+   * cualquier otro (pago tardío: se vende si sigue libre o se devuelve el dinero).
+   */
+  reconcile(orderId) {
+    return confirmOrder(orderId, null);
+  },
+
   /** ④ Lo que pide el front después de Stripe.js. `{ result, order }`; `processing` va con 202. */
   async confirm(orderId, actor) {
     const result = await confirmOrder(orderId, actor);

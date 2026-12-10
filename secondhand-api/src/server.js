@@ -9,6 +9,7 @@ import morgan from "morgan";
 import swaggerUi from "swagger-ui-express";
 import { env } from "./config/env.js";
 import { connectDB, disconnectDB } from "./config/db.js";
+import { startExpiryJob } from "./jobs/expiry.job.js";
 import { swaggerSpec } from "./config/swagger.js";
 import { checkOrigin } from "./middlewares/origin.middleware.js";
 import authRoutes from "./routes/auth.routes.js";
@@ -99,6 +100,8 @@ app.use(errorHandler);
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 let server = null;
 let shuttingDown = false;
+// Para la caducidad periódica (pedidos y ofertas sin pagar…) al cerrar.
+let stopExpiryJob = async () => {};
 
 /**
  * Deja de aceptar peticiones, espera a las que están en curso y cierra la conexión con MongoDB. Después el
@@ -123,6 +126,7 @@ function shutdown(reason, exitCode = 0) {
       })
     : Promise.resolve();
   closeServer
+    .then(() => stopExpiryJob())
     .then(() => disconnectDB())
     .then(() => console.log("API cerrada"))
     .catch((err) => {
@@ -144,6 +148,7 @@ process.on("uncaughtException", (err) => {
 connectDB()
   .then(() => {
     server = app.listen(env.PORT, () => console.log(`API running on port ${env.PORT}`));
+    stopExpiryJob = startExpiryJob(env.EXPIRY_JOB_SECONDS);
     server.on("error", (err) => {
       console.error(err.code === "EADDRINUSE" ? `El puerto ${env.PORT} ya está en uso` : "Error del servidor HTTP:", err.message);
       process.exit(1);

@@ -1,3 +1,4 @@
+import { PAYMENT_STATE } from "../constants/payment.constants.js";
 import { Payment } from "../models/payment.model.js";
 
 /*
@@ -31,6 +32,18 @@ export const paymentRepository = {
   /** Datos que no son el estado (el último error de Stripe…). */
   update(id, set, session = null) {
     return Payment.findOneAndUpdate({ _id: id }, { $set: set }, { new: true, session }).lean();
+  },
+
+  /** Pagos cancelados cuyo intent aún no se ha podido cancelar en Stripe (los más antiguos primero). */
+  findIntentsToClose(limit = 50) {
+    return Payment.find({ status: PAYMENT_STATE.CANCELLED, stripePaymentIntentId: { $type: "string" }, stripeIntentClosedAt: null })
+      .sort({ updatedAt: 1 })
+      .limit(limit)
+      .lean();
+  },
+
+  markIntentClosed(stripePaymentIntentId, now = new Date()) {
+    return Payment.updateOne({ stripePaymentIntentId, stripeIntentClosedAt: null }, { $set: { stripeIntentClosedAt: now } });
   },
 
   async findPage(filter, { skip, limit }) {

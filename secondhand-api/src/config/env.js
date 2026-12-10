@@ -50,6 +50,8 @@ const envSchema = z.object({
     .or(z.literal("").transform(() => undefined)),
   // t_reserva: minutos que «Comprar ya» retiene el artículo mientras se paga.
   CHECKOUT_HOLD_MINUTES: z.coerce.number({ error: "CHECKOUT_HOLD_MINUTES debe ser un número" }).int().min(1).max(60).default(15),
+  // Cada cuántos segundos pasa la caducidad periódica (pedidos y ofertas sin pagar, reservas y ventas). 0 = apagada.
+  EXPIRY_JOB_SECONDS: z.coerce.number({ error: "EXPIRY_JOB_SECONDS debe ser un número" }).int().min(0).max(3600).default(60),
   // Horas que tiene el comprador para pagar una oferta aceptada.
   OFFER_PAY_HOURS: z.coerce.number({ error: "OFFER_PAY_HOURS debe ser un número" }).int().min(1).max(168).default(24),
   // Solo la usa el seed; el servidor arranca sin ella.

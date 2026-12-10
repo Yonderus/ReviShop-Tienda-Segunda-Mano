@@ -595,6 +595,14 @@ erDiagram
     USER ||--o{ RESERVATION : "buyerId · sellerId"
     RESERVATION }o--o{ PRODUCT_VARIANT : "items.variantId"
     RESERVATION ||--o{ SALE : "saleIds"
+    USER ||--o{ ORDER : "buyerId"
+    ORDER ||--|{ ORDER_ITEM : "orderId"
+    ORDER ||--|| PAYMENT : "orderId (único)"
+    PRODUCT_VARIANT ||--o{ ORDER_ITEM : "variantId"
+    ORDER_ITEM |o--o| SALE : "saleId · orderId"
+    USER ||--o{ OFFER : "buyerId · sellerId"
+    PRODUCT_VARIANT ||--o{ OFFER : "variantId"
+    OFFER |o--o| ORDER : "offerId"
 ```
 
 | Colección | Claves |
@@ -604,19 +612,24 @@ erDiagram
 | `profiles` | El **perfil**, 1 a 1 con su usuario. Sin CRUD propio: nace, se edita, se borra y se restaura con él |
 | `categories` | `parentId`, `status` `draft · published` y `attributes` (heredados por las subcategorías que no tienen los suyos) |
 | `products` | `sellerId`, `categoryId`, `basePrice` y `status` **calculado** a partir de sus variantes |
-| `productvariants` | Opciones, SKU único, precio propio (o el base) y stock |
+| `productvariants` | Opciones, SKU único, precio propio (o el base), stock y, si está `reservado`, **quién la retiene**: `holdKind` (`checkout` · `offer`), `holdRef` (el pedido o la oferta) y `holdUntil` |
 | `images` | **Polimórfica**: `ownerType` + `ownerId` (`refPath`); al sustituirlas, las anteriores van a la papelera |
 | `revoked_tokens` | Blacklist del logout: `jti` único, `userId`, motivo y `expiresAt` con índice **TTL** |
 | `refresh_tokens` | Las sesiones largas: solo el **hash** del token, `familyId`, `usedAt` y TTL |
-| `sales` | `sellerId`, `buyerId`, `variantId`, `status` (`pending · confirmed · rejected · cancelled · expired`), `snapshot` de lo vendido y la ventana para valorarse. Índice **único parcial**: una venta viva por variante |
+| `sales` | `sellerId`, `buyerId`, `variantId`, `orderId` (el pedido pagado del que sale; `null` si la registró el vendedor), `status` (`pending · confirmed · rejected · cancelled · expired`), `snapshot` de lo vendido y la ventana para valorarse. Índice **único parcial**: una venta viva por variante |
 | `reviews` | `saleId`, quien valora y el valorado, `rating`, `criteria`, `comment`, `reply`, **`visibleAt`** (sistema ciego) y `hiddenAt` (moderación). Único `{ saleId, reviewerId }` |
 | `questions` | `productId`, `sellerId` (copiado), `askerId`, `text`, `answer`, `hiddenAt` y `deletedAt` |
 | `reports` | **Polimórfica** (`targetType`: `review` o `question`), motivo, nota y `status` (`open · dismissed · actioned`). Única por usuario y objetivo |
 | `carts` | Uno por usuario (`userId` único). Se crea la primera vez que hace falta |
 | `cart_items` | `cartId`, `variantId`, `productId` y `sellerId` (copiados), `quantity` y `unitPrice` (el precio al añadirlo). Único `{ cartId, variantId }` |
 | `reservations` | `buyerId`, `sellerId`, `items` (con la foto del anuncio al pedirla), `total`, `message`, `status` (`pending · accepted · rejected · cancelled · completed · expired`), `expiresAt` y `saleIds` |
+| `orders` | El **pedido**: `buyerId`, `number` legible y único (`RV-2026-000123`, contador atómico en `counters`), `subtotal`/`total` **inmutables**, `status` (`pending_payment · paid · expired · cancelled · refunded`), `expiresAt` (t_reserva), `offerId` y la `idempotencyKey` del checkout (única por comprador) |
+| `order_items` | Un artículo por variante (`quantity` 1), `unitPrice`, `snapshot`, `sellerId`, `saleId` y `orderStatus` (copia del pedido). Índice **único parcial**: una variante no puede estar en dos pedidos vivos (`pending_payment` o `paid`) |
+| `payments` | Uno por pedido (`orderId` único): `amount` copiado del pedido, `status` (`pending · paid · failed · cancelled · refunded`), `stripePaymentIntentId` (único) y la clave de idempotencia para Stripe. Nunca el `client_secret` |
+| `offers` | `buyerId`, `sellerId`, `variantId`, `amount`, `listPrice`, `message`, `status` (`pending · accepted · rejected · withdrawn · expired · used`) y `expiresAt`. Índice **único parcial**: una oferta viva por comprador y variante |
+| `counters` | Contadores con nombre (`order-2026`), incrementados con `$inc` atómico |
 
-**En las de catálogo y cuentas** (roles, users, profiles, categories, products, productvariants e images): `isActive`, `deletedAt`, `deletedBy`, `createdAt`, `updatedAt` y `slug` (menos `profiles`). Las de **registro** (tokens, ventas, valoraciones, preguntas, denuncias y reservas) no se borran ni tienen papelera: cambia su estado. El **carrito** tampoco: es un espacio de trabajo (quitar un artículo lo borra).
+**En las de catálogo y cuentas** (roles, users, profiles, categories, products, productvariants e images): `isActive`, `deletedAt`, `deletedBy`, `createdAt`, `updatedAt` y `slug` (menos `profiles`). Las de **registro** (tokens, ventas, valoraciones, preguntas, denuncias, reservas, pedidos, pagos y ofertas) no se borran ni tienen papelera: cambia su estado. El **carrito** tampoco: es un espacio de trabajo (quitar un artículo lo borra).
 
 | Regla | Detalle |
 |---|---|
@@ -624,6 +637,7 @@ erDiagram
 | ✍️ **`deletedBy`** | Quién mandó cada cosa a la papelera (también lo que cae en cascada; `null` si fue el seed). Se vacía al restaurar |
 | 🔗 **Integridad referencial** | MongoDB no tiene claves foráneas, así que la garantizan **los services**: cada uno vigila su entidad (rol asignable, categoría que acepta productos, vendedor que puede vender…) |
 | 🎨 **Variantes** | Todo producto tiene al menos una; la de por defecto nace con él |
+| 🔁 **Cambios de estado condicionados** | Pedidos, pagos y ofertas cambian de estado con `findOneAndUpdate({ _id, status: <de partida> })`: si dos peticiones (o el front y el webhook) intentan lo mismo, solo una lo consigue |
 | 🖼️ **Fotos sin pérdidas** | Sin transacciones, primero se crean las nuevas y luego se retiran las anteriores; si falla una nueva, se borran las ya creadas |
 
 ---

@@ -1,0 +1,106 @@
+import { LIVE_ORDER_STATES, ORDER_NUMBER_PREFIX, ORDER_STATE } from "../constants/order.constants.js";
+import { Counter } from "../models/counter.model.js";
+import { Order } from "../models/order.model.js";
+import { OrderItem } from "../models/orderItem.model.js";
+
+/*
+ * Pedidos y sus artículos. Todo lo que escribe acepta `session` para ir dentro de runInTransaction. Los cambios de
+ * estado son condicionados (`status` de partida en el filtro): si dos peticiones intentan lo mismo a la vez, solo
+ * una lo consigue y la otra recibe null.
+ */
+
+const PARTY_FIELDS = "name slug isActive status deletedAt";
+const WITH_DELETED = { withDeleted: true };
+const DETAIL_POPULATE = [
+  { path: "items", populate: { path: "sellerId", select: PARTY_FIELDS, options: WITH_DELETED } },
+  { path: "payment", select: "-idempotencyKey" },
+  { path: "buyerId", select: PARTY_FIELDS, options: WITH_DELETED },
+];
+
+export const orderRepository = {
+  /** ⭐ RV-2026-000123: el contador del año se incrementa de forma atómica (dos pedidos a la vez, dos números). */
+  async nextNumber(date = new Date(), session = null) {
+    const year = date.getUTCFullYear();
+    const counter = await Counter.findOneAndUpdate(
+      { _id: `order-${year}` },
+      { $inc: { seq: 1 } },
+      { upsert: true, new: true, session },
+    );
+    return `${ORDER_NUMBER_PREFIX}-${year}-${String(counter.seq).padStart(6, "0")}`;
+  },
+
+  async create(data, session = null) {
+    const [order] = await Order.create([data], { session });
+    return order.toObject();
+  },
+
+  createItems(items, session = null) {
+    return OrderItem.insertMany(items, { session });
+  },
+
+  findById(id, session = null) {
+    return Order.findById(id).session(session).lean();
+  },
+
+  findDetailById(id) {
+    return Order.findById(id).populate(DETAIL_POPULATE).lean();
+  },
+
+  /** El pedido que creó una Idempotency-Key de este comprador (el mismo doble clic, el mismo pedido). */
+  findByIdempotencyKey(buyerId, idempotencyKey) {
+    return Order.findOne({ buyerId, idempotencyKey }).lean();
+  },
+
+  findItems(orderId, session = null) {
+    return OrderItem.find({ orderId }).session(session).lean();
+  },
+
+  /** Los pedidos de un comprador, con sus artículos y su pago, paginados. */
+  async findPageForBuyer(buyerId, { status, skip, limit }) {
+    const filter = { buyerId, ...(status && { status }) };
+    const [items, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate(DETAIL_POPULATE).lean(),
+      Order.countDocuments(filter),
+    ]);
+    return { items, total };
+  },
+
+  /** Para el panel: todos, con filtros (estado, comprador, fechas). */
+  async findPage(filter, { skip, limit }) {
+    const [items, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate(DETAIL_POPULATE).lean(),
+      Order.countDocuments(filter),
+    ]);
+    return { items, total };
+  },
+
+  /**
+   * ⭐ Cambia el estado solo si el pedido sigue en uno de `from`, y copia el estado nuevo a sus artículos (el índice
+   * único de variantes vivas depende de esa copia). Devuelve el pedido nuevo o null si ya no estaba en `from`.
+   */
+  async transition(id, from, set, session = null) {
+    const order = await Order.findOneAndUpdate({ _id: id, status: { $in: from } }, { $set: set }, { new: true, session }).lean();
+    if (order && set.status) await OrderItem.updateMany({ orderId: id }, { $set: { orderStatus: set.status } }, { session });
+    return order;
+  },
+
+  setItemSale(itemId, saleId, session = null) {
+    return OrderItem.updateOne({ _id: itemId }, { $set: { saleId } }, { session });
+  },
+
+  /** Los pendientes de pago ya vencidos (para la caducidad, CP4), los más antiguos primero. */
+  findOverdue(now, limit = 50) {
+    return Order.find({ status: ORDER_STATE.PENDING_PAYMENT, expiresAt: { $lt: now } }).sort({ expiresAt: 1 }).limit(limit).lean();
+  },
+
+  /** ¿Alguna de estas variantes está en un pedido vivo? (integridad: no se borra lo que se está comprando). */
+  existsLiveForVariants(variantIds) {
+    return OrderItem.exists({ variantId: { $in: variantIds }, orderStatus: { $in: [...LIVE_ORDER_STATES] } });
+  },
+
+  /** ¿Tiene este usuario pedidos sin pagar, como comprador o como vendedor? (integridad al borrar cuentas). */
+  async existsPendingForUser(userId) {
+    const pending = { orderStatus: ORDER_STATE.PENDING_PAYMENT };
+    return Boolean((await OrderItem.exists({ ...pending, buyerId: userId })) || (await OrderItem.exists({ ...pending, sellerId: userId })));
+  },
+};

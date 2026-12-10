@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { IMAGE_OWNER } from "../constants/image.constants.js";
-import { SALE_STATUSES } from "../constants/product.constants.js";
+import { HOLD_KINDS, SALE_STATUSES } from "../constants/product.constants.js";
 import { buildOptionsKey } from "../utils/productVariant.utils.js";
 import { DELETED_FIELDS, baseFields, baseOptions } from "./base.fields.js";
 import { softDeletePlugin } from "./plugins/softDelete.plugin.js";
@@ -42,6 +42,11 @@ const productVariantSchema = new mongoose.Schema(
 
     // ── Estado ──
     status: { type: String, enum: SALE_STATUSES, default: "disponible" },
+    // Quién la retiene cuando está `reservado` (CP1): un pedido mientras se paga o una oferta aceptada, y hasta cuándo.
+    // Cada uno solo puede soltar o vender lo suyo (condición `holdRef`). null = nadie (o reservada a mano).
+    holdKind: { type: String, enum: [...HOLD_KINDS, null], default: null },
+    holdRef: { type: mongoose.Schema.Types.ObjectId, default: null },
+    holdUntil: { type: Date, default: null },
 
     // ── Comunes: isActive (+ deletedAt por el plugin; el slug va arriba) ──
     ...baseFields,
@@ -61,6 +66,7 @@ productVariantSchema.virtual("images", {
 // ── Índices ──
 productVariantSchema.index({ productId: 1, optionsKey: 1 }, { unique: true });
 productVariantSchema.index({ productId: 1, order: 1 });
+productVariantSchema.index({ holdRef: 1 }, { partialFilterExpression: { holdRef: { $type: "objectId" } } });
 
 // ── Hooks ──
 productVariantSchema.pre("validate", function () {

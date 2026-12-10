@@ -7,8 +7,13 @@ import { PROFILE_FIELDS, USER_STATUS } from "./constants/user.constants.js";
 import { Cart } from "./models/cart.model.js";
 import { CartItem } from "./models/cartItem.model.js";
 import { Category } from "./models/category.model.js";
+import { Counter } from "./models/counter.model.js";
 import { IdempotencyKey } from "./models/idempotencyKey.model.js";
 import { Image } from "./models/image.model.js";
+import { Offer } from "./models/offer.model.js";
+import { Order } from "./models/order.model.js";
+import { OrderItem } from "./models/orderItem.model.js";
+import { Payment } from "./models/payment.model.js";
 import { Product } from "./models/product.model.js";
 import { ProductVariant } from "./models/productVariant.model.js";
 import { Profile } from "./models/profile.model.js";
@@ -35,7 +40,7 @@ import { CATEGORIES, PRODUCTS, ROLES, SUBCATEGORIES, USERS, photo, shot } from "
 // Las ventas, valoraciones, denuncias y preguntas, igual: apuntan a usuarios y variantes que el seed vuelve a crear con
 // otros ids. Después se vuelven a crear las de ejemplo (seedActivity).
 // Cart, CartItem y Reservation: se vacían y se sincronizan sus índices; los de ejemplo, en seedCartsAndReservations.
-const MODELS = [Role, User, Profile, Category, Product, ProductVariant, Image, RevokedToken, RefreshToken, Sale, Review, Report, Question, Cart, CartItem, Reservation, IdempotencyKey];
+const MODELS = [Role, User, Profile, Category, Product, ProductVariant, Image, RevokedToken, RefreshToken, Sale, Review, Report, Question, Cart, CartItem, Reservation, IdempotencyKey, Order, OrderItem, Payment, Offer, Counter];
 
 /* ---------- Pasos (en orden de dependencias) ---------- */
 

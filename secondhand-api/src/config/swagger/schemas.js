@@ -657,6 +657,33 @@ export const schemas = {
     type: "object",
     properties: { order: { $ref: "#/components/schemas/Order" }, cart: { $ref: "#/components/schemas/Cart" } },
   }),
+  PaymentConfigResponse: success({
+    type: "object",
+    properties: {
+      enabled: { type: "boolean", description: "false si el servidor no tiene claves de Stripe" },
+      publishableKey: { type: "string", nullable: true, example: "pk_test_…" },
+      currency: { type: "string", example: "eur" },
+    },
+  }),
+  PaymentIntentResponse: success({
+    type: "object",
+    properties: {
+      orderId: objectId,
+      status: { type: "string", example: "requires_payment_method", description: "El estado del PaymentIntent en Stripe" },
+      clientSecret: { type: "string", nullable: true, description: "Para Stripe.js. null si ya está cobrado" },
+      amount: { type: "number", example: 85 },
+      currency: { type: "string", example: "eur" },
+      expiresAt: { type: "string", format: "date-time" },
+      secondsLeft: { type: "integer", example: 812 },
+    },
+  }),
+  PaymentConfirmResponse: success({
+    type: "object",
+    properties: {
+      result: { type: "string", enum: ["paid", "processing", "requires_action", "failed", "refunded"] },
+      order: { $ref: "#/components/schemas/Order" },
+    },
+  }),
   SaleInput: {
     type: "object",
     required: ["variantId", "buyerEmail"],

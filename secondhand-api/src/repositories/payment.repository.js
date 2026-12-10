@@ -28,6 +28,11 @@ export const paymentRepository = {
     return Payment.findOneAndUpdate({ _id: id, status: { $in: from } }, { $set: set }, { new: true, session }).lean();
   },
 
+  /** Datos que no son el estado (el último error de Stripe…). */
+  update(id, set, session = null) {
+    return Payment.findOneAndUpdate({ _id: id }, { $set: set }, { new: true, session }).lean();
+  },
+
   async findPage(filter, { skip, limit }) {
     const [items, total] = await Promise.all([
       Payment.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).select("-idempotencyKey").lean(),

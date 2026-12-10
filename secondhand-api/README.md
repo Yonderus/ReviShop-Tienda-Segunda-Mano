@@ -54,6 +54,7 @@ Se validan con Zod en un único sitio (`src/config/env.js`): si falta una obliga
 | `STRIPE_SECRET_KEY` | 💳 | Clave secreta de Stripe **de prueba** (`sk_test_…`). Las `sk_live_` se rechazan |
 | `STRIPE_PUBLISHABLE_KEY` | 💳 | Clave publicable **de prueba** (`pk_test_…`). La API se la pasa al front: ninguna clave vive en el código |
 | `STRIPE_WEBHOOK_SECRET` | | Firma de los webhooks (`whsec_…`). Sin ella, el pago se confirma solo desde el front |
+| `STRIPE_API_URL` | | **Solo pruebas**: un Stripe simulado en `http://localhost:<puerto>`. Prohibida en producción |
 | `CHECKOUT_HOLD_MINUTES` | | **t_reserva**: minutos que «Comprar ya» retiene el artículo mientras se paga (por defecto `15`, de 1 a 60) |
 | `OFFER_PAY_HOURS` | | Horas para pagar una oferta aceptada (por defecto `24`, de 1 a 168) |
 | `SEED_DEFAULT_PASSWORD` | 🌱 | Contraseña de todos los usuarios del seed (mínimo 8 caracteres) |
@@ -443,7 +444,11 @@ Todo con sesión (sin login no hay carrito). Cada respuesta del carrito es el ca
 | 🔑 | `POST` | `/api/checkout` | **Comprar ya** · `Idempotency-Key` obligatoria. `{ items? }` (de tu carrito; sin cuerpo, todo lo disponible) o `{ offerId }`. En **una transacción**: retiene los artículos, crea el pedido `pending_payment` y su pago · 20/h |
 | 🔑 | `GET` | `/api/orders/mine?status=` | Mis pedidos, con `secondsLeft` (cuenta atrás) y `can` |
 | 🔑 | `GET` | `/api/orders/:id` | El comprador y un admin, entero; el vendedor de alguno de sus artículos, solo lo suyo |
-| 👤 | `POST` | `/api/orders/:id/cancel` | El comprador, mientras esté pendiente de pago: suelta lo retenido |
+| 👤 | `POST` | `/api/orders/:id/cancel` | El comprador, mientras esté pendiente de pago: suelta lo retenido (y cancela su intent en Stripe) |
+| 🌐 | `GET` | `/api/payments/config` | `enabled` y la clave **publicable** de Stripe para Stripe.js |
+| 👤 | `POST` | `/api/payments/:orderId/intent` | El PaymentIntent del pedido (uno por pedido; doble clic → el mismo) y su `clientSecret` · 60/h |
+| 👤 | `POST` | `/api/payments/:orderId/confirm` | Consulta a Stripe: `paid` (ventas creadas) · `processing` (202) · `failed` · `refunded` (pago tardío) · 60/h |
+| 🌐 | `POST` | `/api/payments/webhook` | Lo llama Stripe. Firma comprobada sobre el cuerpo *raw*; misma confirmación que el front |
 
 </details>
 
@@ -571,7 +576,7 @@ flowchart LR
 ### 💳 Comprar ya (pedidos)
 
 `POST /api/checkout` convierte lo que eliges en un **pedido pendiente de pago** que retiene los artículos durante
-`CHECKOUT_HOLD_MINUTES` (t_reserva). El cobro con Stripe llega en la fase siguiente.
+`CHECKOUT_HOLD_MINUTES` (t_reserva). Después se paga con Stripe (modo de prueba).
 
 ```mermaid
 flowchart LR
@@ -589,6 +594,31 @@ flowchart LR
 | 💶 **Importes** | Los calcula la API (precio del anuncio o de la oferta) y son inmutables |
 | ⏰ **Caducidad** | Perezosa: al leer el carrito o los pedidos, y antes de retener, los vencidos pasan a `expired` y sueltan lo suyo. Una oferta en plazo recupera su artículo |
 | 🔗 **Integridad** | Lo que se está pagando no se cambia a mano ni se vende por otro camino (409) |
+
+### 💳 Pagar con Stripe
+
+```mermaid
+sequenceDiagram
+    participant F as Front (Stripe.js)
+    participant API
+    participant S as Stripe
+    F->>API: POST /payments/:id/intent
+    API->>S: paymentIntents.create (importe del pedido, idempotency key order-<id>)
+    API-->>F: clientSecret
+    F->>S: confirmar la tarjeta (nunca pasa por la API)
+    F->>API: POST /payments/:id/confirm
+    API->>S: paymentIntents.retrieve
+    API->>API: transacción: vendido + ventas + pedido y pago paid
+    S-->>API: webhook payment_intent.succeeded (la misma confirmación)
+```
+
+| | Cómo |
+|---|---|
+| 🧾 **Stripe no manda** | El importe sale del pedido; al confirmar se pregunta a Stripe y el intent tiene que ser de ese pedido y por ese importe (si no, 409) |
+| 🔁 **Idempotente** | El front, sus reintentos y el webhook pueden llegar a la vez: la transacción relee el pedido y el segundo encuentra `paid`. Una sola venta por artículo |
+| ⌛ **Pago tardío** | Si el pedido caducó pero Stripe cobró: si el artículo sigue libre se vende igual; si ya es de otro, **reembolso automático** (idempotente) y `refunded` con el motivo |
+| 🧹 **Al cerrar un pedido** | Cancelar o caducar también cancela su intent en Stripe |
+| 🔐 **Secretos** | Claves solo de prueba; la publicable se sirve en `/payments/config`; el `client_secret` nunca se guarda ni se loguea |
 
 ---
 

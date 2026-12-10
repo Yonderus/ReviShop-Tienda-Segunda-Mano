@@ -17,6 +17,11 @@ export const saleRepository = {
     return Sale.create(data);
   },
 
+  /** Las ventas de un pedido pagado, dentro de su transacción. */
+  createMany(docs, session = null) {
+    return Sale.insertMany(docs, { session });
+  },
+
   /** Borrado físico: solo para deshacer un registro que falló a medias (no se pudo marcar la variante). */
   hardDeleteById(id) {
     return Sale.deleteOne({ _id: id });

@@ -6,6 +6,7 @@ import { offerRepository } from "../repositories/offer.repository.js";
 import { orderRepository } from "../repositories/order.repository.js";
 import { paymentRepository } from "../repositories/payment.repository.js";
 import { productVariantRepository } from "../repositories/productVariant.repository.js";
+import { getStripe } from "../config/stripe.js";
 import { ConflictError } from "../utils/AppError.js";
 import { runInTransaction } from "../utils/transaction.js";
 import { recalculateProductsStatus } from "./productStatus.service.js";
@@ -24,7 +25,9 @@ const NO_HOLD = { status: "disponible", holdKind: null, holdRef: null, holdUntil
  * - lo que retenía: si venía de una oferta aún en plazo, la oferta vuelve a `accepted` y la variante vuelve a ella
  *   (el comprador puede volver a intentarlo); si no, la oferta caduca y la variante vuelve a `disponible`;
  * - solo se toca lo que retiene ESTE pedido (`holdRef`): nunca lo que ya tenga otro.
- * Después recalcula el estado de los productos. Devuelve el pedido cerrado, o null si ya no estaba pendiente
+ * Después recalcula el estado de los productos y cancela su PaymentIntent en Stripe, si tenía (fuera de la
+ * transacción y sin bloquear: si ya se había cobrado, Stripe no deja cancelarlo y la confirmación lo trata como pago
+ * tardío). Devuelve el pedido cerrado, o null si ya no estaba pendiente
  * (otra petición se adelantó: pagado, cancelado o caducado).
  */
 export async function closePendingOrder(orderId, { status, closeReason, now = new Date() }) {
@@ -47,11 +50,24 @@ export async function closePendingOrder(orderId, { status, closeReason, now = ne
       }
       await productVariantRepository.moveHold(orderId, NO_HOLD, session);
     }
-    return { order, productIds: (await orderRepository.findItems(orderId, session)).map((item) => item.productId) };
+    const productIds = (await orderRepository.findItems(orderId, session)).map((item) => item.productId);
+    return { order, productIds, intentId: payment?.stripePaymentIntentId ?? null };
   });
   if (!result) return null;
   await recalculateProductsStatus(result.productIds);
+  if (result.intentId) await cancelIntent(result.intentId);
   return result.order;
+}
+
+/** Cancela un PaymentIntent que ya no se va a usar. Si no se puede (ya cobrado, Stripe caído), solo se apunta. */
+async function cancelIntent(intentId) {
+  const stripe = getStripe();
+  if (!stripe) return;
+  try {
+    await stripe.paymentIntents.cancel(intentId);
+  } catch (error) {
+    console.warn(`[stripe] no se ha podido cancelar el intent de un pedido cerrado: ${error.message}`);
+  }
 }
 
 /**

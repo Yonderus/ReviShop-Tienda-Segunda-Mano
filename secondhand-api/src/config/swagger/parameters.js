@@ -30,6 +30,7 @@ export const parameters = {
     description: "Una clave nueva por cada intento de compra (p. ej. un UUID). Si la misma clave vuelve (doble clic, reintento), se devuelve el mismo pedido",
     schema: { type: "string", minLength: 8, maxLength: 100, example: "9b2f6c0e-7d1a-4c55-9f0e-2a6e1d3b8c41" },
   },
+  PaymentOrderId: { name: "orderId", in: "path", required: true, schema: objectId },
   OrderId: { name: "id", in: "path", required: true, schema: objectId },
   ReviewId: { name: "id", in: "path", required: true, schema: objectId },
   ReportId: { name: "id", in: "path", required: true, schema: objectId },

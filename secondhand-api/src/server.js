@@ -22,6 +22,7 @@ import reportRoutes from "./routes/report.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
 import cartRoutes from "./routes/cart.routes.js";
 import orderRoutes from "./routes/order.routes.js";
+import paymentRoutes, { paymentWebhookRoutes } from "./routes/payment.routes.js";
 import reservationRoutes from "./routes/reservation.routes.js";
 import saleRoutes, { meRoutes } from "./routes/sale.routes.js";
 import shopRoutes from "./routes/shop.routes.js";
@@ -42,6 +43,9 @@ app.set("trust proxy", "loopback");
 app.use(helmet());
 // CORS lo pone el gateway: si también lo pusiera la API, la cabecera saldría dos veces y el navegador rechazaría la
 // respuesta. La defensa contra CSRF sigue aquí (cookie SameSite=Strict + checkOrigin, que usa CORS_ORIGIN).
+// El webhook de Stripe necesita el cuerpo tal cual llegó (la firma se calcula sobre esos bytes): va antes de
+// express.json(), con su propio express.raw().
+app.use("/api/payments/webhook", paymentWebhookRoutes);
 app.use(express.json());
 app.use(cookieParser());
 
@@ -75,6 +79,7 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/reservations", reservationRoutes);
 // «Comprar ya» y pedidos: /api/checkout y /api/orders (CP2).
 app.use("/api", orderRoutes);
+app.use("/api/payments", paymentRoutes);
 // Valoraciones ya escritas (responder, denunciar). Valorar va en /api/sales/:id/review y lo público en /api/shop.
 app.use("/api/reviews", reviewRoutes);
 // Preguntas en los anuncios: responder, ocultar, borrar y denunciar (preguntar va en /api/products/:id/questions).

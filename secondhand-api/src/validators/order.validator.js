@@ -2,6 +2,8 @@ import { z } from "zod";
 import { CHECKOUT_MAX_ITEMS, ORDER_PAGE, ORDER_STATES } from "../constants/order.constants.js";
 import { objectId } from "./common.validator.js";
 
+export const orderIdParamsSchema = z.object({ orderId: objectId("orderId") });
+
 /** «Comprar ya»: unas variantes de tu carrito, una oferta aceptada o nada (todo lo disponible del carrito). */
 export const checkoutOrderSchema = z
   .object({

@@ -42,6 +42,12 @@ const envSchema = z.object({
     .regex(/^whsec_\w+$/, "STRIPE_WEBHOOK_SECRET debe empezar por whsec_")
     .optional()
     .or(z.literal("").transform(() => undefined)),
+  // Solo para pruebas: un Stripe simulado en localhost (p. ej. stripe-mock). Prohibido en producción.
+  STRIPE_API_URL: z
+    .string()
+    .regex(/^http:\/\/(localhost|127\.0\.0\.1):\d+$/, "STRIPE_API_URL solo puede ser un Stripe simulado en localhost (http://localhost:<puerto>)")
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
   // t_reserva: minutos que «Comprar ya» retiene el artículo mientras se paga.
   CHECKOUT_HOLD_MINUTES: z.coerce.number({ error: "CHECKOUT_HOLD_MINUTES debe ser un número" }).int().min(1).max(60).default(15),
   // Horas que tiene el comprador para pagar una oferta aceptada.
@@ -59,6 +65,10 @@ const parsed = envSchema
   .refine((data) => data.NODE_ENV !== "production" || data.CORS_ORIGIN?.trim(), {
     path: ["CORS_ORIGIN"],
     message: "CORS_ORIGIN es obligatoria en producción (los orígenes del front, separados por comas)",
+  })
+  .refine((data) => data.NODE_ENV !== "production" || !data.STRIPE_API_URL, {
+    path: ["STRIPE_API_URL"],
+    message: "STRIPE_API_URL no se puede usar en producción",
   })
   .safeParse(process.env);
 

@@ -82,7 +82,8 @@ export const errorHandler = (err, req, res, next) => {
 
   const error = toAppError(err);
   if (error) {
-    if (error.statusCode === 503) console.warn(`[503] ${describe(req)}: sin conexión con la base de datos (${err.name})`);
+    // 503: la base de datos caída, sin transacciones (no es un replica set) o Stripe sin responder. Se apunta el motivo.
+    if (error.statusCode === 503) console.warn(`[503] ${describe(req)}: ${error.message} (${err.name})`);
     return res
       .status(error.statusCode)
       .json({ success: false, message: error.message, ...(error.errors?.length && { errors: error.errors }) });

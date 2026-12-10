@@ -63,6 +63,21 @@ export const productVariantRepository = {
     ).lean();
   },
 
+  /**
+   * ⭐ Al cobrar (CP3): pasa la variante a `vendido` en UNA operación, solo si sigue siendo de este pedido o, si el
+   * pago llegó tarde, si nadie la ha cogido entre medias (`disponible`, o retenida por la oferta del propio pedido).
+   * null si ya es de otro: entonces se devuelve el dinero.
+   */
+  markSoldForOrder(id, { orderId, offerId = null }, session = null) {
+    const free = [{ holdRef: orderId, status: "reservado" }, { status: "disponible", holdKind: null, isActive: true }];
+    if (offerId) free.push({ status: "reservado", holdKind: HOLD_KIND.OFFER, holdRef: offerId });
+    return ProductVariant.findOneAndUpdate(
+      { _id: id, $or: free },
+      { $set: { status: "vendido", holdKind: null, holdRef: null, holdUntil: null } },
+      { new: true, session },
+    ).lean();
+  },
+
   /** Pasa lo que retiene `holdRef` (y solo eso) a otro dueño o lo suelta. Cuántas ha cambiado. */
   async moveHold(holdRef, set, session = null) {
     const { modifiedCount } = await ProductVariant.updateMany({ holdRef, status: "reservado" }, { $set: set }, { session }).setOptions(WITH_DELETED);

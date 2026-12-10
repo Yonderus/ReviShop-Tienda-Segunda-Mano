@@ -1,4 +1,5 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { ApiError, isAbortError, toApiError } from '../../../core/models/api-error.model';
 import { Product } from '../../products/models/product.model';
 import { hasActiveFilters } from '../models/shop-query';
@@ -17,6 +18,20 @@ import { ShopService } from '../services/shop.service';
 @Injectable({ providedIn: 'root' })
 export class ShopStore {
   private readonly shop = inject(ShopService);
+  private readonly auth = inject(AuthStore);
+  /** El id de quien mira: con sesión la API no cuenta sus anuncios, así que al cambiar hay que volver a pedir los recuentos. */
+  private readonly viewerId = computed(() => this.auth.user()?._id ?? null);
+  private lastViewerId: string | null | undefined = undefined;
+
+  constructor() {
+    effect(() => {
+      const viewerId = this.viewerId();
+      untracked(() => {
+        if (this.lastViewerId !== undefined && this.lastViewerId !== viewerId && this.facetsRequest) void this.loadFacets(true);
+        this.lastViewerId = viewerId;
+      });
+    });
+  }
 
   // ── Listado ──
   private readonly _filters = signal<ShopFilters>(EMPTY_SHOP_FILTERS);

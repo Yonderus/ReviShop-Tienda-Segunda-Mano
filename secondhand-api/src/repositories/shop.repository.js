@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Product } from "../models/product.model.js";
 import { ProductVariant } from "../models/productVariant.model.js";
 import { DETAIL_POPULATE, LIST_POPULATE } from "./product.repository.js";
@@ -41,11 +42,13 @@ export const shopRepository = {
 
   /**
    * Productos a la venta por cada valor de `field` (`categoryId`, `sellerId`…): [{ _id, count }]. Con `name`,
-   * además el primer valor de ese otro campo (p. ej. cómo se escribe la ubicación).
+   * además el primer valor de ese otro campo (p. ej. cómo se escribe la ubicación). Con `excludeSellerId`, sin los
+   * anuncios de ese vendedor (quien mira no cuenta los suyos, igual que no los ve en el listado).
    */
-  countOnSaleBy(field, { name } = {}) {
+  countOnSaleBy(field, { name, excludeSellerId } = {}) {
+    const notMine = excludeSellerId ? { sellerId: { $ne: new mongoose.Types.ObjectId(String(excludeSellerId)) } } : {};
     return Product.aggregate([
-      { $match: { ...ON_SALE_AGGREGATE, [field]: { $ne: null } } },
+      { $match: { ...ON_SALE_AGGREGATE, ...notMine, [field]: { $ne: null } } },
       { $group: { _id: `$${field}`, count: { $sum: 1 }, ...(name ? { name: { $first: `$${name}` } } : {}) } },
     ]);
   },

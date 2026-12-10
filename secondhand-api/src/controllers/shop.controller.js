@@ -3,7 +3,7 @@ import { sendSuccess } from "../utils/response.js";
 
 export const getShopProducts = async (req, res, next) => {
   try {
-    sendSuccess(res, await shopService.listProducts(req.query));
+    sendSuccess(res, await shopService.listProducts(req.query, req.user ?? null));
   } catch (error) {
     next(error);
   }
@@ -25,9 +25,9 @@ export const getShopProductVariants = async (req, res, next) => {
   }
 };
 
-export const getShopCategories = async (_req, res, next) => {
+export const getShopCategories = async (req, res, next) => {
   try {
-    sendSuccess(res, await shopService.listCategories());
+    sendSuccess(res, await shopService.listCategories(req.user ?? null));
   } catch (error) {
     next(error);
   }
@@ -41,9 +41,9 @@ export const getShopSellers = async (_req, res, next) => {
   }
 };
 
-export const getShopLocations = async (_req, res, next) => {
+export const getShopLocations = async (req, res, next) => {
   try {
-    sendSuccess(res, await shopService.listLocations());
+    sendSuccess(res, await shopService.listLocations(req.user ?? null));
   } catch (error) {
     next(error);
   }

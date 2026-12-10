@@ -16,10 +16,12 @@ import { reviewService } from "./review.service.js";
 // ── Orden ──
 // El desempate por `_id` hace el orden estable: al paginar no se repiten ni se pierden productos.
 const SORTS = {
-  [SHOP_SORT.RECENT]: { createdAt: -1, _id: -1 },
-  [SHOP_SORT.PRICE_ASC]: { basePrice: 1, _id: 1 },
-  [SHOP_SORT.PRICE_DESC]: { basePrice: -1, _id: -1 },
-  [SHOP_SORT.RELEVANCE]: { score: { $meta: "textScore" }, _id: -1 },
+  // `status: 1` delante: disponible → reservado → vendido (el orden alfabético coincide). Lo que se puede comprar va
+  // primero y, dentro de cada grupo, el orden elegido.
+  [SHOP_SORT.RECENT]: { status: 1, createdAt: -1, _id: -1 },
+  [SHOP_SORT.PRICE_ASC]: { status: 1, basePrice: 1, _id: 1 },
+  [SHOP_SORT.PRICE_DESC]: { status: 1, basePrice: -1, _id: -1 },
+  [SHOP_SORT.RELEVANCE]: { status: 1, score: { $meta: "textScore" }, _id: -1 },
 };
 
 /** Sin `sort`: por relevancia si se busca con el índice de texto; si no, lo más reciente. */
@@ -93,10 +95,13 @@ export const shopService = {
    * Catálogo con varios filtros a la vez (y varios valores por filtro), búsqueda, orden y paginación.
    * La búsqueda va en dos pasos: primero con el índice de texto (palabras completas, en español) y, si no
    * encuentra nada, por trozos del título sin distinguir tildes ("iph" → "iPhone"). `search.mode` dice cuál.
+   * Con sesión no salen tus anuncios (no vas a comprarte nada), salvo que se filtre por vendedor: el perfil público
+   * es un escaparate y ahí sí se ven, también los tuyos.
    */
-  async listProducts(params) {
+  async listProducts(params, viewer = null) {
     const { page, limit, search, sort } = params;
     const filter = await buildShopFilter(params);
+    if (filter && viewer && !params.seller) filter.sellerId = { $ne: viewer.id };
     const searchInfo = (mode) => (search ? { search: { term: search, mode } } : {});
 
     if (!filter) return { items: [], pagination: paginationOf(0, page, limit), ...searchInfo(SHOP_SEARCH.MODE.TEXT) };
@@ -142,8 +147,11 @@ export const shopService = {
    * Categorías publicadas y activas, con cuántos productos hay a la venta. Una principal cuenta también los
    * de sus subcategorías (filtrar por ella los incluye).
    */
-  async listCategories() {
-    const [categories, rows] = await Promise.all([categoryRepository.listPublished(), shopRepository.countOnSaleBy("categoryId")]);
+  async listCategories(viewer = null) {
+    const [categories, rows] = await Promise.all([
+      categoryRepository.listPublished(),
+      shopRepository.countOnSaleBy("categoryId", { excludeSellerId: viewer?.id }),
+    ]);
     const own = countsById(rows);
     const fromChildren = {};
     for (const { _id, parentId } of categories) {
@@ -176,8 +184,8 @@ export const shopService = {
   },
 
   /** Ubicaciones con productos a la venta: { name, slug, productsCount }, las que más tienen primero. */
-  async listLocations() {
-    const rows = await shopRepository.countOnSaleBy("locationSlug", { name: "location" });
+  async listLocations(viewer = null) {
+    const rows = await shopRepository.countOnSaleBy("locationSlug", { name: "location", excludeSellerId: viewer?.id });
     return rows.map((row) => ({ name: row.name, slug: row._id, productsCount: row.count })).sort(byCountThenName);
   },
 };

@@ -32,7 +32,10 @@ const router = Router();
  *
  *       La búsqueda va en dos pasos: primero palabras completas con el índice de texto (en español) y, si no
  *       encuentra nada, trozos del título sin distinguir tildes. `search.mode` dice cuál se usó (`text` o `partial`).
- *     security: []
+ *
+ *       En cualquier orden, **lo disponible va primero**, luego lo reservado y al final lo vendido.
+ *       Con sesión (opcional) **no salen tus anuncios**, salvo si filtras por `seller` (el perfil público).
+ *     security: [{}, { cookieAuth: [] }]
  *     parameters:
  *       - { name: category, in: query, description: "Slugs de categoría (incluye sus subcategorías)", schema: { type: string }, example: "moviles,ordenadores" }
  *       - { name: seller, in: query, description: "Slugs de vendedor", schema: { type: string }, example: "lucia-martin" }
@@ -51,7 +54,7 @@ const router = Router();
  *         content: { application/json: { schema: { $ref: '#/components/schemas/ShopProductPageResponse' } } }
  *       422: { $ref: '#/components/responses/ValidationError' }
  */
-router.get("/products", validate({ query: shopListQuerySchema }), getShopProducts);
+router.get("/products", optionalAuthenticate, validate({ query: shopListQuerySchema }), getShopProducts);
 
 /**
  * @openapi
@@ -121,7 +124,7 @@ router.get("/products/:slug/variants", validate({ params: slugParamsSchema }), g
  */
 router.get("/products/:slug/questions", optionalAuthenticate, validate({ params: slugParamsSchema }), getProductQuestions);
 
-router.get("/categories", getShopCategories);
+router.get("/categories", optionalAuthenticate, getShopCategories);
 
 /**
  * @openapi
@@ -195,6 +198,6 @@ router.get("/sellers/:slug/reviews", validate({ params: slugParamsSchema, query:
  *         description: Ubicaciones
  *         content: { application/json: { schema: { $ref: '#/components/schemas/ShopLocationListResponse' } } }
  */
-router.get("/locations", getShopLocations);
+router.get("/locations", optionalAuthenticate, getShopLocations);
 
 export default router;

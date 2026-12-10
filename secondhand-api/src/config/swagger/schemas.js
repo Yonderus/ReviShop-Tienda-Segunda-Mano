@@ -1,6 +1,7 @@
 import { UNAVAILABLE_REASONS } from "../../constants/cart.constants.js";
 import { CATEGORY_STATUSES } from "../../constants/category.constants.js";
 import { IMAGE_KINDS } from "../../constants/image.constants.js";
+import { OFFER_CLOSE_REASONS, OFFER_STATES } from "../../constants/offer.constants.js";
 import { ORDER_CLOSE_REASONS, ORDER_STATES } from "../../constants/order.constants.js";
 import { PAYMENT_STATES } from "../../constants/payment.constants.js";
 import { PRODUCT_CONDITIONS, SALE_STATUSES } from "../../constants/product.constants.js";
@@ -656,6 +657,55 @@ export const schemas = {
   OrderCheckoutResponse: success({
     type: "object",
     properties: { order: { $ref: "#/components/schemas/Order" }, cart: { $ref: "#/components/schemas/Cart" } },
+  }),
+  OfferInput: {
+    type: "object",
+    required: ["variantId", "amount"],
+    properties: {
+      variantId: objectId,
+      amount: { type: "number", example: 70, description: "En euros; entre el 50 % y el 100 % del precio" },
+      message: { type: "string", maxLength: 500, example: "¿Me lo dejarías en 70 si lo recojo hoy?" },
+    },
+  },
+  Offer: {
+    type: "object",
+    description: "Una oferta vista por su comprador o su vendedor, con lo que puede hacer (`can`)",
+    properties: {
+      _id: objectId,
+      status: { type: "string", enum: OFFER_STATES },
+      role: { type: "string", enum: ["buyer", "seller"] },
+      amount: { type: "number", example: 70 },
+      listPrice: { type: "number", example: 85, description: "El precio del anuncio cuando se ofertó" },
+      discountPercent: { type: "integer", example: 18 },
+      message: { type: "string", nullable: true },
+      variantId: objectId,
+      productId: objectId,
+      product: { type: "object", properties: { title: { type: "string" }, slug: { type: "string", nullable: true } } },
+      variantLabel: { type: "string", nullable: true },
+      imageUrl: { type: "string", nullable: true },
+      buyer: { $ref: "#/components/schemas/ReservationParty" },
+      seller: { $ref: "#/components/schemas/ReservationParty" },
+      createdAt: { type: "string", format: "date-time" },
+      expiresAt: { type: "string", format: "date-time", description: "pending: hasta cuándo puede contestar el vendedor · accepted: hasta cuándo puede pagar el comprador" },
+      secondsLeft: { type: "integer", example: 86000 },
+      respondedAt: nullableDate,
+      closedAt: nullableDate,
+      closeReason: { type: "string", nullable: true, enum: [...OFFER_CLOSE_REASONS, null] },
+      closeReasonText: { type: "string", nullable: true, example: "El vendedor aceptó otra oferta" },
+      orderId: { ...objectId, nullable: true },
+      can: {
+        type: "object",
+        properties: { accept: { type: "boolean" }, reject: { type: "boolean" }, withdraw: { type: "boolean" }, pay: { type: "boolean", description: "Con POST /checkout { offerId }" } },
+      },
+    },
+  },
+  OfferResponse: success({ $ref: "#/components/schemas/Offer" }),
+  OfferPageResponse: success({
+    type: "object",
+    properties: {
+      items: { type: "array", items: { $ref: "#/components/schemas/Offer" } },
+      pagination: { $ref: "#/components/schemas/Pagination" },
+    },
   }),
   PaymentConfigResponse: success({
     type: "object",

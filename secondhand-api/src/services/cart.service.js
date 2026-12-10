@@ -17,7 +17,7 @@ import { money } from "../utils/money.js";
 import { variantLabelOf } from "../utils/productVariant.utils.js";
 import { isActiveAccount, publicParty } from "../utils/publicAuthor.js";
 import { reservationService } from "./reservation.service.js";
-import { expireOverdueOrders } from "./orderHold.service.js";
+import { expireOverdueOffers, expireOverdueOrders } from "./orderHold.service.js";
 import { expireOverdueReservations } from "./reservationHold.service.js";
 
 /*
@@ -148,6 +148,7 @@ async function recalculate(cart, user) {
   const variantIds = items.map((item) => item.variantId);
   await expireOverdueReservations({ "items.variantId": { $in: variantIds } });
   await expireOverdueOrders({ variantIds });
+  await expireOverdueOffers(new Date(), { variantIds });
   const catalog = await cartRepository.findCatalogFor(items);
   return items.map((item) => recalculateItem(item, catalog, user));
 }
@@ -199,6 +200,7 @@ export const cartService = {
     // Lo mismo que se guardará; recalcularlo da la disponibilidad, el precio y las unidades con las reglas de siempre.
     const item = { variantId, productId: product._id, sellerId: product.sellerId, quantity, unitPrice: 0, addedAt: new Date() };
     await expireOverdueOrders({ variantIds: [variantId] });
+    await expireOverdueOffers(new Date(), { variantIds: [variantId] });
     const view = await recalculateOne(item, user);
     if (!view.available) throw ValidationError.forField("variantId", view.reasonText);
     if (await cartRepository.findItemByVariant(cart._id, variantId)) throw new ConflictError(CART_MESSAGES.ALREADY_IN_CART);

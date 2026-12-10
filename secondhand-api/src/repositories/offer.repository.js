@@ -53,9 +53,15 @@ export const offerRepository = {
     return Offer.updateMany(filter, { $set: { status, closeReason, closedAt: now } }, { session });
   },
 
-  /** Las vencidas (pendientes sin respuesta o aceptadas sin pagar), para la caducidad (CP4). */
-  findOverdue(now, limit = 50) {
-    return Offer.find({ ...LIVE, expiresAt: { $lt: now } }).sort({ expiresAt: 1 }).limit(limit).lean();
+  /**
+   * Las vencidas (pendientes sin respuesta o aceptadas sin pagar): todas (caducidad periódica, CP4), las de unas
+   * variantes o las de un usuario, como comprador o vendedor (caducidad perezosa, CP5).
+   */
+  findOverdue(now, { limit = 50, variantIds, userId } = {}) {
+    const filter = { ...LIVE, expiresAt: { $lt: now } };
+    if (variantIds) filter.variantId = { $in: variantIds };
+    if (userId) filter.$or = [{ buyerId: userId }, { sellerId: userId }];
+    return Offer.find(filter).sort({ expiresAt: 1 }).limit(limit).lean();
   },
 
   /** ¿Alguna de estas variantes tiene una oferta aceptada? (integridad: no se borra lo que alguien va a pagar). */

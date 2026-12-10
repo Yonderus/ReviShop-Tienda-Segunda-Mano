@@ -107,10 +107,11 @@ export async function expireOverdueOrders(scope, now = new Date()) {
 /**
  * ⭐ Ofertas vencidas (CP4): las pendientes que el vendedor no contestó a tiempo y las aceptadas que el comprador no
  * pagó en OFFER_PAY_HOURS pasan a `expired`; las aceptadas sueltan su variante. Cada una en su transacción. Las que
- * están `used` (con un pedido en marcha) no se tocan: las cierra la caducidad de su pedido.
+ * están `used` (con un pedido en marcha) no se tocan: las cierra la caducidad de su pedido. `scope`: `{ limit,
+ * variantIds, userId }` (sin él, todas: la pasada periódica; con él, la perezosa antes de leer o de usar esas variantes).
  */
-export async function expireOverdueOffers(now = new Date(), limit = 50) {
-  const overdue = await offerRepository.findOverdue(now, limit);
+export async function expireOverdueOffers(now = new Date(), scope = {}) {
+  const overdue = await offerRepository.findOverdue(now, scope);
   const productIds = [];
   let expired = 0;
   for (const offer of overdue) {
@@ -136,6 +137,7 @@ export async function expireOverdueOffers(now = new Date(), limit = 50) {
  */
 export async function assertVariantNotHeld(variantId) {
   await expireOverdueOrders({ variantIds: [variantId] });
+  await expireOverdueOffers(new Date(), { variantIds: [variantId] });
   const [variant] = await productVariantRepository.findByIdsIncludingDeleted([variantId]);
   if (variant?.status !== "reservado") return;
   if (variant.holdKind === HOLD_KIND.CHECKOUT) throw new ConflictError(ORDER_MESSAGES.VARIANT_IN_CHECKOUT);

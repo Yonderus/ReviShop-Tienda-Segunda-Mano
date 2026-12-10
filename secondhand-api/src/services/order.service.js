@@ -18,7 +18,7 @@ import { variantLabelOf } from "../utils/productVariant.utils.js";
 import { publicParty } from "../utils/publicAuthor.js";
 import { runInTransaction } from "../utils/transaction.js";
 import { availabilityOf, cartService, currentPriceOf } from "./cart.service.js";
-import { closePendingOrder, expireOverdueOrders } from "./orderHold.service.js";
+import { closePendingOrder, expireOverdueOffers, expireOverdueOrders } from "./orderHold.service.js";
 import { recalculateProductsStatus } from "./productStatus.service.js";
 import { expireOverdueReservations } from "./reservationHold.service.js";
 
@@ -169,6 +169,7 @@ export const orderService = {
     const candidates = offerId ? null : items?.length ? items : cartView.items.map((item) => item.variantId);
     if (candidates?.length) {
       await expireOverdueOrders({ variantIds: candidates }, now);
+      await expireOverdueOffers(now, { variantIds: candidates });
       await expireOverdueReservations({ "items.variantId": { $in: candidates } }, now);
     }
 

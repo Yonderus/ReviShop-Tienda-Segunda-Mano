@@ -57,7 +57,7 @@ async function closeIntents() {
 /** Una pasada completa. Devuelve cuánto ha hecho de cada cosa. */
 export async function runExpirySweep(now = new Date()) {
   const orders = await expireOrders(now);
-  const offers = await expireOverdueOffers(now, BATCH);
+  const offers = await expireOverdueOffers(now, { limit: BATCH });
   const intents = await closeIntents();
   // Lo que ya caducaba de forma perezosa: reservas (sueltan sus variantes) y ventas sin confirmar.
   await expireOverdueReservations({}, now);

@@ -78,6 +78,18 @@ export const productVariantRepository = {
     ).lean();
   },
 
+  /**
+   * ⭐ Ofertas (CP5): al aceptar, retiene la variante para la oferta en UNA operación, solo si sigue `disponible` y
+   * activa y nadie la retiene. Dos aceptaciones a la vez: una la consigue y la otra recibe null.
+   */
+  holdForOffer(id, { offerId, until }, session = null) {
+    return ProductVariant.findOneAndUpdate(
+      { _id: id, isActive: true, status: "disponible", holdKind: null },
+      { $set: { status: "reservado", holdKind: HOLD_KIND.OFFER, holdRef: offerId, holdUntil: until } },
+      { new: true, session },
+    ).lean();
+  },
+
   /** Pasa lo que retiene `holdRef` (y solo eso) a otro dueño o lo suelta. Cuántas ha cambiado. */
   async moveHold(holdRef, set, session = null) {
     const { modifiedCount } = await ProductVariant.updateMany({ holdRef, status: "reservado" }, { $set: set }, { session }).setOptions(WITH_DELETED);

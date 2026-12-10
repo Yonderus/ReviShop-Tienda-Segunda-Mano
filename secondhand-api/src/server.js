@@ -22,6 +22,7 @@ import questionRoutes, { productQuestionsRoutes } from "./routes/question.routes
 import reportRoutes from "./routes/report.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
 import cartRoutes from "./routes/cart.routes.js";
+import offerRoutes from "./routes/offer.routes.js";
 import orderRoutes from "./routes/order.routes.js";
 import paymentRoutes, { paymentWebhookRoutes } from "./routes/payment.routes.js";
 import reservationRoutes from "./routes/reservation.routes.js";
@@ -81,6 +82,7 @@ app.use("/api/reservations", reservationRoutes);
 // «Comprar ya» y pedidos: /api/checkout y /api/orders (CP2).
 app.use("/api", orderRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/offers", offerRoutes);
 // Valoraciones ya escritas (responder, denunciar). Valorar va en /api/sales/:id/review y lo público en /api/shop.
 app.use("/api/reviews", reviewRoutes);
 // Preguntas en los anuncios: responder, ocultar, borrar y denunciar (preguntar va en /api/products/:id/questions).

@@ -446,6 +446,11 @@ Todo con sesión (sin login no hay carrito). Cada respuesta del carrito es el ca
 | 🔑 | `GET` | `/api/orders/mine?status=` | Mis pedidos, con `secondsLeft` (cuenta atrás) y `can` |
 | 🔑 | `GET` | `/api/orders/:id` | El comprador y un admin, entero; el vendedor de alguno de sus artículos, solo lo suyo |
 | 👤 | `POST` | `/api/orders/:id/cancel` | El comprador, mientras esté pendiente de pago: suelta lo retenido (y cancela su intent en Stripe) |
+| 🔑 | `POST` | `/api/offers` | **Hacer una oferta** `{ variantId, amount, message? }`: entre el 50 % y el 100 % del precio; una viva por artículo · 30/h |
+| 🔑 | `GET` | `/api/offers/mine?as=buyer|seller&status=` | Hechas o recibidas, con `can` y `secondsLeft` |
+| 🔑 | `GET` | `/api/offers/:id` | Su comprador o su vendedor |
+| 👤 | `POST` | `/api/offers/:id/accept` · `/reject` | El vendedor, en una pendiente. Aceptar **reserva** el artículo (transacción) y rechaza las demás ofertas |
+| 👤 | `POST` | `/api/offers/:id/withdraw` | El comprador, en una pendiente |
 | 🌐 | `GET` | `/api/payments/config` | `enabled` y la clave **publicable** de Stripe para Stripe.js |
 | 👤 | `POST` | `/api/payments/:orderId/intent` | El PaymentIntent del pedido (uno por pedido; doble clic → el mismo) y su `clientSecret` · 60/h |
 | 👤 | `POST` | `/api/payments/:orderId/confirm` | Consulta a Stripe: `paid` (ventas creadas) · `processing` (202) · `failed` · `refunded` (pago tardío) · 60/h |
@@ -595,6 +600,27 @@ flowchart LR
 | 💶 **Importes** | Los calcula la API (precio del anuncio o de la oferta) y son inmutables |
 | ⏰ **Caducidad** | **Perezosa** (al leer el carrito o los pedidos, y antes de retener) y **periódica** (cada `EXPIRY_JOB_SECONDS`, sin solapes): los vencidos pasan a `expired` y sueltan lo suyo; una oferta en plazo recupera su artículo. Las mismas funciones en los dos casos |
 | 🔗 **Integridad** | Lo que se está pagando no se cambia a mano ni se vende por otro camino (409) |
+
+### 🤝 Ofertas
+
+Como en Wallapop: el comprador propone otro precio y, si el vendedor acepta, tiene `OFFER_PAY_HOURS` para pagarlo con
+el mismo checkout (`POST /checkout { offerId }`).
+
+```mermaid
+flowchart LR
+    N["POST /offers"] --> P["⏳ pending<br/>3 días"]
+    P -->|"accept (transacción)"| A["🔒 accepted<br/>artículo reservado · 24 h"]
+    P -->|"reject · withdraw · caduca<br/>· se acepta otra"| X["✖ cerrada"]
+    A -->|"POST /checkout { offerId }"| U["🧾 used → pedido → pago"]
+    A -->|"no se paga a tiempo"| X
+```
+
+| | Cómo |
+|---|---|
+| 💶 **Importe** | Entre el 50 % y el 100 % del precio del anuncio; se guarda también el precio de entonces (`listPrice`) |
+| 1️⃣ **Una viva por artículo** | Índice único parcial `{ buyerId, variantId }` en `pending`/`accepted`: el doble clic da 409 |
+| 🔒 **Aceptar** | En una transacción: retención atómica del artículo (`holdKind: offer`), la oferta a `accepted` y las demás del artículo a `rejected`. Dos aceptaciones a la vez: solo una |
+| ⏰ **Caducidad** | Perezosa (al leer, al ofertar, al añadir al carrito o comprar ese artículo) y periódica (CP4) |
 
 ### 💳 Pagar con Stripe
 

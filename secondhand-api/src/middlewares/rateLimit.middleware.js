@@ -1,6 +1,7 @@
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { AUTH_MESSAGES, LOGIN_RATE_LIMIT, REFRESH_RATE_LIMIT } from "../constants/auth.constants.js";
 import { CART_MESSAGES, CART_RATE_LIMIT } from "../constants/cart.constants.js";
+import { OFFER_MESSAGES, OFFER_RATE_LIMIT } from "../constants/offer.constants.js";
 import { CHECKOUT_RATE_LIMIT, ORDER_MESSAGES } from "../constants/order.constants.js";
 import { PAYMENT_MESSAGES, PAYMENT_RATE_LIMIT } from "../constants/payment.constants.js";
 import { QUESTION_MESSAGES, QUESTION_RATE_LIMIT } from "../constants/question.constants.js";
@@ -107,6 +108,16 @@ export const paymentRateLimit = rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
   handler: (_req, _res, next) => next(new TooManyRequestsError(PAYMENT_MESSAGES.TOO_MANY)),
+});
+
+/** Hacer ofertas, por usuario (después de `authenticate`): cada una avisa a un vendedor (ver OFFER_RATE_LIMIT). */
+export const offerRateLimit = rateLimit({
+  windowMs: OFFER_RATE_LIMIT.WINDOW_MS,
+  limit: OFFER_RATE_LIMIT.PER_USER,
+  keyGenerator: (req) => `user:${req.user.id}`,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  handler: (_req, _res, next) => next(new TooManyRequestsError(OFFER_MESSAGES.TOO_MANY)),
 });
 
 /** Denuncias, por usuario (después de `authenticate`): cada una obliga a un admin a revisarla (ver REPORT_RATE_LIMIT). */

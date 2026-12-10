@@ -27,7 +27,7 @@ export const productQuestionsRoutes = Router({ mergeParams: true });
  *     tags: [Preguntas]
  *     summary: Preguntar en un anuncio
  *     security: [{ cookieAuth: [] }]
- *     description: Cualquiera con sesión menos el vendedor (403). El anuncio tiene que estar a la venta (404). Como mucho 10 por hora (429).
+ *     description: Cualquiera con sesión menos el vendedor (403). El anuncio tiene que estar a la venta (404) y no vendido (409). Como mucho 10 por hora (429).
  *     parameters: [{ $ref: '#/components/parameters/ProductId' }]
  *     requestBody:
  *       required: true
@@ -39,6 +39,7 @@ export const productQuestionsRoutes = Router({ mergeParams: true });
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
+ *       409: { $ref: '#/components/responses/Conflict' }
  *       422: { $ref: '#/components/responses/ValidationError' }
  *       429: { $ref: '#/components/responses/TooManyRequests' }
  */

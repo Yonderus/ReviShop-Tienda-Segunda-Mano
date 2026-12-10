@@ -15,6 +15,7 @@ export const QUESTION_MESSAGES = Object.freeze({
   NOT_FOUND: "Pregunta no encontrada",
   PRODUCT_NOT_FOUND: "Producto no encontrado",
   OWN_PRODUCT: "No puedes preguntar en tu propio anuncio",
+  SOLD: "Este artículo ya se ha vendido: no admite preguntas nuevas",
   ONLY_SELLER_ANSWERS: "Solo el vendedor puede responder",
   ALREADY_ANSWERED: "Esta pregunta ya tiene respuesta",
   ONLY_SELLER_HIDES: "Solo el vendedor puede ocultar preguntas de su anuncio",

@@ -62,11 +62,15 @@ export const questionService = {
     return questions.map((question) => toView(question, viewer));
   },
 
-  /** Preguntar en un anuncio a la venta. El vendedor no pregunta en lo suyo (403). */
+  /**
+   * Preguntar en un anuncio a la venta. El vendedor no pregunta en lo suyo (403) y un artículo vendido ya no admite
+   * preguntas nuevas (409); las que tenía se siguen viendo y el vendedor puede responder las pendientes.
+   */
   async ask(productId, text, actor) {
     const product = await productRepository.findRawById(productId);
     if (!product || product.deletedAt || !product.isActive) throw new NotFoundError(QUESTION_MESSAGES.PRODUCT_NOT_FOUND);
     if (sameId(product.sellerId, actor.id)) throw new ForbiddenError(QUESTION_MESSAGES.OWN_PRODUCT);
+    if (product.status === "vendido") throw new ConflictError(QUESTION_MESSAGES.SOLD);
     const question = await questionRepository.create({ productId, sellerId: product.sellerId, askerId: actor.id, text });
     return toView(await questionRepository.findViewById(question._id), actor);
   },

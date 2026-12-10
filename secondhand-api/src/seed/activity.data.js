@@ -12,18 +12,18 @@
  * historial sin marcar como vendido medio catálogo. La venta guarda su copia (snapshot), como las de verdad.
  */
 export const SOLD_LISTINGS = [
-  { key: "bolso", title: "Bolso de piel marrón", basePrice: 35, category: "otros", seller: "lucia", photo: 1062 },
-  { key: "lampara", title: "Lámpara de mesa nórdica", basePrice: 25, category: "hogar", seller: "lucia" }, // sin foto: la 1080 de picsum son fresas
-  { key: "botas", title: "Botas de montaña talla 38", basePrice: 40, category: "ropa", seller: "lucia", photo: 103 },
-  { key: "cocina", title: "Libro de cocina mediterránea", basePrice: 12, category: "libros", seller: "lucia", photo: 24 },
-  { key: "estatica", title: "Bicicleta estática plegable", basePrice: 90, category: "deportes", seller: "lucia", photo: 106 },
-  { key: "cafe", title: "Juego de café de porcelana", basePrice: 30, category: "hogar", seller: "lucia", photo: 225 },
-  { key: "sony", title: "Auriculares Sony WH-1000XM4", basePrice: 180, category: "electronica", seller: "juan", photo: 3 },
-  { key: "teclado", title: "Teclado mecánico Keychron K2", basePrice: 70, category: "ordenadores", seller: "juan", photo: 0 },
-  { key: "monitor", title: "Monitor Dell de 24 pulgadas", basePrice: 95, category: "ordenadores", seller: "juan", photo: 2 },
-  { key: "carretera", title: "Bicicleta de carretera talla M", basePrice: 320, category: "deportes", seller: "juan", photo: 1043 },
-  { key: "router", title: "Router WiFi 6 TP-Link", basePrice: 45, category: "electronica", seller: "juan", photo: 48 },
-  { key: "jbl", title: "Altavoz JBL Flip 5", basePrice: 60, category: "electronica", seller: "carlos", photo: 96 },
+  { key: "bolso", title: "Bolso de piel marrón", basePrice: 35, category: "otros", seller: "lucia", photo: "1598532163257-ae3c6b2524b6" },
+  { key: "lampara", title: "Lámpara de mesa nórdica", basePrice: 25, category: "hogar", seller: "lucia", photo: "1517991104123-1d56a6e81ed9" },
+  { key: "botas", title: "Botas de montaña talla 38", basePrice: 40, category: "ropa", seller: "lucia", photo: "1575987116913-e96e7d490b8a" },
+  { key: "cocina", title: "Libro de cocina mediterránea", basePrice: 12, category: "libros", seller: "lucia", photo: "1542010589005-d1eacc3918f2" },
+  { key: "estatica", title: "Bicicleta estática plegable", basePrice: 90, category: "deportes", seller: "lucia", photo: "1707985287164-c84627ad6eba" },
+  { key: "cafe", title: "Juego de café de porcelana", basePrice: 30, category: "hogar", seller: "lucia", photo: "1592304502437-178c9adcf9ca" },
+  { key: "sony", title: "Auriculares Sony WH-1000XM4", basePrice: 180, category: "electronica", seller: "juan", photo: "1618366712010-f4ae9c647dcb" },
+  { key: "teclado", title: "Teclado mecánico Keychron K2", basePrice: 70, category: "ordenadores", seller: "juan", photo: "1618384887929-16ec33fab9ef" },
+  { key: "monitor", title: "Monitor Dell de 24 pulgadas", basePrice: 95, category: "ordenadores", seller: "juan", photo: "1547658718-1cdaa0852790" },
+  { key: "carretera", title: "Bicicleta de carretera talla M", basePrice: 320, category: "deportes", seller: "juan", photo: "1532298229144-0ec0c57515c7" },
+  { key: "router", title: "Router WiFi 6 TP-Link", basePrice: 45, category: "electronica", seller: "juan", photo: "1606904825846-647eb07f5be2" },
+  { key: "jbl", title: "Altavoz JBL Flip 5", basePrice: 60, category: "electronica", seller: "carlos", photo: "1608043152269-423dbba4e7e1" },
 ];
 
 /** Una valoración: nota general, criterios (al vendedor también "asDescribed") y comentario opcional. */

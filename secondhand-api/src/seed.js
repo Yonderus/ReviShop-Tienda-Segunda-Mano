@@ -27,7 +27,7 @@ import { hashPassword } from "./utils/password.js";
 import { buildSku, variantSlugBase } from "./utils/productVariant.utils.js";
 import { uniqueSlug } from "./utils/slugify.js";
 import { QUESTIONS, SALES, SOLD_LISTINGS, toBuyer } from "./seed/activity.data.js";
-import { CATEGORIES, PRODUCTS, ROLES, SUBCATEGORIES, USERS, photo } from "./seed/catalog.data.js";
+import { CATEGORIES, PRODUCTS, ROLES, SUBCATEGORIES, USERS, photo, shot } from "./seed/catalog.data.js";
 
 // Los datos (roles, usuarios, catálogo y actividad de ejemplo) están en `seed/`; aquí, los pasos que los insertan.
 
@@ -184,7 +184,7 @@ async function seedSoldListing(spec, users, categories, soldAt) {
     deletedAt,
   });
   await seedVariants(product, { status: "vendido" });
-  await seedProductImages(product, photoId ? [{ url: photo(photoId), alt: data.title }] : []);
+  await seedProductImages(product, photoId ? [{ url: shot(photoId), alt: data.title }] : []);
   await productService.recalculateStatus(product._id);
   await cascadeSoftDelete(product._id, deletedAt);
   return product;

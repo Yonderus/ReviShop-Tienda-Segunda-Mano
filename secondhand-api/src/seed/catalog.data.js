@@ -9,7 +9,10 @@ import { USER_STATUS } from "../constants/user.constants.js";
  */
 
 const daysAgo = (days) => new Date(Date.now() - days * DAY_MS);
+/** Avatares de ejemplo (picsum). */
 export const photo = (id, size = "800/600") => `https://picsum.photos/id/${id}/${size}`;
+/** Foto de producto de Unsplash (licencia libre), recortada a 4:5 como las tarjetas. Cada anuncio tiene la suya. */
+export const shot = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&h=1000&q=75`;
 
 export const ROLES = [
   { name: "Administrador", slug: ROLE.ADMIN, description: "Gestión completa de la plataforma", permissions: [...PERMISSIONS] },
@@ -91,6 +94,7 @@ export const PRODUCTS = [
   // Activos
   {
     title: "iPhone 13 Pro",
+    images: [{ url: shot("1637496652486-99d500bcdd18"), alt: "iPhone 13 Pro azul sierra sobre una mesa" }],
     description: "Estado impecable, con caja original y cargador. Sin arañazos.",
     basePrice: 600,
     category: "moviles",
@@ -104,6 +108,7 @@ export const PRODUCTS = [
   },
   {
     title: "Chaqueta North Face Thermoball",
+    images: [{ url: shot("1769689388217-c3c8fec7099d"), alt: "Chaqueta acolchada negra puesta" }],
     description: "Usada dos temporadas, sin roturas. Color negro.",
     basePrice: 85,
     category: "chaquetas",
@@ -118,6 +123,7 @@ export const PRODUCTS = [
   },
   {
     title: "Bicicleta de montaña BTT 29 pulgadas",
+    images: [{ url: shot("1780004189175-202169141544"), alt: "Bicicleta de montaña aparcada en un sendero" }],
     description: "Cuadro aluminio, 27 velocidades, frenos de disco hidráulicos.",
     basePrice: 320,
     category: "vehiculos",
@@ -127,6 +133,7 @@ export const PRODUCTS = [
   },
   {
     title: "Mesa escritorio IKEA MALM",
+    images: [{ url: shot("1760662939135-d13f04cc3a13"), alt: "Escritorio blanco con silla junto a la pared" }],
     description: "140x65cm, color roble, en perfecto estado. Desmontada.",
     basePrice: 45,
     category: "hogar",
@@ -136,6 +143,7 @@ export const PRODUCTS = [
   },
   {
     title: "PlayStation 5 Digital Edition",
+    images: [{ url: shot("1606144042614-b2417e99c4e3"), alt: "Consola blanca con su mando inalámbrico" }],
     description: "Con 2 mandos y 3 juegos digitales. Funciona perfectamente.",
     basePrice: 380,
     category: "electronica",
@@ -145,6 +153,7 @@ export const PRODUCTS = [
   },
   {
     title: "Cámara analógica telemétrica años 60",
+    images: [{ url: shot("1551264950-49fb963d1493"), alt: "Cámara de carrete negra y plateada" }],
     description: "Revisada y funcionando. Ideal para colección o para disparar carrete.",
     basePrice: 140,
     category: "electronica",
@@ -152,10 +161,13 @@ export const PRODUCTS = [
     condition: "bueno",
     location: "Valencia",
     status: "reservado",
-    images: [{ url: photo(250), alt: "Cámara analógica telemétrica sobre un piano" }],
   },
   {
     title: "MacBook Air 13 pulgadas",
+    images: [
+      { url: shot("1651241680016-cc9e407e7dc3"), alt: "MacBook Air plateado entreabierto" },
+      { url: shot("1717865499857-ec35ce6e65fa"), alt: "MacBook Air cerrado sobre una mesa de madera" },
+    ],
     description: "Batería al 82 %, teclado perfecto. Se entrega formateado.",
     basePrice: 420,
     category: "ordenadores",
@@ -163,13 +175,10 @@ export const PRODUCTS = [
     condition: "aceptable",
     location: "Zaragoza",
     status: "vendido",
-    images: [
-      { url: photo(0), alt: "MacBook Air sobre una mesa de madera" },
-      { url: photo(180), alt: "MacBook Air abierto junto a una libreta" },
-    ],
   },
   {
     title: "Raqueta de pádel Bullpadel Vertex",
+    images: [{ url: shot("1657704358775-ed705c7388d2"), alt: "Raqueta de pádel y pelota en la pista" }],
     description: "Sin estrenar, con funda original.",
     basePrice: 95,
     category: "padel",
@@ -179,6 +188,7 @@ export const PRODUCTS = [
   },
   {
     title: "Sudadera Adidas Originals",
+    images: [{ url: shot("1636923611438-8fd1e53ed06c"), alt: "Sudadera con capucha azul marino" }],
     description: "Algodón grueso, lavada pocas veces. Sin bolitas ni manchas.",
     basePrice: 30,
     category: "ropa",
@@ -190,10 +200,10 @@ export const PRODUCTS = [
       { options: [{ key: "talla", value: "M" }, { key: "color", value: "Azul" }] },
       { options: [{ key: "talla", value: "L" }, { key: "color", value: "Verde" }], price: 25 },
     ],
-    images: [{ url: photo(1059), alt: "Sudadera doblada sobre una silla" }],
   },
   {
     title: "Portátil Lenovo ThinkPad T14",
+    images: [{ url: shot("1791136777723-684c840336f3"), alt: "Teclado de ThinkPad con el TrackPoint rojo" }],
     description: "Procesador i5, SSD de 512 GB. Batería que aguanta una jornada.",
     basePrice: 380,
     category: "ordenadores",
@@ -204,10 +214,10 @@ export const PRODUCTS = [
       { options: [{ key: "memoria", value: "8 GB" }], price: 380 },
       { options: [{ key: "memoria", value: "16 GB" }], price: 430, status: "reservado" },
     ],
-    images: [{ url: photo(2), alt: "Portátil abierto sobre un escritorio" }],
   },
   {
     title: "Samsung Galaxy S21",
+    images: [{ url: shot("1772182092777-6b1bf0a362fe"), alt: "Móvil Samsung Galaxy con triple cámara" }],
     description: "Pantalla sin arañazos, siempre con funda. Libre de operador.",
     basePrice: 260,
     category: "moviles",
@@ -221,17 +231,17 @@ export const PRODUCTS = [
   },
   {
     title: "Sofá de dos plazas gris",
+    images: [{ url: shot("1698936061086-2bf99c7b9fc5"), alt: "Sofá gris con cojines" }],
     description: "Tela lavable, 160 cm de ancho. Hay que recogerlo en Bilbao.",
     basePrice: 150,
     category: "hogar",
     seller: "carlos",
     condition: "aceptable",
     location: "Bilbao",
-    // Sin foto: la 1080 de picsum eran fresas y no hay un sofá a mano. La tienda enseña el marcador con el nombre.
-    images: [],
   },
   {
     title: "Patines en línea Oxelo",
+    images: [{ url: shot("1707126814193-3f1e29660228"), alt: "Patines en línea negros sobre el asfalto" }],
     description: "Talla 40, ruedas cambiadas hace un mes. Incluye protecciones.",
     basePrice: 40,
     category: "deportes",
@@ -241,6 +251,7 @@ export const PRODUCTS = [
   },
   {
     title: "Trilogía El Señor de los Anillos",
+    images: [{ url: shot("1767219077120-1aa6d2398717"), alt: "Lomo de El Señor de los Anillos con el emblema dorado" }],
     description: "Edición de bolsillo, los tres tomos. Lomos algo gastados.",
     basePrice: 22,
     category: "libros",
@@ -252,6 +263,7 @@ export const PRODUCTS = [
   // Inactivos
   {
     title: "Despertador vintage de cuerda",
+    images: [{ url: shot("1673733003091-6dae0e6dafa5"), alt: "Despertador de dos campanas" }],
     description: "Funciona, pero el cristal tiene una marca. Pieza decorativa.",
     basePrice: 18,
     category: "hogar",
@@ -259,10 +271,10 @@ export const PRODUCTS = [
     condition: "mejorable",
     location: "Zaragoza",
     isActive: false,
-    images: [{ url: photo(175), alt: "Despertador vintage de esfera blanca" }],
   },
   {
     title: "Taza de cerámica coleccionable",
+    images: [{ url: shot("1782351094137-14cef7134c18"), alt: "Taza de cerámica hecha a mano sobre madera" }],
     description: "Edición ilustrada, nunca usada.",
     basePrice: 12,
     category: "hogar",
@@ -270,10 +282,10 @@ export const PRODUCTS = [
     condition: "nuevo",
     location: "Valencia",
     isActive: false,
-    images: [{ url: photo(30), alt: "Taza de cerámica ilustrada" }],
   },
   {
     title: "LEGO Star Wars Halcón Milenario",
+    images: [{ url: shot("1585366119957-e9730b6d0f60"), alt: "Minifiguras LEGO de Star Wars" }],
     description: "Completo, con instrucciones. Caja algo gastada.",
     basePrice: 110,
     category: "juguetes",
@@ -286,6 +298,7 @@ export const PRODUCTS = [
   // Papelera
   {
     title: "iPhone SE 64GB",
+    images: [{ url: shot("1729860647892-c4f007dbc513"), alt: "iPhone sobre una mesa de madera" }],
     description: "Batería nueva. Retirado por el vendedor.",
     basePrice: 90,
     category: "moviles",
@@ -293,10 +306,10 @@ export const PRODUCTS = [
     condition: "aceptable",
     location: "Madrid",
     deletedAt: daysAgo(2),
-    images: [{ url: photo(160), alt: "iPhone SE sobre una mesa" }],
   },
   {
     title: "Pack de auriculares, reloj y cartera",
+    images: [{ url: shot("1628911771814-5d61388efbf7"), alt: "Auriculares, reloj, móvil y accesorios sobre fondo oscuro" }],
     description: "Lote de accesorios en buen estado.",
     basePrice: 60,
     category: "otros",
@@ -305,10 +318,10 @@ export const PRODUCTS = [
     location: "Zaragoza",
     status: "vendido",
     deletedAt: daysAgo(9),
-    images: [{ url: photo(26), alt: "Auriculares, reloj, cartera y gafas sobre fondo gris" }],
   },
   {
     title: "Colección Harry Potter tapa dura",
+    images: [{ url: shot("1600189261900-da2183219c28"), alt: "Libros de Harry Potter sobre una cama" }],
     description: "Los 7 libros, edición Salamandra.",
     basePrice: 70,
     category: "libros",

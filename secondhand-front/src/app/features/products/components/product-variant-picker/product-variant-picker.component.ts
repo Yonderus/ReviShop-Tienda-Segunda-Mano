@@ -26,9 +26,9 @@ import { variantLabel } from '../../models/product.utils';
         @for (variant of variants(); track variant._id) {
           <label
             class="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-md border bg-surface px-3.5 py-2.5 transition-colors duration-fast"
-            [class.border-ink]="variant._id === selectedId()"
+            [class.border-accent]="variant._id === selectedId()"
             [class.ring-1]="variant._id === selectedId()"
-            [class.ring-ink]="variant._id === selectedId()"
+            [class.ring-accent]="variant._id === selectedId()"
             [class.border-line-strong]="variant._id !== selectedId()"
             [class.hover:border-ink-muted]="variant._id !== selectedId()"
           >

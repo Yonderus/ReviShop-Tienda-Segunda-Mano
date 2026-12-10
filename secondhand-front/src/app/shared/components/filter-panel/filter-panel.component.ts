@@ -93,7 +93,7 @@ export interface PriceRange {
                     >
                       <span
                         class="grid size-4 shrink-0 place-items-center rounded-sm border transition-colors duration-fast"
-                        [class]="isSelected(group.key, option.value) ? 'border-ink bg-ink text-canvas' : 'border-line-strong bg-surface text-transparent'"
+                        [class]="isSelected(group.key, option.value) ? 'border-accent bg-accent text-white' : 'border-line-strong bg-surface text-transparent'"
                         aria-hidden="true"
                       ><app-icon name="check" [size]="12" /></span>
                       <span class="flex-1" [class.font-medium]="isSelected(group.key, option.value)">{{ option.label }}</span>

@@ -286,12 +286,12 @@ export class UiReferencePageComponent {
   ];
 
   protected readonly swatches: Swatch[] = [
-    { token: 'brand-900', hex: '#27332E', use: 'Cabecera', dark: true },
-    { token: 'ink', hex: '#1D2321', use: 'Texto, botón principal', dark: true },
+    { token: 'brand-900', hex: '#0F1B3D', use: 'Cabecera', dark: true },
+    { token: 'ink', hex: '#0F172A', use: 'Texto', dark: true },
     { token: 'ink-muted', hex: '#5A635F', use: 'Texto secundario', dark: true },
     { token: 'line-strong', hex: '#858F8A', use: 'Bordes de campo' },
     { token: 'line', hex: '#D5D9D6', use: 'Filetes, escala' },
-    { token: 'canvas', hex: '#F4F5F3', use: 'Fondo' },
+    { token: 'canvas', hex: '#F5F7FA', use: 'Fondo' },
     { token: 'surface', hex: '#FFFFFF', use: 'Tarjetas' },
     { token: 'reserve', hex: '#3550D4', use: 'Solo reservar', dark: true },
     { token: 'success', hex: '#1E6B45', use: 'Disponible, hecho', dark: true },

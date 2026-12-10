@@ -30,27 +30,26 @@
  */
 @layer base {
   :root {
-    /* Marca: verde gris de caja de archivo */
-    --color-brand-50: 241 244 242;
-    --color-brand-100: 225 232 228;
-    --color-brand-200: 195 208 201;
-    --color-brand-300: 157 176 166;
-    --color-brand-400: 116 139 128;
-    --color-brand-500: 84 107 96;
-    --color-brand-600: 62 82 73;
-    --color-brand-700: 54 72 63;
-    --color-brand-800: 46 61 54;
-    --color-brand-900: 39 51 46;
+    /* Marca: azul marino (el marco: cabecera, portada, panel). Va con el acento azul eléctrico */
+    --color-brand-50: 239 244 255;
+    --color-brand-100: 219 230 254;
+    --color-brand-200: 191 207 245;
+    --color-brand-300: 147 170 230;
+    --color-brand-400: 100 125 200;
+    --color-brand-500: 67 92 170;
+    --color-brand-600: 45 68 140;
+    --color-brand-700: 33 52 112;
+    --color-brand-800: 24 39 87;
+    --color-brand-900: 15 27 61;
 
-    /* Texto, superficies y filetes */
-    --color-ink: 29 35 33;
-    --color-ink-muted: 90 99 95;
-    --color-line: 213 217 214;
-    --color-line-strong: 133 143 138;
-    --color-canvas: 244 245 243;
+    /* Texto, superficies y filetes: grises fríos, a juego con el azul */
+    --color-ink: 15 23 42;
+    --color-ink-muted: 71 85 105;
+    --color-line: 214 220 230;
+    --color-line-strong: 128 139 158;
+    --color-canvas: 245 247 250;
     --color-surface: 255 255 255;
 
-    /* Reserva (azul lápiz): solo para reservar */
     /* Acento: lo que se pulsa y lo elegido. Blanco encima 5,2:1; sobre blanco 5,2:1 */
     --color-accent: 37 99 235;
     --color-accent-strong: 29 78 216;
@@ -74,8 +73,8 @@
     --color-danger: 179 38 30;
     --color-danger-soft: 251 233 231;
     --color-danger-line: 236 189 184;
-    --color-neutral: 74 82 78;
-    --color-neutral-soft: 231 234 232;
+    --color-neutral: 71 85 105;
+    --color-neutral-soft: 232 236 242;
     --color-star: 183 121 31;
 
     color-scheme: light;

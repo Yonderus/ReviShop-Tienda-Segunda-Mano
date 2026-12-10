@@ -13,7 +13,7 @@ import { ProductImage } from '../../models/image.model';
             <button
               type="button"
               class="block h-20 w-16 overflow-hidden rounded border-2 bg-neutral-soft transition-[border-color,opacity] duration-fast sm:h-[5.25rem] sm:w-[4.25rem]"
-              [class.border-ink]="i === active()"
+              [class.border-accent]="i === active()"
               [class.border-transparent]="i !== active()"
               [class.opacity-70]="i !== active()"
               [attr.aria-label]="'Ver foto ' + (i + 1) + ' de ' + images().length"

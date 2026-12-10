@@ -24,6 +24,28 @@ const envSchema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number({ error: "REFRESH_TOKEN_TTL_DAYS debe ser un número" }).int().positive().default(7),
   REFRESH_SESSION_MAX_DAYS: z.coerce.number({ error: "REFRESH_SESSION_MAX_DAYS debe ser un número" }).int().positive().default(30),
   REFRESH_REUSE_GRACE_SECONDS: z.coerce.number({ error: "REFRESH_REUSE_GRACE_SECONDS debe ser un número" }).int().min(0).default(30),
+  // Stripe, solo en modo de prueba: las claves «live» se rechazan. Sin ellas la API arranca, pero no cobra (503 en
+  // los endpoints de pago). La publicable se la pasa la API al front: así ninguna clave vive en el código.
+  STRIPE_SECRET_KEY: z
+    .string()
+    .regex(/^(sk|rk)_test_\w+$/, "STRIPE_SECRET_KEY debe ser una clave de prueba (sk_test_…): Revishop no cobra de verdad")
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  STRIPE_PUBLISHABLE_KEY: z
+    .string()
+    .regex(/^pk_test_\w+$/, "STRIPE_PUBLISHABLE_KEY debe ser una clave de prueba (pk_test_…)")
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  // Firma de los webhooks (whsec_…). Opcional: sin ella, el pago se confirma solo desde el front.
+  STRIPE_WEBHOOK_SECRET: z
+    .string()
+    .regex(/^whsec_\w+$/, "STRIPE_WEBHOOK_SECRET debe empezar por whsec_")
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  // t_reserva: minutos que «Comprar ya» retiene el artículo mientras se paga.
+  CHECKOUT_HOLD_MINUTES: z.coerce.number({ error: "CHECKOUT_HOLD_MINUTES debe ser un número" }).int().min(1).max(60).default(15),
+  // Horas que tiene el comprador para pagar una oferta aceptada.
+  OFFER_PAY_HOURS: z.coerce.number({ error: "OFFER_PAY_HOURS debe ser un número" }).int().min(1).max(168).default(24),
   // Solo la usa el seed; el servidor arranca sin ella.
   SEED_DEFAULT_PASSWORD: z
     .string()
@@ -58,4 +80,6 @@ export const env = Object.freeze({
   corsOrigins: Object.freeze(corsOrigins),
   /** Lo que dura el access token. */
   accessTokenExpiresIn: parsed.data.JWT_ACCESS_EXPIRES_IN,
+  /** Hay claves de Stripe: se puede cobrar (en modo de prueba). */
+  stripeEnabled: Boolean(parsed.data.STRIPE_SECRET_KEY && parsed.data.STRIPE_PUBLISHABLE_KEY),
 });

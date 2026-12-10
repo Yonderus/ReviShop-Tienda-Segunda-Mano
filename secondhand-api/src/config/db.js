@@ -18,6 +18,23 @@ export async function connectDB() {
   mongoose.connection.on("error", onError);
   await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: WAIT_FOR_DB_MS });
   console.log("MongoDB connected");
+  await checkReplicaSet();
+}
+
+/**
+ * Las transacciones (checkout, pagos) solo funcionan en un replica set. Un Mongo suelto (standalone) arranca igual,
+ * pero se avisa bien claro en el log: lo que necesite transacción responderá 503 con el motivo.
+ */
+async function checkReplicaSet() {
+  const hello = await mongoose.connection.db.admin().command({ hello: 1 });
+  if (hello.setName) {
+    console.log(`MongoDB: replica set «${hello.setName}» (transacciones disponibles)`);
+    return;
+  }
+  console.warn(
+    "⚠ MongoDB no es un replica set: el checkout y los pagos no funcionarán (necesitan transacciones).\n" +
+      "  Conviértelo en uno de un nodo: README de la API → «Transacciones: MongoDB como replica set» (npm run mongo:replset).",
+  );
 }
 
 /** Cierre intencionado (apagado de la API): sin el aviso de "desconectado". */

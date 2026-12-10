@@ -42,7 +42,7 @@ Se validan con Zod en un único sitio (`src/config/env.js`): si falta una obliga
 
 | Variable | | Uso |
 |---|:-:|---|
-| `MONGODB_URI` | ✅ | Conexión, p. ej. `mongodb://localhost:27017/secondhand-db` |
+| `MONGODB_URI` | ✅ | Conexión, p. ej. `mongodb://localhost:27017/secondhand-db?replicaSet=rs0`. Debe ser un **replica set** para el checkout ([abajo](#-transacciones-mongodb-como-replica-set)) |
 | `JWT_SECRET` | ✅ | Firma de los access tokens: **mínimo 32 caracteres**, aleatoria y fuera del repositorio |
 | `JWT_ACCESS_EXPIRES_IN` | | Duración del **access token**: `15m`, `1h`… (por defecto `15m`). Corto a propósito: el front lo renueva solo |
 | `REFRESH_TOKEN_TTL_DAYS` | | Días que vale cada **refresh token** (por defecto `7`) |
@@ -51,18 +51,53 @@ Se validan con Zod en un único sitio (`src/config/env.js`): si falta una obliga
 | `PORT` | | Puerto HTTP (por defecto `3000`) |
 | `NODE_ENV` | | `development` · `production` (cookies `Secure` y sin logs de error) · `test` |
 | `CORS_ORIGIN` | 🏭 | Orígenes del front, separados por comas, para la comprobación de `Origin` (CSRF). **CORS lo pone el gateway**. En desarrollo, si falta, `http://localhost:4200` |
+| `STRIPE_SECRET_KEY` | 💳 | Clave secreta de Stripe **de prueba** (`sk_test_…`). Las `sk_live_` se rechazan |
+| `STRIPE_PUBLISHABLE_KEY` | 💳 | Clave publicable **de prueba** (`pk_test_…`). La API se la pasa al front: ninguna clave vive en el código |
+| `STRIPE_WEBHOOK_SECRET` | | Firma de los webhooks (`whsec_…`). Sin ella, el pago se confirma solo desde el front |
+| `CHECKOUT_HOLD_MINUTES` | | **t_reserva**: minutos que «Comprar ya» retiene el artículo mientras se paga (por defecto `15`, de 1 a 60) |
+| `OFFER_PAY_HOURS` | | Horas para pagar una oferta aceptada (por defecto `24`, de 1 a 168) |
+| `SEED_DEFAULT_PASSWORD` | 🌱 | Contraseña de todos los usuarios del seed (mínimo 8 caracteres) |
+
+✅ obligatoria · 🏭 obligatoria en producción (en desarrollo tiene valor por defecto) · 💳 necesaria para cobrar (sin ella la API arranca, pero los pagos responden 503) · 🌱 solo para el seed
 
 > [!NOTE]
 > `JWT_EXPIRES_IN` (de cuando había un solo token de 1 día) **ya no se usa**: si sigue en tu `.env`, la API avisa al arrancar. Quítala o cámbiala por `JWT_ACCESS_EXPIRES_IN`.
-| `SEED_DEFAULT_PASSWORD` | 🌱 | Contraseña de todos los usuarios del seed (mínimo 8 caracteres) |
-
-✅ obligatoria · 🏭 obligatoria en producción (en desarrollo tiene valor por defecto) · 🌱 solo para el seed
 
 > [!TIP]
 > Genera un `JWT_SECRET` con:
 > ```bash
 > node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 > ```
+
+### 🔁 Transacciones: MongoDB como replica set
+
+El checkout y los pagos hacen varias escrituras que deben aplicarse **todas o ninguna** (retener el artículo, crear el
+pedido y el pago…). Eso son **transacciones**, y MongoDB solo las admite en un **replica set**. Basta uno de un solo
+nodo; los datos que ya tengas no se tocan. Con un MongoDB suelto la API arranca, pero avisa en el log y lo que
+necesite transacción responde `503`.
+
+En Windows, con MongoDB instalado como servicio:
+
+1. Abre **PowerShell como administrador** y añade la replicación al `mongod.cfg`:
+   ```powershell
+   Add-Content "C:\Program Files\MongoDB\Server\8.0\bin\mongod.cfg" "`nreplication:`n  replSetName: rs0"
+   ```
+2. Reinicia el servicio:
+   ```powershell
+   Restart-Service MongoDB
+   ```
+3. Desde la raíz del proyecto, inicia el replica set (comprueba el estado y lanza `replSetInitiate` si hace falta):
+   ```powershell
+   npm run mongo:replset
+   ```
+4. Cambia la URI del `.env` a `mongodb://localhost:27017/secondhand-db?replicaSet=rs0` y reinicia la API. Al arrancar
+   debe decir `MongoDB: replica set «rs0» (transacciones disponibles)`.
+
+**Cómo se usan** (`src/utils/transaction.js`): `runInTransaction(async (session) => { … })`. Todo lo que se escriba con
+`{ session }` se confirma junto o se deshace. Si dos transacciones chocan (`WriteConflict`, etiqueta
+`TransientTransactionError`), la transacción entera se **reintenta hasta 3 veces** con espera exponencial (100, 200 y
+400 ms, más algo de azar). Si se pierde la respuesta del commit (`UnknownTransactionCommitResult`), se repite **solo el
+commit**. Dentro no va nada externo (Stripe, correos), porque un reintento lo repetiría.
 
 ---
 

@@ -8,6 +8,7 @@
     "dev": "node scripts/dev.mjs",
     "seed": "node scripts/seed.mjs",
     "check": "node scripts/check.mjs",
+    "mongo:replset": "node scripts/replset.mjs",
     "install:all": "npm install --prefix secondhand-api && npm install --prefix secondhand-ai && npm install --prefix secondhand-gateway && npm install --prefix secondhand-front"
   },
   "engines": {

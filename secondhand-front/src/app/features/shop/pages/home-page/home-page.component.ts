@@ -5,12 +5,9 @@ import { CarouselComponent } from '../../../../shared/components/carousel/carous
 import { ErrorStateComponent } from '../../../../shared/components/error-state/error-state.component';
 import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
 import { IconComponent } from '../../../../shared/ui/icon.component';
-import { PricePipe } from '../../../../shared/utils/price.pipe';
-import { ProductImageComponent } from '../../../products/components/product-image/product-image.component';
-import { primaryImage } from '../../../products/models/product.utils';
 import { ProductCardComponent } from '../../../products/components/product-card/product-card.component';
-import { CONDITION_LABELS, CONDITION_LEVEL, Product } from '../../../products/models/product.model';
-import { LevelMeterComponent } from '../../../../shared/ui/level-meter.component';
+import { Product } from '../../../products/models/product.model';
+import { HeroCarouselComponent } from '../../components/hero-carousel/hero-carousel.component';
 import { CategoryCardComponent } from '../../components/category-card/category-card.component';
 import { LocationCardComponent } from '../../components/location-card/location-card.component';
 import { SellerCardComponent } from '../../components/seller-card/seller-card.component';
@@ -39,9 +36,7 @@ const LATEST = 8;
     SkeletonComponent,
     ErrorStateComponent,
     IconComponent,
-    ProductImageComponent,
-    PricePipe,
-    LevelMeterComponent,
+    HeroCarouselComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -69,46 +64,8 @@ const LATEST = 8;
           </dl>
         </div>
 
-        <!-- Recién llegados: tres anuncios disponibles como tarjetas (foto, precio, estado y condición), toda la tarjeta
-             es el enlace. El hueco está reservado desde el principio: sin saltos. -->
-        <section class="hidden rounded-2xl bg-surface p-4 text-ink shadow-lift sm:block lg:p-5" aria-labelledby="hero-new-title">
-          <div class="flex items-baseline justify-between gap-3">
-            <h2 id="hero-new-title" class="text-lg font-semibold tracking-tight">Recién llegados</h2>
-            <a routerLink="/shop" class="tap inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
-              Ver la tienda <app-icon name="chevronRight" [size]="16" />
-            </a>
-          </div>
-          <ul class="mt-4 grid grid-cols-3 gap-3">
-            @for (slot of heroSlots(); track $index) {
-              <li>
-                @if (slot; as piece) {
-                  <a
-                    [routerLink]="['/shop', piece.slug]"
-                    class="group flex h-full flex-col rounded-lg border border-line p-2 transition-colors duration-fast hover:border-accent"
-                  >
-                    <app-product-image class="photo-zoom aspect-[4/5] rounded" [src]="cover(piece)?.url" [alt]="cover(piece)?.alt || piece.title" sizes="(min-width: 1024px) 11rem, 28vw" />
-                    <span class="mt-2 flex items-center justify-between gap-2">
-                      <span class="text-lg font-semibold tabular-nums leading-tight">{{ piece.basePrice | price }}</span>
-                      <span class="rounded-sm bg-success-soft px-1.5 py-0.5 text-[0.6875rem] font-semibold text-success">Disponible</span>
-                    </span>
-                    <span class="mt-0.5 block truncate text-sm text-ink group-hover:underline">{{ piece.title }}</span>
-                    <span class="mt-auto flex items-center gap-2 pt-2">
-                      <app-level-meter [value]="conditionLevel[piece.condition]" [label]="conditionLabels[piece.condition]" caption="Condición" [showLabel]="false" />
-                      <span class="truncate text-xs text-ink-muted" aria-hidden="true">{{ conditionLabels[piece.condition] }}</span>
-                    </span>
-                  </a>
-                } @else {
-                  <span class="block rounded-lg border border-line p-2" aria-hidden="true">
-                    <span class="block aspect-[4/5] animate-pulse rounded bg-line/70"></span>
-                    <span class="mt-2 block h-5 w-16 animate-pulse rounded bg-line/70"></span>
-                    <span class="mt-1.5 block h-4 w-full animate-pulse rounded bg-line/70"></span>
-                    <span class="mt-3 block h-3 w-3/4 animate-pulse rounded bg-line/70"></span>
-                  </span>
-                }
-              </li>
-            }
-          </ul>
-        </section>
+        <!-- Carrusel de recién llegados: disponibles y con foto, de uno en uno -->
+        <app-hero-carousel class="block" [products]="heroSlides()" />
       </div>
     </section>
 
@@ -164,18 +121,15 @@ export class HomePageComponent implements OnInit {
   protected readonly firstLoad = computed(() => this.store.facetsLoading() && this.store.categories().length === 0);
 
   protected readonly latest = signal<Product[] | null>(null);
-  /** Las tres de la portada: solo disponibles y primero las que tienen foto. Mientras carga, tres huecos del mismo tamaño. */
-  protected readonly heroSlots = computed<(Product | null)[]>(() => {
+  /** Los del carrusel: hasta 6 disponibles, primero los que tienen foto. `null` mientras carga. */
+  protected readonly heroSlides = computed<Product[] | null>(() => {
     const latest = this.latest();
-    if (latest === null) return [null, null, null];
+    if (latest === null) return null;
     return latest
       .filter((product) => product.status === 'disponible')
       .sort((a, b) => Number(b.images.length > 0) - Number(a.images.length > 0))
-      .slice(0, 3);
+      .slice(0, 6);
   });
-  protected readonly conditionLevel = CONDITION_LEVEL;
-  protected readonly conditionLabels = CONDITION_LABELS;
-  protected readonly cover = primaryImage;
   /** Hechos del producto, no eslóganes: lo que de verdad pasa al reservar y al valorar. */
   protected readonly facts = [
     { term: '5 estados', text: 'Del nuevo al mejorable, a la vista.' },

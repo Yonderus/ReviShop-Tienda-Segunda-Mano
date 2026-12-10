@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 /** Trazados de Lucide (licencia ISC), todos con el mismo grosor de trazo. */
 const ICONS = {
   plus: ['M5 12h14', 'M12 5v14'],
+  pause: ['M6 4h4v16H6z', 'M14 4h4v16h-4z'],
+  play: ['M7 4l13 8-13 8z'],
   pencil: [
     'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z',
     'm15 5 4 4',

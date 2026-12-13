@@ -30,6 +30,19 @@ export const orderRepository = {
     return Order.countDocuments({ buyerId, status: ORDER_STATE.PENDING_PAYMENT, expiresAt: { $gt: now } });
   },
 
+  /**
+   * Integridad (CP8): pedidos pendientes de pago y aún en plazo que tocan estas variantes, o de los que el usuario es
+   * comprador (`buyerId`) o vendedor de algún artículo (`sellerId`).
+   */
+  async countPendingWith({ variantIds, buyerId, sellerId }, now = new Date()) {
+    const or = [];
+    if (buyerId) or.push({ buyerId });
+    const items = variantIds ? { variantId: { $in: variantIds } } : sellerId ? { sellerId } : null;
+    if (items) or.push({ _id: { $in: await OrderItem.distinct("orderId", { ...items, orderStatus: ORDER_STATE.PENDING_PAYMENT }) } });
+    if (!or.length) return 0;
+    return Order.countDocuments({ status: ORDER_STATE.PENDING_PAYMENT, expiresAt: { $gt: now }, $or: or });
+  },
+
   /** ⭐ RV-2026-000123: el contador del año se incrementa de forma atómica (dos pedidos a la vez, dos números). */
   async nextNumber(date = new Date(), session = null) {
     const year = date.getUTCFullYear();

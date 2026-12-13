@@ -154,6 +154,37 @@ export async function closeLiveOffers(filter, closeReason, now = new Date()) {
   return closed;
 }
 
+const count = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
+
+/**
+ * ⭐ Integridad (CP8): no se borra ni se desactiva lo que alguien está pagando. Si unas variantes (`variantIds`, las
+ * de un producto o una sola) o un usuario (`userId`, como comprador o como vendedor) tienen un pedido
+ * `pending_payment` en plazo o una oferta aceptada sin pagar → 409 con el motivo. Antes se caduca lo vencido, para
+ * no bloquear por algo que ya no cuenta. Las ofertas pendientes no bloquean: al borrar o desactivar se cierran.
+ * `action`: «eliminar el producto», «desactivar la variante»…
+ */
+export async function assertNoLiveCommitments({ variantIds, userId }, action) {
+  const now = new Date();
+  if (variantIds) {
+    await expireOverdueOrders({ variantIds }, now);
+    await expireOverdueOffers(now, { variantIds });
+  } else {
+    await expireOverdueOrders({ buyerId: userId }, now);
+    await expireOverdueOffers(now, { userId });
+  }
+  const orders = await orderRepository.countPendingWith(variantIds ? { variantIds } : { buyerId: userId, sellerId: userId }, now);
+  const offers = await offerRepository.countAcceptedLive(
+    now,
+    variantIds ? { variantId: { $in: variantIds } } : { $or: [{ buyerId: userId }, { sellerId: userId }] },
+  );
+  if (!orders && !offers) return;
+  const reasons = [
+    orders && count(orders, "un pedido pendiente de pago", "pedidos pendientes de pago"),
+    offers && count(offers, "una oferta aceptada sin pagar", "ofertas aceptadas sin pagar"),
+  ].filter(Boolean);
+  throw new ConflictError(`No se puede ${action}: tiene ${reasons.join(" y ")}. Espera a que se pague o caduque.`);
+}
+
 /**
  * Una variante que retiene un pedido (alguien la está pagando) o una oferta aceptada no cambia de estado a mano ni
  * se vende por otro camino: 409. Antes se caducan los pedidos vencidos que la retenían.

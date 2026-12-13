@@ -216,6 +216,7 @@ router.patch("/:id/status", authenticate, validate({ params: idParamsSchema, bod
  *   patch:
  *     tags: [Productos]
  *     summary: Activar o desactivar (visibilidad en la tienda)
+ *     description: Desactivar cierra sus ofertas pendientes. 409 si tiene un pedido pendiente de pago o una oferta aceptada sin pagar (con el motivo).
  *     security: [{ cookieAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/ProductId' }]
  *     requestBody:
@@ -266,13 +267,14 @@ router.patch("/:id/restore", adminOnly, validate({ params: idParamsSchema, body:
  *     tags: [Productos]
  *     summary: Mover a la papelera (soft delete)
  *     security: [{ cookieAuth: [] }]
- *     description: También sus variantes e imágenes, con la misma fecha.
+ *     description: También sus variantes e imágenes, con la misma fecha. 409 si tiene un pedido pendiente de pago o una oferta aceptada sin pagar (con el motivo). Los pedidos ya pagados se conservan con su copia.
  *     parameters: [{ $ref: '#/components/parameters/ProductId' }]
  *     responses:
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       204: { description: Eliminado }
  *       404: { $ref: '#/components/responses/NotFound' }
+ *       409: { $ref: '#/components/responses/Conflict' }
  */
 router.delete("/:id", authenticate, validate({ params: idParamsSchema }), softDeleteProduct);
 

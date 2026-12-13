@@ -472,6 +472,28 @@ Todo va a `environment.apiUrl` como el resto (`/ai/...`): el **gateway** decide 
 - **El navbar no depende del carrito:** tiene un hueco `ng-content` y es el layout quien pone ahí el botón.
 - **Ofertas:** los botones salen de `can` (la API decide), cada acción pide confirmación y explica su consecuencia, y la vista por defecto de Ofertas se fija al entrar (si no, al contestar la última saltaría de Recibidas a Enviadas). El diálogo es un Reactive Form con mínimo (la mitad) y máximo (el precio) y atajos −5/−10/−20 %.
 - **Pagar:** `CheckoutStore` crea el pedido con una `Idempotency-Key` por intento (reintentar tras un corte no duplica) y navega a `/checkout/:orderId`. Stripe.js se carga **solo en esa página** (`import()` + `loadStripe`); `confirmPayment` con `redirect: 'if_required'` y después la API confirma con Stripe. El estado sale siempre de la API: recargar no pierde nada.
+- **Flujo de la compra** (la API decide cada paso; el front solo lo enseña):
+
+  ```mermaid
+  sequenceDiagram
+      participant U as Comprador
+      participant F as Front
+      participant API
+      participant S as Stripe
+      U->>F: Comprar ya · Pagar (carrito) · Pagar la oferta
+      F->>API: POST /checkout (Idempotency-Key)
+      API-->>F: pedido pending_payment (artículos apartados)
+      F->>F: /checkout/:orderId (cuenta atrás)
+      F->>API: POST /payments/:id/intent
+      API-->>F: clientSecret
+      F->>S: confirmPayment (Payment Element)
+      F->>API: POST /payments/:id/confirm
+      API->>S: ¿cobrado?
+      API-->>F: paid → comprobante /orders/:id
+  ```
+
+  Si algo cambia por el camino (otro se lo lleva, caduca, el banco lo rechaza), la API responde con el estado real y la página lo enseña: reintentar, volver al carrito o ver el comprobante.
+- **Borrar o desactivar con algo pendiente:** si un anuncio, una variante o un usuario tiene un pedido por pagar o una oferta aceptada, la API responde 409 con el motivo; el interruptor optimista vuelve a su sitio y el aviso lo explica.
 - **Los errores de compra van junto al botón** («lo acaba de comprar otra persona…»), sin modal, y el carrito se recarga para enseñar cómo queda.
 
 </details>

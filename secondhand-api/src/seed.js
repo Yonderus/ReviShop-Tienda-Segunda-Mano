@@ -2,7 +2,10 @@ import { connectDB, disconnectDB } from "./config/db.js";
 import { env } from "./config/env.js";
 import { CATEGORY_STATUS } from "./constants/category.constants.js";
 import { IMAGE_KIND, IMAGE_OWNER, IMAGE_STATUS } from "./constants/image.constants.js";
-import { OFFER_ANSWER_DAYS } from "./constants/offer.constants.js";
+import { OFFER_ANSWER_DAYS, OFFER_CLOSE_REASON, OFFER_STATE } from "./constants/offer.constants.js";
+import { ORDER_CLOSE_REASON, ORDER_STATE } from "./constants/order.constants.js";
+import { PAYMENT_STATE } from "./constants/payment.constants.js";
+import { SALE_CLOSE_REASON, SALE_CONFIRM_DAYS } from "./constants/sale.constants.js";
 import { HOLD_KIND } from "./constants/product.constants.js";
 import { DAY_MS, HOUR_MS } from "./constants/time.constants.js";
 import { PROFILE_FIELDS, USER_STATUS } from "./constants/user.constants.js";
@@ -27,6 +30,7 @@ import { Report } from "./models/report.model.js";
 import { Review } from "./models/review.model.js";
 import { Sale } from "./models/sale.model.js";
 import { User } from "./models/user.model.js";
+import { orderRepository } from "./repositories/order.repository.js";
 import { cascadeSoftDelete, productService } from "./services/product.service.js";
 import { imagePosition } from "./utils/image.utils.js";
 import { hashPassword } from "./utils/password.js";
@@ -415,6 +419,168 @@ async function seedCartAndOffers(users) {
   await productService.recalculateStatus(sofa.product._id);
 }
 
+/**
+ * ⭐ Pedidos y ofertas de ejemplo (CP8), con fechas coherentes y **sin datos reales de Stripe** (`pi_seed_…`,
+ * `re_seed_…`: Stripe no los conoce, así que ninguno se puede volver a cobrar ni devolver):
+ * - **pagados**: tres de las ventas de seedActivity llegan desde su pedido (el router de Marta, el juego de café de
+ *   Carlos, pagado con una **oferta** usada, y el altavoz de ayer de Lucía), con su venta y sus valoraciones;
+ * - **reembolsado**: Marta pagó la PlayStation de Juan y Revishop se lo devolvió (la venta, cancelada);
+ * - **caducado**: Lucía no llegó a pagar el Galaxy S21 de Carlos;
+ * - **pendiente con poco tiempo**: Carlos está pagando ahora la cámara de Lucía (le quedan ~5 min; está apartada);
+ * - y ofertas **rechazada**, **retirada** y **caducada** (las pendiente y aceptada están en seedCartAndOffers).
+ * Los números (RV-AAAA-NNNNNN) salen del contador, por orden de fecha, como los de verdad.
+ */
+async function seedOrders(users) {
+  const hold = env.CHECKOUT_HOLD_MINUTES * 60 * 1000;
+  const ago = (ms) => new Date(Date.now() - ms);
+  const listing = async (where, label) => {
+    const product = await Product.findOne(where).setOptions(WITH_DELETED);
+    const variants = await ProductVariant.find({ productId: product._id }).setOptions(WITH_DELETED).sort({ order: 1 });
+    const variant = label ? variants.find((v) => v.options.some((o) => o.value === label)) : (variants.find((v) => v.status === "disponible") ?? variants[0]);
+    return { product, variant };
+  };
+  const saleOf = (product) => Sale.findOne({ productId: product._id });
+  const intentOf = (order) => `pi_seed_${String(order._id).slice(-12)}`;
+
+  // El pedido, sus artículos y su pago, con fechas del pasado. `sale`: la venta que le corresponde (si se pagó).
+  async function seedOrder({ buyer, item, price, createdAt, status, paidAt = null, closedAt = null, closeReason = null, offer = null, sale = null, payment }) {
+    const unitPrice = price ?? item.variant.price ?? item.product.basePrice;
+    const order = await Order.create({
+      buyerId: buyer._id,
+      offerId: offer?._id ?? null,
+      number: await orderRepository.nextNumber(createdAt),
+      subtotal: unitPrice,
+      total: unitPrice,
+      totalItems: 1,
+      status,
+      expiresAt: new Date(createdAt.getTime() + hold),
+      paidAt,
+      closedAt,
+      closeReason,
+    });
+    await OrderItem.create({
+      orderId: order._id,
+      variantId: item.variant._id,
+      productId: item.product._id,
+      sellerId: item.product.sellerId,
+      buyerId: buyer._id,
+      saleId: sale?._id ?? null,
+      unitPrice,
+      snapshot: { ...(await snapshotOf(item.product, item.variant)), price: unitPrice },
+      orderStatus: status,
+    });
+    await Payment.create({
+      orderId: order._id,
+      buyerId: buyer._id,
+      idempotencyKey: `order-${order._id}`,
+      amount: unitPrice,
+      paidAt,
+      ...payment(order),
+    });
+    if (sale) await Sale.updateOne({ _id: sale._id }, { orderId: order._id, "snapshot.price": unitPrice });
+    await backdate(Order, order._id, createdAt);
+    await OrderItem.collection.updateMany({ orderId: order._id }, { $set: { createdAt, updatedAt: createdAt } });
+    await Payment.collection.updateOne({ orderId: order._id }, { $set: { createdAt, updatedAt: closedAt ?? paidAt ?? createdAt } });
+    return order;
+  }
+
+  // Un pedido pagado para una venta de seedActivity: se pagó unos minutos después de crearse, cuando se registró la venta.
+  const paidFor = async ({ buyer, item, offer, price }) => {
+    const sale = await saleOf(item.product);
+    const paidAt = sale.createdAt;
+    return seedOrder({
+      buyer, item, price, offer, sale, paidAt,
+      createdAt: new Date(paidAt.getTime() - 4 * 60 * 1000),
+      status: ORDER_STATE.PAID,
+      payment: (order) => ({ status: PAYMENT_STATE.PAID, stripePaymentIntentId: intentOf(order) }),
+    });
+  };
+
+  const plans = [];
+
+  // ── Reembolsado: Marta pagó la PlayStation de Juan hace 11 días; al día siguiente Revishop le devolvió el dinero.
+  const ps5 = await listing({ slug: "playstation-5-digital-edition" });
+  plans.push({ at: ago(11 * DAY_MS), run: async (createdAt) => {
+    const paidAt = new Date(createdAt.getTime() + 3 * 60 * 1000);
+    const refundedAt = new Date(paidAt.getTime() + DAY_MS);
+    const order = await seedOrder({
+      buyer: users.marta, item: ps5, createdAt, paidAt, status: ORDER_STATE.REFUNDED, closedAt: refundedAt, closeReason: ORDER_CLOSE_REASON.ADMIN_REFUND,
+      payment: (o) => ({ status: PAYMENT_STATE.REFUNDED, stripePaymentIntentId: intentOf(o), stripeRefundId: `re_seed_${String(o._id).slice(-12)}`, refundedAt }),
+    });
+    const sale = await Sale.create({
+      productId: ps5.product._id, variantId: ps5.variant._id, sellerId: ps5.product.sellerId, buyerId: users.marta._id, orderId: order._id,
+      snapshot: await snapshotOf(ps5.product, ps5.variant), previousVariantStatus: "disponible", status: "cancelled",
+      expiresAt: new Date(paidAt.getTime() + SALE_CONFIRM_DAYS * DAY_MS), closedAt: refundedAt, closeReason: SALE_CLOSE_REASON.ORDER_REFUNDED,
+    });
+    await backdate(Sale, sale._id, paidAt);
+    await OrderItem.updateOne({ orderId: order._id }, { saleId: sale._id });
+  } });
+
+  // ── Pagados, con la venta y las valoraciones de seedActivity.
+  const router = await listing({ title: "Router WiFi 6 TP-Link" });
+  plans.push({ at: (await saleOf(router.product)).createdAt, run: () => paidFor({ buyer: users.marta, item: router }) });
+
+  // El juego de café: Carlos ofreció 26 € (de 30); Lucía la aceptó y él la pagó: la oferta queda «used».
+  const cafe = await listing({ title: "Juego de café de porcelana" });
+  const cafeSale = await saleOf(cafe.product);
+  plans.push({ at: cafeSale.createdAt, run: async () => {
+    const acceptedAt = new Date(cafeSale.createdAt.getTime() - 5 * HOUR_MS);
+    const offer = await Offer.create({
+      variantId: cafe.variant._id, productId: cafe.product._id, sellerId: cafe.product.sellerId, buyerId: users.carlos._id,
+      listPrice: 30, amount: 26, message: "¿Te vale 26 € si lo recojo esta semana?",
+      status: OFFER_STATE.USED, respondedAt: acceptedAt, expiresAt: new Date(acceptedAt.getTime() + env.OFFER_PAY_HOURS * HOUR_MS),
+    });
+    await backdate(Offer, offer._id, new Date(acceptedAt.getTime() - 20 * HOUR_MS));
+    const order = await paidFor({ buyer: users.carlos, item: cafe, offer, price: 26 });
+    await Offer.updateOne({ _id: offer._id }, { orderId: order._id });
+  } });
+
+  const jbl = await listing({ title: "Altavoz JBL Flip 5" });
+  plans.push({ at: (await saleOf(jbl.product)).createdAt, run: () => paidFor({ buyer: users.lucia, item: jbl }) });
+
+  // ── Caducado: Lucía empezó a pagar el Galaxy S21 de Carlos hace 3 días y no terminó (el intent se canceló).
+  const galaxy = await listing({ slug: "samsung-galaxy-s21" });
+  plans.push({ at: ago(3 * DAY_MS), run: (createdAt) => {
+    const closedAt = new Date(createdAt.getTime() + hold);
+    return seedOrder({
+      buyer: users.lucia, item: galaxy, createdAt, status: ORDER_STATE.EXPIRED, closedAt, closeReason: ORDER_CLOSE_REASON.EXPIRED,
+      payment: (o) => ({ status: PAYMENT_STATE.CANCELLED, stripePaymentIntentId: intentOf(o), stripeIntentClosedAt: closedAt }),
+    });
+  } });
+
+  // ── Pendiente con poco tiempo: Carlos está pagando la cámara de Lucía; quedan unos 5 minutos y está apartada para él.
+  // Sin intent todavía: se crea al abrir la página de pago (con Stripe de verdad, en modo de prueba).
+  const camara = await listing({ slug: "camara-analogica-telemetrica-anos-60" });
+  plans.push({ at: ago(hold - 5 * 60 * 1000), run: async (createdAt) => {
+    const order = await seedOrder({ buyer: users.carlos, item: camara, createdAt, status: ORDER_STATE.PENDING_PAYMENT, payment: () => ({ status: PAYMENT_STATE.PENDING }) });
+    await ProductVariant.updateOne(
+      { _id: camara.variant._id },
+      { status: "reservado", holdKind: HOLD_KIND.CHECKOUT, holdRef: order._id, holdUntil: new Date(createdAt.getTime() + hold) },
+    );
+    await productService.recalculateStatus(camara.product._id);
+  } });
+
+  for (const plan of plans.sort((a, b) => a.at - b.at)) await plan.run(plan.at);
+
+  // ── Ofertas cerradas, una de cada (con su motivo).
+  const closedOffer = async ({ item, buyer, amount, message, status, closeReason, createdAt, closedAt }) => {
+    const offer = await Offer.create({
+      variantId: item.variant._id, productId: item.product._id, sellerId: item.product.sellerId, buyerId: buyer._id,
+      listPrice: item.variant.price ?? item.product.basePrice, amount, message,
+      status, closeReason, closedAt, respondedAt: status === OFFER_STATE.REJECTED ? closedAt : null,
+      expiresAt: new Date(createdAt.getTime() + OFFER_ANSWER_DAYS * DAY_MS),
+    });
+    await backdate(Offer, offer._id, createdAt);
+  };
+  const btt = await listing({ slug: "bicicleta-de-montana-btt-29-pulgadas" });
+  await closedOffer({ item: btt, buyer: users.carlos, amount: 200, message: "Te doy 200 y la recojo hoy.", status: OFFER_STATE.REJECTED, closeReason: OFFER_CLOSE_REASON.SELLER_REJECTED, createdAt: ago(4 * DAY_MS), closedAt: ago(4 * DAY_MS - 3 * HOUR_MS) });
+  const lenovo = await listing({ slug: "portatil-lenovo-thinkpad-t14" });
+  await closedOffer({ item: lenovo, buyer: users.lucia, amount: Math.round((lenovo.variant.price ?? lenovo.product.basePrice) * 0.8), message: "¿Lo dejarías en este precio?", status: OFFER_STATE.WITHDRAWN, closeReason: OFFER_CLOSE_REASON.BUYER_WITHDRAWN, createdAt: ago(2 * DAY_MS), closedAt: ago(2 * DAY_MS - HOUR_MS) });
+  const iphone = await listing({ slug: "iphone-13-pro" });
+  const expiredAt = ago(9 * DAY_MS);
+  await closedOffer({ item: iphone, buyer: users.marta, amount: Math.round((iphone.variant.price ?? iphone.product.basePrice) * 0.75), message: null, status: OFFER_STATE.EXPIRED, closeReason: OFFER_CLOSE_REASON.EXPIRED, createdAt: expiredAt, closedAt: new Date(expiredAt.getTime() + OFFER_ANSWER_DAYS * DAY_MS) });
+}
+
 /* ---------- Ejecución ---------- */
 
 async function seedDatabase() {
@@ -431,6 +597,7 @@ async function seedDatabase() {
     await seedAvatars(users);
     await seedActivity(users, categories);
     await seedCartAndOffers(users);
+    await seedOrders(users);
 
     const count = (filter) => products.filter(filter).length;
     // Totales con la papelera incluida (el plugin de soft delete la oculta por defecto).
@@ -453,8 +620,10 @@ async function seedDatabase() {
     console.log(`  reports          ${await total(Report)}`);
     console.log(`  carts            ${await total(Cart)} (cart_items ${await total(CartItem)})`);
     console.log(
-      `  offers           ${await total(Offer)} (pendientes ${await Offer.countDocuments({ status: "pending" })}, aceptadas ${await Offer.countDocuments({ status: "accepted" })})`,
+      `  offers           ${await total(Offer)} (pendientes ${await Offer.countDocuments({ status: "pending" })}, aceptadas ${await Offer.countDocuments({ status: "accepted" })}, cerradas ${await Offer.countDocuments({ status: { $nin: ["pending", "accepted"] } })})`,
     );
+    const byStatus = async (Model) => (await Model.aggregate([{ $group: { _id: "$status", n: { $sum: 1 } } }])).map((s) => `${s._id} ${s.n}`).join(", ");
+    console.log(`  orders           ${await total(Order)} (${await byStatus(Order)}) · payments ${await total(Payment)} (${await byStatus(Payment)})`);
 
     await disconnectDB();
     process.exit(0);

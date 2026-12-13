@@ -120,8 +120,9 @@ export class AdminProductsPageComponent implements OnChanges {
       void this.alert.success(isActive ? `"${product.title}" vuelve a estar activo` : `"${product.title}" pasa a Inactivos`);
     } catch (error) {
       if (error instanceof ApiError && error.isConflict) {
-        void this.alert.error('Este producto está en la papelera. Restáuralo antes de activarlo.');
-        // Nuestra caché estaba desfasada: se recargan las tres colecciones.
+        // 409: está en la papelera, o tiene un pedido pendiente de pago o una oferta aceptada (CP8). La API dice cuál.
+        void this.alert.error(error.message);
+        // Puede que nuestra caché estuviera desfasada: se recargan las tres colecciones.
         void this.store.loadCollections({ force: true });
       }
     }

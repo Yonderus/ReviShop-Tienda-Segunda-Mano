@@ -124,7 +124,9 @@ export const cartRepository = {
    * @returns {Promise<{ variants: Map, products: Map, images: { variant: object, product: object }, sellers: Map }>}
    */
   async findCatalogFor(items) {
-    const ids = (field) => [...new Set(items.map((item) => String(item[field])))];
+    // Sin los vacíos: una referencia que ya no existe (un vendedor borrado de la base de datos) llega como null y no
+    // puede convertirse en un "null" que rompa la consulta: ese dato sale como «Usuario de Revishop» o «Anuncio eliminado».
+    const ids = (field) => [...new Set(items.map((item) => item[field]).filter(Boolean).map(String))];
     const variantIds = ids("variantId");
     const productIds = ids("productId");
     const [variants, products, variantImages, productImages, sellers] = await Promise.all([

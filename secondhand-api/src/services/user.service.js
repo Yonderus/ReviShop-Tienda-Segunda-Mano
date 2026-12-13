@@ -11,7 +11,7 @@ import { userRepository } from "../repositories/user.repository.js";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../utils/AppError.js";
 import { hashPassword } from "../utils/password.js";
 import { profileService } from "./profile.service.js";
-import { closeLiveOffers } from "./orderHold.service.js";
+import { assertNoLiveCommitments, closeLiveOffers } from "./orderHold.service.js";
 import { roleService } from "./role.service.js";
 
 /*
@@ -212,6 +212,7 @@ export const userService = {
     if (!user) throw new NotFoundError("Usuario no encontrado");
     if (user.deletedAt) throw new ConflictError("El usuario está eliminado. Restáuralo antes de cambiar su visibilidad");
     if (!isActive) await assertNotLastAdmin(user, "desactivar");
+    if (!isActive) await assertNoLiveCommitments({ userId: user._id }, "desactivar el usuario");
     // Desactivar cierra sus sesiones: al reactivarlo tendrá que volver a iniciar sesión.
     await userRepository.updateById(id, isActive ? { isActive } : { isActive, ...closeSessions() });
     if (!isActive) await revokeRefreshSessions(id, REFRESH_REVOKE_REASON.ADMIN);
@@ -230,6 +231,8 @@ export const userService = {
         `No se puede eliminar: tiene ${plural(products, "producto", "productos")}. Desactívalo o suspéndelo si no quieres que venda.`,
       );
     }
+    // Como comprador: lo que esté pagando o tenga aceptado (como vendedor ya lo cubren sus productos).
+    await assertNoLiveCommitments({ userId: user._id }, "eliminar el usuario");
 
     // Cierra sus sesiones (si se restaura, tendrá que volver a iniciar sesión) y, en cascada y con la misma
     // fecha, su perfil y su avatar.

@@ -15,7 +15,7 @@ import { DEFAULT_OPTIONS_KEY, buildSku, variantSlugBase } from "../utils/product
 import { slugify, withNumericSuffix } from "../utils/slugify.js";
 import { categoryService } from "./category.service.js";
 import { recalculateProductStatus } from "./productStatus.service.js";
-import { assertVariantNotHeld, closeLiveOffers } from "./orderHold.service.js";
+import { assertNoLiveCommitments, assertVariantNotHeld, closeLiveOffers } from "./orderHold.service.js";
 import { userService } from "./user.service.js";
 
 const WRITABLE_FIELDS = ["title", "description", "basePrice", "condition", "location", "categoryId", "sellerId"];
@@ -41,6 +41,8 @@ export async function assertNoLiveSale(variantId) {
   // Lo mismo si la retiene un pedido que se está pagando o una oferta aceptada.
   await assertVariantNotHeld(variantId);
 }
+
+const variantIdsOf = async (productId) => (await productVariantRepository.findLiveByProduct(productId)).map((v) => v._id);
 
 /** ¿Puede verlo? Activo: cualquiera. Inactivo: solo su vendedor o un admin. */
 const canSee = (actor, product) => product.isActive || isOwnerOrAdmin(actor, product.sellerId);
@@ -237,8 +239,9 @@ export const productService = {
     if (product.deletedAt) {
       throw new ConflictError("El producto está eliminado. Restáuralo antes de cambiar su visibilidad");
     }
+    if (!isActive) await assertNoLiveCommitments({ variantIds: await variantIdsOf(product._id) }, "desactivar el producto");
     await productRepository.updateById(id, { isActive });
-    // Retirado de la tienda: sus ofertas vivas ya no pueden seguir (las aceptadas sueltan su variante).
+    // Retirado de la tienda: sus ofertas pendientes ya no pueden seguir (las aceptadas bloquean: 409 arriba).
     if (!isActive) await closeLiveOffers({ productId: product._id }, OFFER_CLOSE_REASON.VARIANT_UNAVAILABLE);
     return productRepository.findDetailById(id);
   },
@@ -247,6 +250,7 @@ export const productService = {
   async softDelete(id, actor) {
     const product = await findLiveProduct(id);
     assertCanModify(actor, product);
+    await assertNoLiveCommitments({ variantIds: await variantIdsOf(product._id) }, "eliminar el producto");
     const date = new Date();
     await productRepository.softDeleteById(id, date, actor.id);
     await cascadeSoftDelete(product._id, date, actor.id);

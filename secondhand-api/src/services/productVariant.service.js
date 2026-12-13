@@ -5,7 +5,7 @@ import { productVariantRepository } from "../repositories/productVariant.reposit
 import { saleRepository } from "../repositories/sale.repository.js";
 import { OFFER_CLOSE_REASON } from "../constants/offer.constants.js";
 import { SALE_CLOSE_REASON } from "../constants/sale.constants.js";
-import { closeLiveOffers } from "./orderHold.service.js";
+import { assertNoLiveCommitments, closeLiveOffers } from "./orderHold.service.js";
 import { ConflictError, NotFoundError, ValidationError } from "../utils/AppError.js";
 import { DEFAULT_OPTIONS_KEY, buildOptionsKey, buildSku, variantSlugBase } from "../utils/productVariant.utils.js";
 import { withNumericSuffix } from "../utils/slugify.js";
@@ -134,8 +134,9 @@ export const productVariantService = {
 
   async setActive(id, isActive, actor) {
     await findVariantToModify(id, actor);
+    if (!isActive) await assertNoLiveCommitments({ variantIds: [id] }, "desactivar la variante");
     await productVariantRepository.updateById(id, { isActive });
-    // Retirada: sus ofertas vivas ya no pueden seguir (si una aceptada la retenía, vuelve a disponible).
+    // Retirada: sus ofertas pendientes ya no pueden seguir (las aceptadas bloquean: 409 arriba).
     if (!isActive) await closeLiveOffers({ variantId: id }, OFFER_CLOSE_REASON.VARIANT_UNAVAILABLE);
     return productVariantRepository.findById(id);
   },
@@ -147,6 +148,7 @@ export const productVariantService = {
     if (live.length <= 1) {
       throw new ConflictError("Un producto necesita al menos una variante: si quieres quitarla, borra el producto");
     }
+    await assertNoLiveCommitments({ variantIds: [variant._id] }, "eliminar la variante");
     const date = new Date();
     await productVariantRepository.softDeleteByIds([variant._id], date, actor.id);
     await imageRepository.softDeleteByOwners(IMAGE_OWNER.PRODUCT_VARIANT, [variant._id], date, actor.id);

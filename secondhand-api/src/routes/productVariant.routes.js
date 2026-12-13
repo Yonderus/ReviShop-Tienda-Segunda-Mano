@@ -114,6 +114,7 @@ productVariantRoutes.patch("/:id/status", authenticate, validate({ params: idPar
  *   patch:
  *     tags: [Variantes]
  *     summary: Activar o desactivar
+ *     description: Desactivar cierra sus ofertas pendientes. 409 si tiene un pedido pendiente de pago o una oferta aceptada sin pagar (con el motivo).
  *     security: [{ cookieAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/VariantId' }]
  *     requestBody:
@@ -126,6 +127,7 @@ productVariantRoutes.patch("/:id/status", authenticate, validate({ params: idPar
  *         description: Visibilidad cambiada
  *         content: { application/json: { schema: { $ref: '#/components/schemas/VariantResponse' } } }
  *       404: { $ref: '#/components/responses/NotFound' }
+ *       409: { $ref: '#/components/responses/Conflict' }
  *       422: { $ref: '#/components/responses/ValidationError' }
  */
 productVariantRoutes.patch("/:id/active", authenticate, validate({ params: idParamsSchema, body: setActiveSchema }), setVariantActive);
@@ -137,7 +139,7 @@ productVariantRoutes.patch("/:id/active", authenticate, validate({ params: idPar
  *     tags: [Variantes]
  *     summary: Mover a la papelera (soft delete), con sus imágenes
  *     security: [{ cookieAuth: [] }]
- *     description: No se puede eliminar la última variante de un producto (409).
+ *     description: No se puede eliminar la última variante de un producto (409). 409 si tiene un pedido pendiente de pago o una oferta aceptada sin pagar (con el motivo).
  *     parameters: [{ $ref: '#/components/parameters/VariantId' }]
  *     responses:
  *       401: { $ref: '#/components/responses/Unauthorized' }

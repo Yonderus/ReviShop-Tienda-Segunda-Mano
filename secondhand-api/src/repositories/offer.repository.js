@@ -44,8 +44,8 @@ export const offerRepository = {
 
   /** Las vivas que cumplen `filter` (integridad: un anuncio que se retira, una cuenta que ya no puede entrar…). */
   /** Panel (CP7): ofertas aceptadas que aún esperan el pago. */
-  countAcceptedLive(now = new Date()) {
-    return Offer.countDocuments({ status: OFFER_STATE.ACCEPTED, expiresAt: { $gt: now } });
+  countAcceptedLive(now = new Date(), filter = {}) {
+    return Offer.countDocuments({ ...filter, status: OFFER_STATE.ACCEPTED, expiresAt: { $gt: now } });
   },
 
   findLiveWhere(filter) {
@@ -79,8 +79,4 @@ export const offerRepository = {
     return Offer.find(filter).sort({ expiresAt: 1 }).limit(limit).lean();
   },
 
-  /** ¿Alguna de estas variantes tiene una oferta aceptada? (integridad: no se borra lo que alguien va a pagar). */
-  existsAcceptedForVariants(variantIds) {
-    return Offer.exists({ variantId: { $in: variantIds }, status: OFFER_STATE.ACCEPTED });
-  },
 };

@@ -126,7 +126,7 @@ Los comandos de la raíz son scripts propios (`scripts/*.mjs`) que **solo usan N
 
 ### 👥 Usuarios de prueba
 
-El seed crea **3 roles, 6 usuarios** con sus perfiles, **13 categorías** (una en borrador), **20 productos** (14 activos, 3 inactivos y 3 en la papelera) más **12 ya vendidos** (retirados), **39 variantes** y sus fotos. Para probar las valoraciones trae también **16 ventas** (una pendiente), **29 valoraciones**, **6 preguntas**, **1 denuncia** abierta, **1 carrito** (Juan) y **2 ofertas** (una por contestar y otra aceptada) ([detalle](secondhand-api/README.md#-seed)). Todos los usuarios usan la contraseña de **`SEED_DEFAULT_PASSWORD`** (guardada con Argon2id).
+El seed crea **3 roles, 6 usuarios** con sus perfiles, **13 categorías** (una en borrador), **20 productos** (14 activos, 3 inactivos y 3 en la papelera) más **12 ya vendidos** (retirados), **39 variantes** y sus fotos. Para probar las valoraciones trae también **16 ventas** (una pendiente), **29 valoraciones**, **6 preguntas**, **1 denuncia** abierta, **1 carrito** (Juan), **6 ofertas** (una en cada estado) y **6 pedidos** (pagados, pendiente, caducado y reembolsado, con ids de Stripe inventados) ([detalle](secondhand-api/README.md#-seed)). Todos los usuarios usan la contraseña de **`SEED_DEFAULT_PASSWORD`** (guardada con Argon2id).
 
 | | Usuario | Email | Rol |
 |:-:|---|---|---|
@@ -141,6 +141,7 @@ El seed crea **3 roles, 6 usuarios** con sus perfiles, **13 categorías** (una e
 - 🌐 **En la web:** botón **Iniciar sesión** (`/login`). El admin llega al panel; el resto, a la tienda. **Cerrar sesión** está en el menú de tu foto.
 - ⭐ **Para la demo:** entra como **Lucía**: tiene una compra por confirmar, una valoración por hacer (Carlos ya la valoró: sistema ciego), una pregunta sin responder y una **oferta por contestar** (Marta le ofrece 24 € por la sudadera). Su perfil público es `/sellers/lucia-martin`.
 - 🛒 **El carrito:** entra como **Juan**: su carrito tiene una bajada de precio, algo ya vendido (en gris) y dos vendedoras; en la ficha del sofá sale «Reservado para ti · Pagar 128 €» (Carlos aceptó su oferta). Para pagar en modo de prueba: tarjeta `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC.
+- 🧾 **Pedidos:** como **admin**, el Resumen enseña las ventas del mes y **Pedidos** tiene uno en cada estado (abre el reembolsado o el pagado con oferta). Como **Carlos**, tiene un pedido **por pagar** con la cuenta atrás corriendo: si no lo paga en unos minutos, caduca y la cámara vuelve a la venta.
 - 📖 **En Swagger:** *Try it out* en `POST /auth/login` con el email y la contraseña. Las dos cookies se guardan y el resto de pruebas ya van con sesión (no hace falta **Authorize**); a los 15 min, `POST /auth/refresh` la renueva.
 
 ---
@@ -411,6 +412,7 @@ En cada petición se comprueban la firma, la caducidad, la blacklist, que el usu
 | Valoraciones **ciegas, 72 h** | Como Airbnb, pero con un plazo corto: nadie valora «en respuesta» a la otra y no hay represalias. Sin editar después, por lo mismo |
 | Comentario obligatorio con **1 o 2 ★** | Una nota baja sin explicación no ayuda a nadie y no se puede moderar |
 | **Comprar ya u ofertar**, sin reservas | Como en las apps de segunda mano: o pagas el precio, o propones otro y el vendedor decide. Pedir una reserva sin pagar no compromete a nadie; una oferta aceptada sí, y caduca si no se paga |
+| **No se borra lo que alguien está pagando** | Borrar o desactivar un producto, una variante o un usuario con un pedido pendiente de pago o una oferta aceptada da 409 con el motivo; lo ya pagado se conserva con su copia aunque el producto desaparezca |
 | El pago lo **confirma la API**, no el navegador | El front solo dice «ya he pagado»: la API lo pregunta a Stripe (y el webhook lo confirma aunque cierres la pestaña). El precio y lo que se compra salen siempre de la base de datos |
 | **Pieza única** en vez de stock | Cada anuncio es un objeto y una venta ocupa la variante entera; en vez de inventar un stock, el carrito enseña **anuncios parecidos** cuando algo ya no está |
 | Ofertar **no bloquea**, aceptar sí · pagar aparta **15 min** | Así nadie «secuestra» anuncios llenando carritos u ofertando, puede haber varios interesados (el vendedor elige) y quien está pagando no se queda sin el artículo a mitad |

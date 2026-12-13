@@ -200,7 +200,7 @@ router.patch("/:id", adminOnly, validate({ params: idParamsSchema, body: updateU
  *     tags: [Usuarios]
  *     summary: Activar o desactivar
  *     security: [{ cookieAuth: [] }]
- *     description: Un usuario inactivo no puede vender. Al último administrador activo no se le puede desactivar (409).
+ *     description: Un usuario inactivo no puede vender. Al último administrador activo no se le puede desactivar (409). Tampoco a quien tiene un pedido pendiente de pago o una oferta aceptada sin pagar, como comprador o como vendedor (409 con el motivo).
  *     parameters: [{ $ref: '#/components/parameters/UserId' }]
  *     requestBody:
  *       required: true
@@ -245,7 +245,7 @@ router.patch("/:id/restore", adminOnly, validate({ params: idParamsSchema, body:
  *     tags: [Usuarios]
  *     summary: Mover a la papelera (soft delete)
  *     security: [{ cookieAuth: [] }]
- *     description: 409 si tiene productos o si es el último administrador activo.
+ *     description: 409 si tiene productos, si es el último administrador activo o si tiene un pedido pendiente de pago o una oferta aceptada sin pagar.
  *     parameters: [{ $ref: '#/components/parameters/UserId' }]
  *     responses:
  *       401: { $ref: '#/components/responses/Unauthorized' }

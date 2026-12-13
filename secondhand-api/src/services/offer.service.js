@@ -42,7 +42,7 @@ const fill = (template, values) => Object.entries(values).reduce((text, [key, va
 /** Las ofertas tal y como las ve `actor`: con la foto del anuncio de ahora (o «Anuncio eliminado») y lo que puede hacer. */
 async function toViews(offers, actor, now = new Date()) {
   if (!offers.length) return [];
-  const catalog = await cartRepository.findCatalogFor(offers.map((o) => ({ variantId: o.variantId, productId: o.productId, sellerId: o.sellerId._id ?? o.sellerId })));
+  const catalog = await cartRepository.findCatalogFor(offers.map((o) => ({ variantId: o.variantId, productId: o.productId, sellerId: o.sellerId?._id ?? o.sellerId })));
   return offers.map((offer) => {
     const variant = catalog.variants.get(String(offer.variantId));
     const product = catalog.products.get(String(offer.productId));

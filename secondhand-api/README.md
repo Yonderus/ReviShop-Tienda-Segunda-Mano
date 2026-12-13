@@ -101,6 +101,27 @@ En Windows, con MongoDB instalado como servicio:
 400 ms, más algo de azar). Si se pierde la respuesta del commit (`UnknownTransactionCommitResult`), se repite **solo el
 commit**. Dentro no va nada externo (Stripe, correos), porque un reintento lo repetiría.
 
+### 💳 Claves de prueba de Stripe
+
+Los pagos usan Stripe **en modo de prueba**: no se cobra nada de verdad y la API rechaza las claves `sk_live_`.
+
+1. En el [dashboard de Stripe](https://dashboard.stripe.com/test/apikeys), con el interruptor **Modo de prueba**, copia la
+   clave publicable (`pk_test_…`) y la secreta (`sk_test_…`) a `STRIPE_PUBLISHABLE_KEY` y `STRIPE_SECRET_KEY` del `.env`.
+2. **Webhook (opcional)**: con la [CLI de Stripe](https://docs.stripe.com/stripe-cli), reenvía los eventos a la API y copia
+   el `whsec_…` que imprime a `STRIPE_WEBHOOK_SECRET`:
+
+   ```bash
+   stripe listen --forward-to localhost:3000/api/payments/webhook
+   ```
+
+   Sin webhook el pago se confirma igual desde el front; con él, también si el comprador cierra la pestaña.
+3. Reinicia la API. Para pagar: tarjeta `4242 4242 4242 4242` (cualquier fecha futura y CVC), `4000 0025 0000 3155` para
+   probar la autenticación 3D Secure y `4000 0000 0000 9995` para un pago rechazado.
+
+> [!NOTE]
+> El seed no usa Stripe: sus pedidos llevan ids inventados (`pi_seed_…`, `re_seed_…`) que Stripe no conoce, así que no
+> se pueden volver a cobrar ni devolver. Para probar el pago de verdad, compra algo nuevo.
+
 ---
 
 ## 🌱 Seed
@@ -121,12 +142,14 @@ npm run seed
 | `products` | **20** del catálogo (14 activos, 3 inactivos y 3 en la papelera) y **12 ya vendidos y retirados** (en la papelera), que dan historial a las ventas sin marcar como vendido medio catálogo |
 | `productvariants` | 39: la de por defecto de cada producto y las de los 5 que tienen opciones (talla, color, capacidad, memoria) |
 | `images` | Portada y galería de los productos, y el avatar de cada perfil |
-| `sales` | **16**: 15 confirmadas (con fechas del pasado) y 1 **pendiente**: Juan le ha registrado a Lucía el LEGO y ella aún no lo ha confirmado |
+| `sales` | **17**: 15 confirmadas (con fechas del pasado), 1 **pendiente** (Juan le ha registrado a Lucía el LEGO y ella aún no lo ha confirmado) y 1 cancelada por un reembolso |
 | `reviews` | **29**, ya públicas: Lucía tiene 7 como vendedora (6 con comentario, una de 2★ con su respuesta) y Juan 5, así que los dos tienen **resumen de la IA**. Una de Carlos a Lucía aún **no se ve** (sistema ciego: ella no ha valorado) |
 | `questions` | **6** en la raqueta, el iPhone y la mesa: 4 respondidas (de ahí el «suele responder en…») y 2 sin responder |
 | `reports` | **1** abierta (la valoración de 2★), para probar el panel de moderación |
 | `carts` · `cart_items` | El carrito de **Juan**: 4 artículos de Lucía y Marta. La raqueta ha **bajado 15 €** desde que la añadió y la chaqueta talla S **ya se vendió** (sale en gris, «Vendido») |
-| `offers` | **2**: Marta le ofrece a Lucía 24 € por la sudadera (**pendiente**, por contestar) y Carlos aceptó hace 2 h la de Juan por el sofá, 128 € (**aceptada**: el sofá está *reservado* para Juan, que tiene `OFFER_PAY_HOURS` para pagarlo) |
+| `offers` | **6, una en cada estado**: Marta le ofrece a Lucía 24 € por la sudadera (**pendiente**, por contestar); Carlos aceptó hace 2 h la de Juan por el sofá, 128 € (**aceptada**: el sofá está *reservado* para Juan, que tiene `OFFER_PAY_HOURS` para pagarlo); la de Carlos por el juego de café, 26 €, ya **usada** (pagada); y una **rechazada**, una **retirada** y una **caducada** |
+| `orders` · `order_items` · `payments` | **6 pedidos** numerados por fecha (`RV-AAAA-NNNNNN`): **3 pagados** (el router de Marta, el juego de café de Carlos, pagado con su oferta, y el altavoz de ayer de Lucía), cada uno con su venta y sus valoraciones; **1 reembolsado** (la PlayStation de Marta: venta cancelada); **1 caducado** (Lucía no pagó el Galaxy S21) y **1 pendiente con poco tiempo**: Carlos está pagando la cámara de Lucía y le quedan ~5 min (está apartada). Ids de Stripe **inventados**: `pi_seed_…`, `re_seed_…` |
+| `counters` | El contador de números de pedido del año, al día |
 | `revoked_tokens` | Vacía: la llena el logout (access tokens revocados) |
 | `refresh_tokens` | Vacía: la llenan los logins (una sesión por login y navegador) |
 
@@ -137,7 +160,7 @@ npm run seed
 | ⛔ | `pablo@revishop.test` | user, **suspendido** (no puede iniciar sesión ni vender; su valoración sale como «Usuario de Revishop») |
 
 > [!TIP]
-> Para enseñarlo en vivo, entra como **Lucía**: el menú dice «4 cosas pendientes» (confirmar el LEGO, valorar a Carlos, que ya la valoró, responder la pregunta de la raqueta y contestar la oferta de Marta). Como **Juan**, el carrito enseña una bajada de precio y algo ya vendido, y en la ficha del sofá sale «Reservado para ti · Pagar 128 €». Su perfil público (`/sellers/lucia-martin`) tiene medias, barras y el resumen de la IA. Como **admin**, el Resumen avisa de la denuncia abierta.
+> Para enseñarlo en vivo, entra como **Lucía**: el menú dice «4 cosas pendientes» (confirmar el LEGO, valorar a Carlos, que ya la valoró, responder la pregunta de la raqueta y contestar la oferta de Marta). Como **Juan**, el carrito enseña una bajada de precio y algo ya vendido, y en la ficha del sofá sale «Reservado para ti · Pagar 128 €». Su perfil público (`/sellers/lucia-martin`) tiene medias, barras y el resumen de la IA. Como **admin**, el Resumen avisa de la denuncia abierta y enseña las ventas del mes, y **Pedidos** tiene uno en cada estado. Como **Carlos**, en Mi actividad le corre la cuenta atrás de la cámara (pocos minutos: después caduca sola).
 
 ---
 
@@ -574,7 +597,8 @@ flowchart LR
 | 🧮 **Recalculado al leerlo** | `availabilityOf` dice si se puede comprar y por qué no; `priceChanged` si el precio cambió desde que se añadió; los totales solo suman lo disponible, con el precio de ahora. **Leer no escribe nada** |
 | 1️⃣ **Pieza única** | `quantity` existe y se valida contra `availableUnits`, que hoy da 1 o 0: una venta ocupa la variante entera. Si algún día hay stock real, solo cambia esa función |
 | 🔒 **Pagarlo** | Mientras se crea el pedido, el carrito queda **bloqueado** (`lockedUntil` + `lockId`, con caducidad por si el proceso muere): otro intento a la vez da 409. Con `If-Match`, si el carrito cambió desde que lo viste, 412 |
-| 🔗 **Integridad** | Una variante retenida (por un pedido o una oferta aceptada) no se cambia a mano ni se vende por email (409); retirar o borrar el anuncio o la variante, o suspender a una de las partes, cierra sus ofertas vivas y libera lo retenido |
+| 🔗 **Integridad** | Una variante retenida (por un pedido o una oferta aceptada) no se cambia a mano ni se vende por email (409). **No se borra ni se desactiva** una variante, un producto o un usuario (como comprador o vendedor) con un pedido `pending_payment` en plazo o una oferta aceptada sin pagar: 409 con el motivo («tiene un pedido pendiente de pago y una oferta aceptada sin pagar»). Antes se caduca lo vencido, así que algo que ya no cuenta no bloquea. Las ofertas solo pendientes no bloquean: se cierran. Suspender sí se puede (es moderación): cierra sus ofertas |
+| 🧾 **Lo pagado se conserva** | Cada artículo del pedido guarda una **copia** (título, slug, opciones, precio, foto): el pedido se lee igual aunque el producto, la variante, la venta o el vendedor se borren, incluso de la base de datos (sin populate que rompa: lo que falta sale como «Anuncio eliminado» o «Usuario de Revishop») |
 
 ### 💳 Comprar ya (pedidos)
 

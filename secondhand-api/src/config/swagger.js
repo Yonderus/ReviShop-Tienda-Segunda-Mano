@@ -39,7 +39,6 @@ export const swaggerSpec = swaggerJSDoc({
       { name: "Preguntas", description: "Preguntas públicas en los anuncios: preguntar, responder (el vendedor, una vez), ocultar, borrar y denunciar" },
       { name: "Valoraciones", description: "Valoraciones ciegas entre comprador y vendedor (72 h, sin edición), respuesta, denuncias y perfil público" },
       { name: "Carrito", description: "Mi carrito (solo con sesión): disponibilidad y precio recalculados al leerlo, totales generales y por vendedor" },
-      { name: "Reservas", description: "Lo que se pide desde el carrito, una por vendedor: aceptar retiene las variantes y «Marcar como vendida» crea las ventas" },
       { name: "Ofertas", description: "Otro precio por un artículo, como en Wallapop: aceptar lo reserva para el comprador, que lo paga con el checkout" },
       { name: "Pagos", description: "Stripe en modo de prueba: el PaymentIntent del pedido, la confirmación (consultando a Stripe) y el webhook" },
       { name: "Pedidos", description: "«Comprar ya»: el pedido retiene los artículos durante el plazo de pago (t_reserva), en una transacción" },

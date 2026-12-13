@@ -1,5 +1,5 @@
 /*
- * Idempotencia de las peticiones que crean cosas y no se deben repetir (pedir reservas). El cliente manda una cabecera
+ * Idempotencia de las peticiones que crean cosas y no se deben repetir (el checkout). El cliente manda una cabecera
  * `Idempotency-Key` distinta por cada intento "nuevo"; si la misma clave llega otra vez (un reintento tras un corte de
  * red, un doble clic), la API devuelve la respuesta de la primera vez en vez de volver a hacerlo.
  */

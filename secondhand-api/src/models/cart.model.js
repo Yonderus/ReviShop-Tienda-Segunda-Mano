@@ -18,7 +18,7 @@ const cartSchema = new mongoose.Schema(
     // ── Concurrencia ──
     // Optimista: sube con cada cambio. El cliente manda la que conoce (`If-Match`); si no coincide, 412.
     version: { type: Number, default: 0, min: 0 },
-    // Pesimista: mientras se piden las reservas, el carrito está bloqueado hasta `lockedUntil` por `lockId`.
+    // Pesimista: mientras se crea un pedido con él, el carrito está bloqueado hasta `lockedUntil` por `lockId`.
     lockedUntil: { type: Date, default: null },
     lockId: { type: String, default: null },
   },

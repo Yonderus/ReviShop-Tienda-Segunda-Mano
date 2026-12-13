@@ -42,6 +42,16 @@ export const offerRepository = {
     return { items, total };
   },
 
+  /** Las vivas que cumplen `filter` (integridad: un anuncio que se retira, una cuenta que ya no puede entrar…). */
+  findLiveWhere(filter) {
+    return Offer.find({ ...filter, ...LIVE }).lean();
+  },
+
+  /** Cuántas vivas y aún en plazo tiene un usuario en un estado, desde un lado (el aviso del menú). */
+  countLiveFor(field, userId, status, now = new Date()) {
+    return Offer.countDocuments({ [field]: userId, status, expiresAt: { $gt: now } });
+  },
+
   /** Cambia el estado solo si sigue en uno de `from`. null si otro ya la cambió. */
   transition(id, from, set, session = null) {
     return Offer.findOneAndUpdate({ _id: id, status: { $in: from } }, { $set: set }, { new: true, session }).lean();

@@ -5,7 +5,6 @@ import { OFFER_CLOSE_REASONS, OFFER_STATES } from "../../constants/offer.constan
 import { ORDER_CLOSE_REASONS, ORDER_STATES } from "../../constants/order.constants.js";
 import { PAYMENT_STATES } from "../../constants/payment.constants.js";
 import { PRODUCT_CONDITIONS, SALE_STATUSES } from "../../constants/product.constants.js";
-import { RESERVATION_CLOSE_REASONS, RESERVATION_STATES } from "../../constants/reservation.constants.js";
 import { SALE_CLOSE_REASONS, SALE_ROLES, SALE_STATES } from "../../constants/sale.constants.js";
 import { SHOP_PAGE } from "../../constants/shop.constants.js";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, USER_STATUSES } from "../../constants/user.constants.js";
@@ -517,76 +516,11 @@ export const schemas = {
     },
   },
   CartResponse: success({ $ref: "#/components/schemas/Cart" }),
-  CheckoutInput: {
-    type: "object",
-    properties: {
-      sellerId: { ...objectId, description: "Solo lo de este vendedor. Sin él, una reserva por cada vendedor del carrito" },
-      message: { type: "string", maxLength: 300, example: "¿Te va bien el sábado por la mañana en Valencia?" },
-    },
-  },
-  ReservationParty: {
+  Party: {
     type: "object",
     description: "Comprador o vendedor. Si su cuenta ya no está activa: «Usuario de Revishop», sin slug ni avatar. Nunca el email.",
     properties: { _id: objectId, name: { type: "string" }, slug: { type: "string", nullable: true }, avatarUrl: { type: "string", nullable: true } },
   },
-  Reservation: {
-    type: "object",
-    description: "Una reserva vista por una de sus partes, con lo que puede hacer (`can`).",
-    properties: {
-      _id: objectId,
-      status: { type: "string", enum: RESERVATION_STATES },
-      role: { type: "string", enum: ["buyer", "seller"] },
-      buyer: { $ref: "#/components/schemas/ReservationParty" },
-      seller: { $ref: "#/components/schemas/ReservationParty" },
-      items: {
-        type: "array",
-        items: {
-          type: "object",
-          description: "La foto del anuncio de cuando se pidió",
-          properties: {
-            variantId: objectId,
-            productId: objectId,
-            quantity: { type: "integer", example: 1 },
-            unitPrice: { type: "number", example: 85 },
-            title: { type: "string" },
-            slug: { type: "string" },
-            variantLabel: { type: "string", nullable: true },
-            imageUrl: { type: "string", nullable: true },
-          },
-        },
-      },
-      total: { type: "number", example: 85 },
-      totalItems: { type: "integer", example: 1 },
-      message: { type: "string", nullable: true },
-      createdAt: { type: "string", format: "date-time" },
-      expiresAt: { type: "string", format: "date-time", description: "pending: hasta cuándo puede contestar el vendedor · accepted: hasta cuándo dura" },
-      respondedAt: nullableDate,
-      completedAt: nullableDate,
-      closedAt: nullableDate,
-      closeReason: { type: "string", nullable: true, enum: [...RESERVATION_CLOSE_REASONS, null] },
-      closeReasonText: { type: "string", nullable: true, example: "Se ha reservado para otra persona" },
-      saleIds: { type: "array", items: objectId, description: "Las ventas creadas al marcarla como vendida" },
-      can: {
-        type: "object",
-        properties: { accept: { type: "boolean" }, reject: { type: "boolean" }, complete: { type: "boolean" }, cancel: { type: "boolean" } },
-      },
-    },
-  },
-  ReservationResponse: success({ $ref: "#/components/schemas/Reservation" }),
-  ReservationPageResponse: success({
-    type: "object",
-    properties: {
-      items: { type: "array", items: { $ref: "#/components/schemas/Reservation" } },
-      pagination: { $ref: "#/components/schemas/Pagination" },
-    },
-  }),
-  CheckoutResponse: success({
-    type: "object",
-    properties: {
-      reservations: { type: "array", items: { $ref: "#/components/schemas/Reservation" } },
-      cart: { $ref: "#/components/schemas/Cart" },
-    },
-  }),
   OrderCheckoutInput: {
     type: "object",
     description: "Sin cuerpo: todo lo disponible del carrito. `items` y `offerId` no van juntos",
@@ -603,7 +537,7 @@ export const schemas = {
       number: { type: "string", example: "RV-2026-000123" },
       status: { type: "string", enum: ORDER_STATES },
       role: { type: "string", enum: ["buyer", "seller", "admin"] },
-      buyer: { $ref: "#/components/schemas/ReservationParty" },
+      buyer: { $ref: "#/components/schemas/Party" },
       items: {
         type: "array",
         items: {
@@ -620,8 +554,9 @@ export const schemas = {
             variantLabel: { type: "string", nullable: true },
             price: { type: "number", example: 85 },
             imageUrl: { type: "string", nullable: true },
-            seller: { $ref: "#/components/schemas/ReservationParty" },
+            seller: { $ref: "#/components/schemas/Party" },
             saleId: { ...objectId, nullable: true },
+            saleStatus: { type: "string", nullable: true, enum: ["pending", "confirmed", "rejected", "cancelled", "expired", null], description: "Estado de su venta: pending = falta confirmar que lo has recibido" },
           },
         },
       },
@@ -683,8 +618,8 @@ export const schemas = {
       product: { type: "object", properties: { title: { type: "string" }, slug: { type: "string", nullable: true } } },
       variantLabel: { type: "string", nullable: true },
       imageUrl: { type: "string", nullable: true },
-      buyer: { $ref: "#/components/schemas/ReservationParty" },
-      seller: { $ref: "#/components/schemas/ReservationParty" },
+      buyer: { $ref: "#/components/schemas/Party" },
+      seller: { $ref: "#/components/schemas/Party" },
       createdAt: { type: "string", format: "date-time" },
       expiresAt: { type: "string", format: "date-time", description: "pending: hasta cuándo puede contestar el vendedor · accepted: hasta cuándo puede pagar el comprador" },
       secondsLeft: { type: "integer", example: 86000 },
@@ -961,8 +896,9 @@ export const schemas = {
       reviewsToWrite: { type: "integer", description: "Ventas confirmadas que aún puedo valorar", example: 0 },
       othersReviewedMe: { type: "integer", description: "Ventas en las que la otra parte ya me ha valorado y yo no", example: 0 },
       questionsToAnswer: { type: "integer", description: "Preguntas sin responder en mis anuncios", example: 2 },
-      reservationsToAnswer: { type: "integer", description: "Reservas que me han pedido y tengo que contestar", example: 1 },
-      reservationsToComplete: { type: "integer", description: "Reservas que he aceptado y me falta marcar como vendidas", example: 1 },
+      offersToAnswer: { type: "integer", description: "Ofertas recibidas que tengo que contestar", example: 1 },
+      offersToPay: { type: "integer", description: "Ofertas mías aceptadas que me falta pagar", example: 1 },
+      ordersToPay: { type: "integer", description: "Pedidos míos esperando el pago (con el artículo retenido)", example: 0 },
     },
   }),
 };

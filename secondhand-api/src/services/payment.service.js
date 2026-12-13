@@ -4,7 +4,6 @@ import { getStripe, toCents } from "../config/stripe.js";
 import { OFFER_CLOSE_REASON, OFFER_STATE } from "../constants/offer.constants.js";
 import { ORDER_CLOSE_REASON, ORDER_MESSAGES, ORDER_STATE } from "../constants/order.constants.js";
 import { CURRENCY, PAYMENT_MESSAGES, PAYMENT_RESULT, PAYMENT_STATE } from "../constants/payment.constants.js";
-import { RESERVATION_CLOSE_REASON } from "../constants/reservation.constants.js";
 import { SALE_CONFIRM_DAYS } from "../constants/sale.constants.js";
 import { DAY_MS } from "../constants/time.constants.js";
 import { offerRepository } from "../repositories/offer.repository.js";
@@ -18,7 +17,6 @@ import { runInTransaction } from "../utils/transaction.js";
 import { orderService } from "./order.service.js";
 import { closePendingOrder } from "./orderHold.service.js";
 import { recalculateProductsStatus } from "./productStatus.service.js";
-import { cancelLiveReservations } from "./reservationHold.service.js";
 
 /*
  * Pagos con Stripe (pizarra ② y ④). Stripe solo cobra: el importe sale siempre del pedido guardado y los estados los
@@ -134,12 +132,7 @@ async function settle(order, intent, now = new Date()) {
     throw error;
   }
 
-  if (outcome.items) {
-    const variantIds = outcome.items.map((item) => item.variantId);
-    await recalculateProductsStatus(outcome.items.map((item) => item.productId));
-    // Las solicitudes de reserva de lo que se acaba de vender ya no tienen sentido.
-    await cancelLiveReservations({ "items.variantId": { $in: variantIds } }, RESERVATION_CLOSE_REASON.VARIANT_UNAVAILABLE, now);
-  }
+  if (outcome.items) await recalculateProductsStatus(outcome.items.map((item) => item.productId));
   return outcome.result;
 }
 

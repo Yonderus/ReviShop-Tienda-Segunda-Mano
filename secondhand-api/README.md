@@ -13,7 +13,7 @@ Por capas, con validación Zod, soft delete en cascada, sesión con **access y r
 ![Argon2](https://img.shields.io/badge/Hash-Argon2id-6A1B9A?style=for-the-badge)
 ![Swagger](https://img.shields.io/badge/Docs-Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
 
-[Puesta en marcha](#-puesta-en-marcha) · [Seed](#-seed) · [Arquitectura](#️-arquitectura) · [Sesión](#-sesión-y-seguridad) · [Endpoints](#️-endpoints) · [Tienda](#️-tienda-home-y-shop) · [Carrito](#-carrito-y-reservas) · [Modelo](#️-modelo-de-datos) · [Errores](#-errores)
+[Puesta en marcha](#-puesta-en-marcha) · [Seed](#-seed) · [Arquitectura](#️-arquitectura) · [Sesión](#-sesión-y-seguridad) · [Endpoints](#️-endpoints) · [Tienda](#️-tienda-home-y-shop) · [Compra](#-carrito-compra-y-ofertas) · [Modelo](#️-modelo-de-datos) · [Errores](#-errores)
 
 </div>
 
@@ -55,7 +55,7 @@ Se validan con Zod en un único sitio (`src/config/env.js`): si falta una obliga
 | `STRIPE_PUBLISHABLE_KEY` | 💳 | Clave publicable **de prueba** (`pk_test_…`). La API se la pasa al front: ninguna clave vive en el código |
 | `STRIPE_WEBHOOK_SECRET` | | Firma de los webhooks (`whsec_…`). Sin ella, el pago se confirma solo desde el front |
 | `STRIPE_API_URL` | | **Solo pruebas**: un Stripe simulado en `http://localhost:<puerto>`. Prohibida en producción |
-| `EXPIRY_JOB_SECONDS` | | Cada cuántos segundos pasa la **caducidad periódica** (pedidos y ofertas sin pagar, reservas y ventas). Por defecto `60`; `0` la apaga |
+| `EXPIRY_JOB_SECONDS` | | Cada cuántos segundos pasa la **caducidad periódica** (pedidos y ofertas sin pagar, y ventas). Por defecto `60`; `0` la apaga |
 | `CHECKOUT_HOLD_MINUTES` | | **t_reserva**: minutos que «Comprar ya» retiene el artículo mientras se paga (por defecto `15`, de 1 a 60) |
 | `OFFER_PAY_HOURS` | | Horas para pagar una oferta aceptada (por defecto `24`, de 1 a 168) |
 | `SEED_DEFAULT_PASSWORD` | 🌱 | Contraseña de todos los usuarios del seed (mínimo 8 caracteres) |
@@ -126,7 +126,7 @@ npm run seed
 | `questions` | **6** en la raqueta, el iPhone y la mesa: 4 respondidas (de ahí el «suele responder en…») y 2 sin responder |
 | `reports` | **1** abierta (la valoración de 2★), para probar el panel de moderación |
 | `carts` · `cart_items` | El carrito de **Juan**: 4 artículos de Lucía y Marta. La raqueta ha **bajado 15 €** desde que la añadió y la chaqueta talla S **ya se vendió** (sale en gris, «Vendido») |
-| `reservations` | **2**: Marta le ha pedido a Lucía la sudadera (**pendiente**, por contestar) y Carlos aceptó ayer la del sofá de Juan (**aceptada**: el sofá está *reservado* y Carlos tiene que marcarlo como vendido) |
+| `offers` | **2**: Marta le ofrece a Lucía 24 € por la sudadera (**pendiente**, por contestar) y Carlos aceptó hace 2 h la de Juan por el sofá, 128 € (**aceptada**: el sofá está *reservado* para Juan, que tiene `OFFER_PAY_HOURS` para pagarlo) |
 | `revoked_tokens` | Vacía: la llena el logout (access tokens revocados) |
 | `refresh_tokens` | Vacía: la llenan los logins (una sesión por login y navegador) |
 
@@ -137,7 +137,7 @@ npm run seed
 | ⛔ | `pablo@revishop.test` | user, **suspendido** (no puede iniciar sesión ni vender; su valoración sale como «Usuario de Revishop») |
 
 > [!TIP]
-> Para enseñarlo en vivo, entra como **Lucía**: el menú dice «4 cosas pendientes» (confirmar el LEGO, valorar a Carlos, que ya la valoró, responder la pregunta de la raqueta y contestar la reserva de Marta). Como **Juan**, el carrito enseña una bajada de precio y algo ya vendido, y en la ficha del sofá sale «Reservado para ti». Su perfil público (`/sellers/lucia-martin`) tiene medias, barras y el resumen de la IA. Como **admin**, el Resumen avisa de la denuncia abierta.
+> Para enseñarlo en vivo, entra como **Lucía**: el menú dice «4 cosas pendientes» (confirmar el LEGO, valorar a Carlos, que ya la valoró, responder la pregunta de la raqueta y contestar la oferta de Marta). Como **Juan**, el carrito enseña una bajada de precio y algo ya vendido, y en la ficha del sofá sale «Reservado para ti · Pagar 128 €». Su perfil público (`/sellers/lucia-martin`) tiene medias, barras y el resumen de la IA. Como **admin**, el Resumen avisa de la denuncia abierta.
 
 ---
 
@@ -163,7 +163,7 @@ flowchart LR
 | Capa | Responsabilidad |
 |---|---|
 | `routes/` | URL, middlewares, validador y controlador, con su documentación Swagger al lado |
-| `middlewares/` | `checkOrigin` (CSRF) · `authenticate` · `optionalAuthenticate` (leen la cookie del access) · `requireAdmin` / `adminOnly` · límites (`login`, `refresh`, `sale`, `report`, `question`, `cart`, `reservation`) · `validate` (params, query y body) |
+| `middlewares/` | `checkOrigin` (CSRF) · `authenticate` · `optionalAuthenticate` (leen la cookie del access) · `requireAdmin` / `adminOnly` · límites (`login`, `refresh`, `sale`, `report`, `question`, `cart`, `checkout`, `payment`, `offer`) · `validate` (params, query y body) |
 | `controllers/` | Funciones `const` con `try/catch` → `next(error)`; pasan el usuario de la sesión (`req.user`) al service |
 | `services/` | **Las reglas de negocio**, la propiedad (*¿es suyo?*) y la **integridad referencial** |
 | `repositories/` | Lo único que toca Mongo: consultas, `populate` y proyecciones |
@@ -174,20 +174,20 @@ flowchart LR
 src/
 ├── config/          env.js (entorno validado) · db.js · swagger.js (info, etiquetas y seguridad)
 │   └── swagger/     schemas · parameters · responses · helpers (los componentes de Swagger)
-├── constants/       auth · category · image · product · role · user · sale · review · question · cart · reservation
-│                    · idempotency · time (MINUTE_MS, HOUR_MS, DAY_MS)
+├── constants/       auth · category · image · product · role · user · sale · review · question · cart · offer · order
+│                    · payment · idempotency · shop · time (MINUTE_MS, HOUR_MS, DAY_MS)
 ├── middlewares/     auth · admin · origin · rateLimit · validate · idempotency
 ├── models/          role · user · profile · category · product · productVariant · image · revokedToken · refreshToken
-│                    · sale · review · report · question · cart · cartItem · reservation · idempotencyKey
+│                    · sale · review · report · question · cart · cartItem · offer · order · orderItem · payment · idempotencyKey · counter
 │   └── plugins/     softDelete.plugin.js · slug.plugin.js
 ├── repositories/    uno por modelo
 ├── services/        auth · refreshToken · profile · user · role · category · product · productVariant · shop
-│                    · sale · review · report · question · cart · reservation · idempotency
-│                    · productStatus · reservationHold (sin dependencias de otros services: los usan todos)
+│                    · sale · review · report · question · cart · offer · order · payment · idempotency · expiry
+│                    · productStatus · orderHold (sin dependencias de otros services: los usan todos)
 ├── controllers/     auth · profile · user · role · category · product · productVariant · shop · sale · review · question
-│                    · cart · reservation
+│                    · cart · offer · order · payment
 ├── routes/          auth · profile · user (+ /sellers) · role · category · product · productVariant · shop
-│                    · sale (+ /me) · review · report · question · cart · reservation
+│                    · sale (+ /me) · review · report · question · cart · offer · order · payment
 ├── validators/      schemas Zod de entrada (+ common.validator.js)
 ├── utils/           AppError · errorHandler · response · jwt · refreshToken · sessionCookie · password · access · publicAuthor
 │                    · ids (sameId) · money · slugify · url…
@@ -424,7 +424,7 @@ Así, si alguien roba un refresh, en cuanto él o el dueño lo use por segunda v
 </details>
 
 <details>
-<summary><b>🛒 Carrito y reservas</b></summary>
+<summary><b>🛒 Carrito, pedidos, ofertas y pagos</b></summary>
 
 <br/>
 
@@ -437,19 +437,14 @@ Todo con sesión (sin login no hay carrito). Cada respuesta del carrito es el ca
 | 🔑 | `PATCH` · `DELETE` | `/api/cart/items/:id` | Cambiar la cantidad · quitar uno |
 | 🔑 | `DELETE` | `/api/cart/items?unavailable=true` | Quitar los que ya no están disponibles |
 | 🔑 | `DELETE` | `/api/cart` | Vaciar |
-| 🔑 | `POST` | `/api/cart/checkout` | `{ sellerId?, message? }`: lo disponible pasa a **una reserva por vendedor** y sale del carrito · 10/h |
-| 🔑 | `GET` | `/api/reservations/mine?as=buyer|seller` | Pedidas o recibidas, con `can` |
-| 👤 | `POST` | `/api/reservations/:id/accept` · `/reject` | El vendedor, en una pendiente. Aceptar **retiene** las variantes y rechaza las demás solicitudes de ellas |
-| 👤 | `POST` | `/api/reservations/:id/complete` | «Marcar como vendida»: una **venta** (V1) por artículo, que confirma el comprador |
-| 👤 | `POST` | `/api/reservations/:id/cancel` | El comprador, mientras esté viva; el vendedor, la aceptada («anular») |
-| 🔑 | `POST` | `/api/checkout` | **Comprar ya** · `Idempotency-Key` obligatoria. `{ items? }` (de tu carrito; sin cuerpo, todo lo disponible) o `{ offerId }`. En **una transacción**: retiene los artículos, crea el pedido `pending_payment` y su pago · 20/h |
+| 🔑 | `POST` | `/api/checkout` | **Comprar ya** o pagar el carrito · `Idempotency-Key` obligatoria; `If-Match` opcional con la versión del carrito (412 si ha cambiado). `{ items? }` (de tu carrito; sin cuerpo, todo lo disponible) o `{ offerId }`. En **una transacción**: retiene los artículos, crea el pedido `pending_payment` y su pago · 20/h |
 | 🔑 | `GET` | `/api/orders/mine?status=` | Mis pedidos, con `secondsLeft` (cuenta atrás) y `can` |
 | 🔑 | `GET` | `/api/orders/:id` | El comprador y un admin, entero; el vendedor de alguno de sus artículos, solo lo suyo |
 | 👤 | `POST` | `/api/orders/:id/cancel` | El comprador, mientras esté pendiente de pago: suelta lo retenido (y cancela su intent en Stripe) |
 | 🔑 | `POST` | `/api/offers` | **Hacer una oferta** `{ variantId, amount, message? }`: entre el 50 % y el 100 % del precio; una viva por artículo · 30/h |
 | 🔑 | `GET` | `/api/offers/mine?as=buyer|seller&status=` | Hechas o recibidas, con `can` y `secondsLeft` |
 | 🔑 | `GET` | `/api/offers/:id` | Su comprador o su vendedor |
-| 👤 | `POST` | `/api/offers/:id/accept` · `/reject` | El vendedor, en una pendiente. Aceptar **reserva** el artículo (transacción) y rechaza las demás ofertas |
+| 👤 | `POST` | `/api/offers/:id/accept` · `/reject` | El vendedor, en una pendiente. Aceptar **retiene** el artículo (transacción) y rechaza las demás ofertas |
 | 👤 | `POST` | `/api/offers/:id/withdraw` | El comprador, en una pendiente |
 | 🌐 | `GET` | `/api/payments/config` | `enabled` y la clave **publicable** de Stripe para Stripe.js |
 | 👤 | `POST` | `/api/payments/:orderId/intent` | El PaymentIntent del pedido (uno por pedido; doble clic → el mismo) y su `clientSecret` · 60/h |
@@ -554,19 +549,19 @@ sequenceDiagram
 
 ---
 
-## 🛒 Carrito y reservas
+## 🛒 Carrito, compra y ofertas
 
-En segunda mano no se paga desde la web ni hay almacén: el carrito sirve para **juntar lo que te interesa** y pedirle
-la reserva a cada vendedor. La reserva aceptada termina en la venta de siempre, que el comprador confirma y que se
-puede valorar.
+El carrito sirve para **juntar lo que te interesa** (de varios vendedores) y pagarlo de una vez, o solo lo de uno. En la
+ficha también se puede **comprar ya** o **hacer una oferta**. Todo acaba en un pedido pagado con Stripe, que crea la
+venta de siempre por artículo: el comprador confirma que lo ha recibido y los dos se pueden valorar.
 
 ```mermaid
 flowchart LR
-    A["🛒 Carrito<br/>(se recalcula al leerlo)"] -->|"POST /cart/checkout<br/>una por vendedor"| P["⏳ pending<br/>48 h"]
-    P -->|accept| AC["🔒 accepted<br/>variantes «reservado» · 7 días"]
-    P -->|"reject · cancel · caduca"| X["✖ cerrada"]
-    AC -->|"complete<br/>(marcar como vendida)"| S["🧾 venta V1 pending"]
-    AC -->|"cancel · caduca"| X
+    A["🛒 Carrito<br/>(se recalcula al leerlo)"] -->|"POST /checkout"| P["⏳ pedido pending_payment<br/>15 min"]
+    F["📄 Ficha"] -->|"Comprar ya"| P
+    F -->|"Hacer oferta"| O["🤝 oferta"]
+    O -->|"aceptada · POST /checkout { offerId }"| P
+    P -->|"pagado (Stripe)"| S["🧾 una venta por artículo"]
     S -->|"el comprador confirma"| R["⭐ valoraciones (72 h)"]
 ```
 
@@ -575,9 +570,8 @@ flowchart LR
 | 🔐 **Solo con sesión** | Un carrito por usuario (`carts.userId` único) y una fila por variante (`cart_items`: único `cartId + variantId`) |
 | 🧮 **Recalculado al leerlo** | `availabilityOf` dice si se puede comprar y por qué no; `priceChanged` si el precio cambió desde que se añadió; los totales solo suman lo disponible, con el precio de ahora. **Leer no escribe nada** |
 | 1️⃣ **Pieza única** | `quantity` existe y se valida contra `availableUnits`, que hoy da 1 o 0: una venta ocupa la variante entera. Si algún día hay stock real, solo cambia esa función |
-| 🙅 **Pedir no bloquea** | Varios pueden pedir lo mismo. Al **aceptar**, las variantes pasan a `reservado` con una operación atómica (todas o ninguna) y las demás solicitudes se rechazan solas |
-| ⏰ **Caducidad perezosa** | 48 h para contestar y 7 días de reserva. Se marcan al leer, como las ventas: sin cron |
-| 🔗 **Integridad** | Una variante retenida no se cambia a mano ni se vende por email; retirar o borrar el anuncio, o suspender a una de las partes, cancela sus reservas y libera las variantes |
+| 🔒 **Pagarlo** | Mientras se crea el pedido, el carrito queda **bloqueado** (`lockedUntil` + `lockId`, con caducidad por si el proceso muere): otro intento a la vez da 409. Con `If-Match`, si el carrito cambió desde que lo viste, 412 |
+| 🔗 **Integridad** | Una variante retenida (por un pedido o una oferta aceptada) no se cambia a mano ni se vende por email (409); retirar o borrar el anuncio o la variante, o suspender a una de las partes, cierra sus ofertas vivas y libera lo retenido |
 
 ### 💳 Comprar ya (pedidos)
 
@@ -675,9 +669,6 @@ erDiagram
     USER ||--|| CART : "userId (único)"
     CART ||--o{ CART_ITEM : "cartId"
     PRODUCT_VARIANT ||--o{ CART_ITEM : "variantId"
-    USER ||--o{ RESERVATION : "buyerId · sellerId"
-    RESERVATION }o--o{ PRODUCT_VARIANT : "items.variantId"
-    RESERVATION ||--o{ SALE : "saleIds"
     USER ||--o{ ORDER : "buyerId"
     ORDER ||--|{ ORDER_ITEM : "orderId"
     ORDER ||--|| PAYMENT : "orderId (único)"
@@ -705,7 +696,6 @@ erDiagram
 | `reports` | **Polimórfica** (`targetType`: `review` o `question`), motivo, nota y `status` (`open · dismissed · actioned`). Única por usuario y objetivo |
 | `carts` | Uno por usuario (`userId` único). Se crea la primera vez que hace falta |
 | `cart_items` | `cartId`, `variantId`, `productId` y `sellerId` (copiados), `quantity` y `unitPrice` (el precio al añadirlo). Único `{ cartId, variantId }` |
-| `reservations` | `buyerId`, `sellerId`, `items` (con la foto del anuncio al pedirla), `total`, `message`, `status` (`pending · accepted · rejected · cancelled · completed · expired`), `expiresAt` y `saleIds` |
 | `orders` | El **pedido**: `buyerId`, `number` legible y único (`RV-2026-000123`, contador atómico en `counters`), `subtotal`/`total` **inmutables**, `status` (`pending_payment · paid · expired · cancelled · refunded`), `expiresAt` (t_reserva), `offerId` y la `idempotencyKey` del checkout (única por comprador) |
 | `order_items` | Un artículo por variante (`quantity` 1), `unitPrice`, `snapshot`, `sellerId`, `saleId` y `orderStatus` (copia del pedido). Índice **único parcial**: una variante no puede estar en dos pedidos vivos (`pending_payment` o `paid`) |
 | `payments` | Uno por pedido (`orderId` único): `amount` copiado del pedido, `status` (`pending · paid · failed · cancelled · refunded`), `stripePaymentIntentId` (único) y la clave de idempotencia para Stripe. Nunca el `client_secret` |

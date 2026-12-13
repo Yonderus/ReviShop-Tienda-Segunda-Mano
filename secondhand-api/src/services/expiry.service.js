@@ -4,7 +4,6 @@ import { paymentRepository } from "../repositories/payment.repository.js";
 import { saleRepository } from "../repositories/sale.repository.js";
 import { INTENT_CLOSE, cancelIntent, closePendingOrder, expireOverdueOffers } from "./orderHold.service.js";
 import { paymentService } from "./payment.service.js";
-import { expireOverdueReservations } from "./reservationHold.service.js";
 
 /*
  * ⭐ Caducidad periódica (pizarra: t_reserva). La caducidad perezosa (al leer el carrito, los pedidos o antes de
@@ -59,8 +58,7 @@ export async function runExpirySweep(now = new Date()) {
   const orders = await expireOrders(now);
   const offers = await expireOverdueOffers(now, { limit: BATCH });
   const intents = await closeIntents();
-  // Lo que ya caducaba de forma perezosa: reservas (sueltan sus variantes) y ventas sin confirmar.
-  await expireOverdueReservations({}, now);
+  // Lo que ya caducaba de forma perezosa: ventas sin confirmar.
   const { modifiedCount: sales } = await saleRepository.expireOverdue({}, now);
   return { orders, offers, intentsClosed: intents.closed, latePayments: intents.reconciled, sales };
 }

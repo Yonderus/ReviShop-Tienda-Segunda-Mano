@@ -1,5 +1,5 @@
 /*
- * Carrito: solo con sesión, uno por usuario y guardado en la base de datos. No reserva nada: lo que hay en un carrito
+ * Carrito: solo con sesión, uno por usuario y guardado en la base de datos. No retiene nada: lo que hay en un carrito
  * lo puede comprar otra persona, por eso cada vez que se lee se vuelve a comprobar (disponibilidad y precio).
  */
 
@@ -37,7 +37,7 @@ export const UNAVAILABLE_REASON_LABELS = Object.freeze({
 });
 
 /**
- * Bloqueo pesimista del carrito mientras se piden las reservas: cuánto dura como mucho. Se libera al terminar; si el
+ * Bloqueo pesimista del carrito mientras se crea un pedido con lo que hay en él: cuánto dura como mucho. Se libera al terminar; si el
  * proceso se cae a mitad, caduca solo y el carrito no se queda bloqueado para siempre.
  */
 export const CART_LOCK_MS = 15_000;
@@ -55,7 +55,7 @@ export const CART_MESSAGES = Object.freeze({
   TOO_MANY: "Has añadido demasiadas cosas al carrito seguidas. Prueba de nuevo dentro de un rato",
   // Concurrencia optimista: el `If-Match` del cliente ya no es la versión del carrito.
   CHANGED: "Tu carrito ha cambiado (quizá en otra pestaña). Lo hemos actualizado: revísalo y vuelve a intentarlo",
-  // Concurrencia pesimista: el carrito está bloqueado mientras se piden las reservas.
-  LOCKED: "Ya se están enviando tus reservas. Espera un momento",
+  // Concurrencia pesimista: el carrito está bloqueado mientras se crea un pedido con él.
+  LOCKED: "Ya estamos preparando tu pedido. Espera un momento",
   BAD_VERSION: "If-Match debe ser la versión del carrito (un número)",
 });

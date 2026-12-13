@@ -1,7 +1,6 @@
 import { Router } from "express";
 import {
   addCartItem,
-  checkoutCart,
   clearCart,
   getCart,
   removeCartItem,
@@ -9,20 +8,18 @@ import {
   updateCartItem,
 } from "../controllers/cart.controller.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
-import { cartRateLimit, reservationRateLimit } from "../middlewares/rateLimit.middleware.js";
-import { idempotent } from "../middlewares/idempotency.middleware.js";
+import { cartRateLimit } from "../middlewares/rateLimit.middleware.js";
 import { validate } from "../middlewares/validate.js";
 import { addCartItemSchema, removeCartItemsQuerySchema, updateCartItemSchema } from "../validators/cart.validator.js";
 import { idParamsSchema } from "../validators/common.validator.js";
-import { checkoutSchema } from "../validators/reservation.validator.js";
 
 /**
  * El carrito: se monta en /api/cart. **Todo con sesión** (sin login no hay carrito) y cada usuario solo ve y toca el
  * suyo: no hay ids de carrito en las rutas, el carrito es siempre el de la sesión.
  *
- * Concurrencia: los cambios aceptan `If-Match: <version>` (optimista: 412 si el carrito cambió); el checkout bloquea
- * el carrito mientras se hace (pesimista: 409 a un segundo a la vez) y acepta `Idempotency-Key` (repetir la misma
- * petición devuelve la misma respuesta).
+ * Concurrencia: los cambios aceptan `If-Match: <version>` (optimista: 412 si el carrito cambió); comprar lo
+ * del carrito es `POST /api/checkout`, que lo bloquea mientras crea el pedido (pesimista: 409 a un segundo a la vez)
+ * y exige `Idempotency-Key` (repetir la misma petición devuelve el mismo pedido).
  */
 const router = Router();
 router.use(authenticate);
@@ -141,45 +138,6 @@ router.delete("/items", validate({ query: removeCartItemsQuerySchema }), removeU
  *       404: { $ref: '#/components/responses/NotFound' }
  *       412: { $ref: '#/components/responses/PreconditionFailed' }
  */
-/**
- * @openapi
- * /cart/checkout:
- *   post:
- *     tags: [Carrito, Reservas]
- *     summary: Pedir reserva de lo que hay en el carrito
- *     security: [{ cookieAuth: [] }]
- *     description: |
- *       Lo **disponible** (de un vendedor con `sellerId`, o de todos) pasa a reservas `pending`, **una por vendedor**,
- *       con el precio de ahora, y sale del carrito. Lo no disponible se queda. El vendedor tiene 48 h para contestar.
- *       Pedirla **no** bloquea nada: la variante pasa a reservada cuando el vendedor la acepta.
- *
- *       **Concurrencia e idempotencia:**
- *       - el carrito queda **bloqueado** mientras se hace: otro checkout a la vez → **409** «Ya se están enviando…»;
- *       - con `Idempotency-Key`, repetir la misma petición devuelve **la misma respuesta** (`Idempotent-Replayed: true`)
- *         sin crear nada; la misma clave con otro cuerpo → 422; mientras la primera no ha terminado → 409;
- *       - con `If-Match`, **412** si el carrito ya no está en esa versión;
- *       - y Mongo no deja dos reservas vivas del mismo comprador y la misma variante (índice único).
- *
- *       - **409**: ya has pedido la reserva de alguno de esos artículos, o hay otro checkout en marcha.
- *       - **422**: no hay nada disponible que reservar (o `sellerId` / `message` no son válidos).
- *       - **429**: más de 10 por hora.
- *     parameters:
- *       - { $ref: '#/components/parameters/IdempotencyKey' }
- *       - { $ref: '#/components/parameters/IfMatch' }
- *     requestBody:
- *       content: { application/json: { schema: { $ref: '#/components/schemas/CheckoutInput' } } }
- *     responses:
- *       201:
- *         description: Las reservas creadas y el carrito como queda
- *         content: { application/json: { schema: { $ref: '#/components/schemas/CheckoutResponse' } } }
- *       401: { $ref: '#/components/responses/Unauthorized' }
- *       409: { $ref: '#/components/responses/Conflict' }
- *       412: { $ref: '#/components/responses/PreconditionFailed' }
- *       422: { $ref: '#/components/responses/ValidationError' }
- *       429: { $ref: '#/components/responses/TooManyRequests' }
- */
-router.post("/checkout", reservationRateLimit, validate({ body: checkoutSchema }), idempotent("POST /cart/checkout"), checkoutCart);
-
 router.patch("/items/:id", validate({ params: idParamsSchema, body: updateCartItemSchema }), updateCartItem);
 router.delete("/items/:id", validate({ params: idParamsSchema }), removeCartItem);
 

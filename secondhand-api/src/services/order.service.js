@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { env } from "../config/env.js";
-import { CART_MESSAGES, UNAVAILABLE_REASON_LABELS } from "../constants/cart.constants.js";
+import { randomUUID } from "node:crypto";
+import { CART_LOCK_MS, CART_MESSAGES, UNAVAILABLE_REASON_LABELS } from "../constants/cart.constants.js";
 import { OFFER_STATE } from "../constants/offer.constants.js";
 import { ORDER_CLOSE_REASON, ORDER_CLOSE_REASON_LABELS, ORDER_MESSAGES, ORDER_STATE } from "../constants/order.constants.js";
 import { ROLE } from "../constants/role.constants.js";
@@ -20,7 +21,6 @@ import { runInTransaction } from "../utils/transaction.js";
 import { availabilityOf, cartService, currentPriceOf } from "./cart.service.js";
 import { closePendingOrder, expireOverdueOffers, expireOverdueOrders } from "./orderHold.service.js";
 import { recalculateProductsStatus } from "./productStatus.service.js";
-import { expireOverdueReservations } from "./reservationHold.service.js";
 
 /*
  * Pedidos: «Comprar ya» (pizarra ①) y lo que el comprador hace con ellos.
@@ -109,7 +109,9 @@ function toView(order, actor, now = new Date()) {
       quantity: item.quantity,
       ...item.snapshot,
       seller: publicParty(item.sellerId),
-      saleId: item.saleId ?? null,
+      saleId: item.saleId?._id ?? item.saleId ?? null,
+      // pending: el comprador tiene que confirmar que lo ha recibido · confirmed: ya podéis valoraros.
+      saleStatus: item.saleId?.status ?? null,
     }));
   const pending = order.status === ORDER_STATE.PENDING_PAYMENT && order.expiresAt > now;
   return {
@@ -156,6 +158,8 @@ export const orderService = {
    * 3. crear el pedido (`pending_payment`, importes calculados aquí), sus artículos con la foto del anuncio y el pago
    *    (`pending`);
    * 4. quitar del carrito lo comprado (y subir su `version`; con `If-Match`, 412 si no coincide).
+   * Si se compra algo del carrito, el carrito se **bloquea** mientras tanto (pesimista, CART_LOCK_MS como mucho): un
+   * segundo checkout a la vez (otra pestaña) recibe 409 y nadie lo cambia a mitad.
    * El doble clic lo para la `Idempotency-Key` (misma clave → mismo pedido, también guardada en el pedido) y, por
    * debajo, el índice único de variantes en pedidos vivos.
    */
@@ -170,7 +174,6 @@ export const orderService = {
     if (candidates?.length) {
       await expireOverdueOrders({ variantIds: candidates }, now);
       await expireOverdueOffers(now, { variantIds: candidates });
-      await expireOverdueReservations({ "items.variantId": { $in: candidates } }, now);
     }
 
     const { variantIds, offer } = await chooseVariants(user, { items, offerId }, cartRef, cartView);
@@ -183,6 +186,8 @@ export const orderService = {
     const expiresAt = new Date(now.getTime() + env.CHECKOUT_HOLD_MINUTES * MINUTE_MS);
     const subtotal = money(lines.reduce((sum, line) => sum + line.unitPrice, 0));
     const touchesCart = lines.some((line) => line.inCart) || expectedVersion !== undefined;
+    const lockId = touchesCart ? randomUUID() : null;
+    if (lockId && !(await cartRepository.lock(cart._id, lockId, CART_LOCK_MS, now))) throw new ConflictError(CART_MESSAGES.LOCKED);
 
     try {
       await runInTransaction(async (session) => {
@@ -205,9 +210,10 @@ export const orderService = {
         await paymentRepository.create({ orderId, buyerId: user.id, amount: subtotal, idempotencyKey: `order-${orderId}` }, session);
 
         if (touchesCart) {
-          if (!(await cartRepository.advanceVersion(cart._id, { expectedVersion, now, session }))) {
+          if (!(await cartRepository.advanceVersion(cart._id, { expectedVersion, lockId, now, session }))) {
             const current = await cartRepository.findCartById(cart._id);
-            if (current?.lockedUntil > now) throw new ConflictError(CART_MESSAGES.LOCKED);
+            // Bloqueado por OTRO (el nuestro no cuenta): 409; si no, la versión no coincide: 412.
+            if (current?.lockedUntil > now && current.lockId !== lockId) throw new ConflictError(CART_MESSAGES.LOCKED);
             throw new PreconditionFailedError(CART_MESSAGES.CHANGED);
           }
           await cartRepository.deleteItemsByVariants(cart._id, variantIds, session);
@@ -222,6 +228,8 @@ export const orderService = {
       }
       // Una variante ya está en otro pedido vivo (última defensa: el índice único).
       throw new ConflictError(fill(ORDER_MESSAGES.ITEM_TAKEN, { title: lines.length === 1 ? lines[0].snapshot.title : "Alguno de los artículos" }));
+    } finally {
+      if (lockId) await cartRepository.unlock(cart._id, lockId);
     }
 
     await recalculateProductsStatus(lines.map((line) => line.productId));

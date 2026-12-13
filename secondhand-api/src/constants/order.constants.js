@@ -56,7 +56,7 @@ export const ORDER_MESSAGES = Object.freeze({
   NOTHING_TO_BUY: "No hay nada disponible que comprar en tu carrito",
   NOT_IN_CART: "Ese artículo no está en tu carrito",
   ITEM_UNAVAILABLE: "«{title}» ya no está disponible: {reason}",
-  ITEM_TAKEN: "«{title}» lo acaba de comprar o reservar otra persona",
+  ITEM_TAKEN: "«{title}» lo acaba de comprar otra persona (o lo tiene apartado por una oferta)",
   OFFER_NOT_FOUND: "Oferta no encontrada",
   OFFER_NOT_PAYABLE: "Esa oferta no se puede pagar: no está aceptada o ya ha caducado",
   OFFER_ALREADY_ORDERED: "Ya tienes un pedido pendiente de pago para esa oferta",

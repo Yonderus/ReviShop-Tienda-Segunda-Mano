@@ -1,7 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { ApiError, isAbortError, toApiError } from '../../../core/models/api-error.model';
-import type { Reservation } from '../../reservations/models/reservation.model';
 import { Cart, CartItem, EMPTY_TOTALS, groupsOf } from '../models/cart.model';
 import { CartService } from '../services/cart.service';
 
@@ -13,7 +12,8 @@ import { CartService } from '../services/cart.service';
  *   (disponibilidad, precio, totales);
  * - quitar un artículo es **optimista**: desaparece al momento y vuelve si la API falla.
  *
- * Lo usan el botón del navbar (contador), el de la ficha («Añadir al carrito») y la página `/cart`.
+ * Lo usan el botón del navbar (contador), el de la ficha («Añadir al carrito», «Comprar ya») y la página `/cart`.
+ * Comprar lo que hay en él es cosa del checkout (CheckoutStore), que guarda aquí el carrito que devuelve la API.
  */
 @Injectable({ providedIn: 'root' })
 export class CartStore {
@@ -128,22 +128,6 @@ export class CartStore {
     }
   }
 
-  /**
-   * Pedir reserva (de un vendedor, o de todos con `null`): lo reservado sale del carrito, que se guarda tal como lo
-   * devuelve la API. Devuelve las reservas creadas. Si falla, se recarga (algo pudo cambiar) y el error sube.
-   * `idempotencyKey`: la misma en un reintento del mismo envío (ver el diálogo).
-   */
-  async checkout(sellerId: string | null, message: string, idempotencyKey: string): Promise<Reservation[]> {
-    try {
-      const { reservations, cart } = await this.service.checkout(sellerId, message, idempotencyKey, this.version());
-      this.save(cart);
-      return reservations;
-    } catch (error) {
-      await this.load(true);
-      throw toApiError(error);
-    }
-  }
-
   async clear(): Promise<void> {
     try {
       this.save(await this.service.clear(this.version()));
@@ -154,8 +138,13 @@ export class CartStore {
   }
 
   /** La versión del carrito que conocemos (para `If-Match`). */
-  private version(): number | undefined {
+  version(): number | undefined {
     return this._cart()?.version;
+  }
+
+  /** El carrito que devuelve otra operación (el checkout: sin lo que se acaba de comprar). */
+  apply(cart: Cart): void {
+    this.save(cart);
   }
 
   private async fetch(): Promise<void> {

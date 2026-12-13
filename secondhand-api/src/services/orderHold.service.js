@@ -13,7 +13,7 @@ import { recalculateProductsStatus } from "./productStatus.service.js";
 
 /*
  * Cerrar un pedido sin pagar: lo comparten cancelar (el comprador), la caducidad perezosa (al leer) y la periódica
- * (CP4). Vive aparte y solo importa repositories para que lo puedan usar las reservas, los productos y las ventas
+ * (CP4). Vive aparte y solo importa repositories para que lo puedan usar las ofertas, los productos, las variantes, los usuarios y las ventas
  * sin cerrar círculos de imports.
  */
 
@@ -129,6 +129,29 @@ export async function expireOverdueOffers(now = new Date(), scope = {}) {
   }
   await recalculateProductsStatus(productIds);
   return expired;
+}
+
+/**
+ * ⭐ Integridad: cierra las ofertas vivas que cumplen `filter` (un anuncio o una variante que dejan de estar a la
+ * venta, una cuenta que ya no puede entrar…) como `rejected` con `closeReason`. Las aceptadas sueltan su variante.
+ * Cada una en su transacción y condicionada a su estado: si a la vez se acepta, se paga o caduca, solo gana una.
+ * Las `used` (con un pedido en marcha) no se tocan: las cierra su pedido. Devuelve cuántas.
+ */
+export async function closeLiveOffers(filter, closeReason, now = new Date()) {
+  const productIds = [];
+  let closed = 0;
+  for (const offer of await offerRepository.findLiveWhere(filter)) {
+    const done = await runInTransaction(async (session) => {
+      const before = await offerRepository.transition(offer._id, [offer.status], { status: OFFER_STATE.REJECTED, closeReason, closedAt: now }, session);
+      if (before && offer.status === OFFER_STATE.ACCEPTED) await productVariantRepository.moveHold(offer._id, NO_HOLD, session);
+      return Boolean(before);
+    });
+    if (!done) continue;
+    closed++;
+    if (offer.status === OFFER_STATE.ACCEPTED) productIds.push(offer.productId);
+  }
+  await recalculateProductsStatus(productIds);
+  return closed;
 }
 
 /**

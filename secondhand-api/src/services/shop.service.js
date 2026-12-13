@@ -135,7 +135,7 @@ export const shopService = {
 
   /**
    * Las variantes que se pueden elegir de un producto a la venta (activas y en su orden), con precio, stock y
-   * estado: lo que necesitará la reserva. Si el producto no está a la venta, 404 (como su ficha).
+   * estado: lo que necesitará el checkout. Si el producto no está a la venta, 404 (como su ficha).
    */
   async getProductVariants(slug) {
     const productId = await shopRepository.findOnSaleIdBySlug(slug);

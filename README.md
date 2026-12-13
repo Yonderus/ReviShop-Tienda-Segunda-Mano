@@ -61,7 +61,8 @@ Proyecto de **2º DAW** formado por una **API REST** (Express + MongoDB) y una *
 - **Ventas**: registras a quién vendiste y el comprador lo confirma.
 - **Valoraciones ciegas** en las dos direcciones (72 h): ninguna se ve hasta que valoráis los dos o se acaba el plazo.
 - **Carrito** agrupado por vendedor: avisa de las bajadas de precio y enseña en gris lo que ya se vendió, con anuncios parecidos.
-- **Reservas** a cada vendedor desde el carrito: el vendedor las acepta (el anuncio queda reservado) y las marca como vendidas.
+- **Comprar ya**, **hacer una oferta** o pagar el carrito: pago con tarjeta con **Stripe** (modo de prueba), con el artículo apartado mientras pagas y un **comprobante** del pedido.
+- **Ofertas**: el vendedor tiene 3 días para aceptarla o rechazarla; si la acepta, el artículo queda reservado para ti 24 h a ese precio.
 - **Mi actividad** con lo pendiente (y un aviso en el menú).
 - Tus anuncios ocultos solo los ves tú.
 
@@ -83,7 +84,9 @@ Proyecto de **2º DAW** formado por una **API REST** (Express + MongoDB) y una *
 
 ## 🚀 Puesta en marcha
 
-> **Requisitos:** Node.js 22.15+ o 24+ (lo pide el gateway, `http-proxy-middleware` 4) y MongoDB en local (o una URI de Atlas).
+> **Requisitos:** Node.js 22.15+ o 24+ (lo pide el gateway, `http-proxy-middleware` 4) y MongoDB en local **como replica set** (o una URI de Atlas, que ya lo es): pagar usa **transacciones**. Sin replica set todo funciona menos el pago, que responde `503`.
+>
+> **Pagos:** las claves de **modo de prueba** de Stripe (`sk_test_…`, `pk_test_…` y el `whsec_…` del webhook) van en `secondhand-api/.env`. Sin ellas la tienda funciona y la página de pago dice que los pagos no están activados.
 
 ```bash
 # 1 · Configuración (una sola vez)
@@ -123,7 +126,7 @@ Los comandos de la raíz son scripts propios (`scripts/*.mjs`) que **solo usan N
 
 ### 👥 Usuarios de prueba
 
-El seed crea **3 roles, 6 usuarios** con sus perfiles, **13 categorías** (una en borrador), **20 productos** (14 activos, 3 inactivos y 3 en la papelera) más **12 ya vendidos** (retirados), **39 variantes** y sus fotos. Para probar las valoraciones trae también **16 ventas** (una pendiente), **29 valoraciones**, **6 preguntas**, **1 denuncia** abierta, **1 carrito** (Juan) y **2 reservas** (una por contestar y otra aceptada) ([detalle](secondhand-api/README.md#-seed)). Todos los usuarios usan la contraseña de **`SEED_DEFAULT_PASSWORD`** (guardada con Argon2id).
+El seed crea **3 roles, 6 usuarios** con sus perfiles, **13 categorías** (una en borrador), **20 productos** (14 activos, 3 inactivos y 3 en la papelera) más **12 ya vendidos** (retirados), **39 variantes** y sus fotos. Para probar las valoraciones trae también **16 ventas** (una pendiente), **29 valoraciones**, **6 preguntas**, **1 denuncia** abierta, **1 carrito** (Juan) y **2 ofertas** (una por contestar y otra aceptada) ([detalle](secondhand-api/README.md#-seed)). Todos los usuarios usan la contraseña de **`SEED_DEFAULT_PASSWORD`** (guardada con Argon2id).
 
 | | Usuario | Email | Rol |
 |:-:|---|---|---|
@@ -136,8 +139,8 @@ El seed crea **3 roles, 6 usuarios** con sus perfiles, **13 categorías** (una e
 
 **Cómo entrar:**
 - 🌐 **En la web:** botón **Iniciar sesión** (`/login`). El admin llega al panel; el resto, a la tienda. **Cerrar sesión** está en el menú de tu foto.
-- ⭐ **Para la demo:** entra como **Lucía**: tiene una compra por confirmar, una valoración por hacer (Carlos ya la valoró: sistema ciego), una pregunta sin responder y una **reserva por contestar** (Marta le pide la sudadera). Su perfil público es `/sellers/lucia-martin`.
-- 🛒 **El carrito:** entra como **Juan**: su carrito tiene una bajada de precio, algo ya vendido (en gris) y dos vendedoras; en la ficha del sofá sale «Reservado para ti» (Carlos aceptó su reserva).
+- ⭐ **Para la demo:** entra como **Lucía**: tiene una compra por confirmar, una valoración por hacer (Carlos ya la valoró: sistema ciego), una pregunta sin responder y una **oferta por contestar** (Marta le ofrece 24 € por la sudadera). Su perfil público es `/sellers/lucia-martin`.
+- 🛒 **El carrito:** entra como **Juan**: su carrito tiene una bajada de precio, algo ya vendido (en gris) y dos vendedoras; en la ficha del sofá sale «Reservado para ti · Pagar 128 €» (Carlos aceptó su oferta). Para pagar en modo de prueba: tarjeta `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC.
 - 📖 **En Swagger:** *Try it out* en `POST /auth/login` con el email y la contraseña. Las dos cookies se guardan y el resto de pruebas ya van con sesión (no hace falta **Authorize**); a los 15 min, `POST /auth/refresh` la renueva.
 
 ---
@@ -160,7 +163,7 @@ flowchart LR
 |---|:-:|---|
 | 🅰️ **Front** | 4200 | La SPA. Todas sus peticiones van a `http://localhost:4000/api` |
 | 🚪 **Gateway** | 4000 | Reparte por ruta (`/api/ai` primero), pone **CORS** en un solo sitio, protege las cabeceras de IP y responde `502`/`504` si un servicio no está |
-| 🔌 **API** | 3000 | La tienda: auth, productos, categorías, usuarios, `/shop`, ventas, valoraciones, preguntas, denuncias, carrito y reservas. **La única con base de datos** |
+| 🔌 **API** | 3000 | La tienda: auth, productos, categorías, usuarios, `/shop`, ventas, valoraciones, preguntas, denuncias, carrito, ofertas, pedidos y pagos (Stripe). **La única con base de datos** |
 | 🤖 **IA** | 3001 | Asistente de compra (con herramientas de solo lectura) y de anuncio, resumen de valoraciones y respuesta sugerida a preguntas. **Sin base de datos**: comprueba la sesión con `/auth/me` y lee la tienda por `/shop/*` |
 
 Dentro de la API y del front:
@@ -215,8 +218,13 @@ erDiagram
     REPORT }o--|| REVIEW : "o una pregunta"
     USER ||--|| CART : "su carrito"
     CART ||--o{ CART_ITEM : artículos
-    USER ||--o{ RESERVATION : "pide / recibe"
-    RESERVATION ||--o{ SALE : "al venderla"
+    USER ||--o{ OFFER : "hace / recibe"
+    PRODUCT_VARIANT ||--o{ OFFER : "por"
+    USER ||--o{ ORDER : compra
+    ORDER ||--|{ ORDER_ITEM : artículos
+    ORDER ||--|| PAYMENT : "se paga con"
+    OFFER |o--o| ORDER : "al pagarla"
+    ORDER_ITEM |o--o| SALE : "al cobrarse"
 ```
 
 | | |
@@ -230,7 +238,9 @@ erDiagram
 | 💬 **`questions`** | Preguntas públicas en un anuncio, con una sola respuesta del vendedor (`sellerId` copiado para buscar rápido las pendientes) |
 | 🛡️ **`reports`** | Denuncias **polimórficas** (`targetType`: valoración o pregunta); el admin las descarta u oculta lo denunciado |
 | 🛒 **`carts` · `cart_items`** | Un carrito por usuario (solo con sesión) y una fila por variante, con el precio de cuando se añadió. Se **recalcula al leerlo**: disponibilidad, precio de ahora y totales por vendedor |
-| 📅 **`reservations`** | Lo que se pide a **un** vendedor desde el carrito: `pending` (48 h) → `accepted` (variantes reservadas 7 días) → `completed` (crea las ventas). Con la foto de lo pedido y `saleIds` |
+| 🏷️ **`offers`** | Otro precio por **una** variante: `pending` (3 días) → `accepted` (la variante queda **retenida** para el comprador 24 h) → `used` al pagarla. Si no, `rejected` · `withdrawn` · `expired`, con el motivo (`closeReason`) |
+| 🧾 **`orders` · `order_items`** | El pedido (`RV-2026-000001`): `pending_payment` (sus variantes retenidas 15 min) → `paid` (crea una **venta por artículo**) · `expired` · `cancelled` · `refunded`. Cada artículo guarda la foto del anuncio, su vendedor y su `saleId` |
+| 💳 **`payments`** | Un pago por pedido con su **PaymentIntent** de Stripe (nunca datos de tarjeta) · `idempotency_keys` guarda la respuesta de cada `POST /checkout` para que repetirlo no cree otro pedido |
 | 🚫 **`revoked_tokens`** | La blacklist del logout, con índice **TTL** que borra cada fila cuando el token habría caducado |
 | 🗑️ **Soft delete** | Plugin de Mongoose en todas las colecciones: borrado **en cascada**, restauración **exacta** y `deletedBy` con quién lo borró |
 | 🔗 **Integridad** | MongoDB no tiene claves foráneas, así que la garantizan **los services** (rol asignable, categoría que acepta productos, no borrar lo que tiene dependientes…) |
@@ -256,8 +266,10 @@ Base: `http://localhost:3000/api` · Documentación interactiva en **`/api/docs`
 | ⭐ **Valoraciones** | 🔑 `POST /sales/:id/review` · `POST /reviews/:id/reply` · `/report` · 🌐 `GET /shop/sellers/:slug` · `/shop/sellers/:slug/reviews` · 🛡️ `PATCH /reviews/:id/hidden` |
 | 💬 **Preguntas** | 🌐 `GET /shop/products/:slug/questions` · 🔑 `POST /products/:id/questions` · `/questions/:id/answer` · `/report` · `PATCH /questions/:id/hidden` · `DELETE /questions/:id` · `GET /questions/mine/unanswered` |
 | 🛡️ **Moderación** | 🛡️ `GET /reports` · `PATCH /reports/:id` (descartar u ocultar) |
-| 🛒 **Carrito** | 🔑 `GET` · `DELETE /cart` · `POST /cart/items` · `PATCH` · `DELETE /cart/items/:id` · `DELETE /cart/items?unavailable=true` · `POST /cart/checkout` |
-| 📅 **Reservas** | 🔑 `GET /reservations/mine` · 👤 `POST /reservations/:id/accept` · `/reject` · `/complete` · `/cancel` |
+| 🛒 **Carrito** | 🔑 `GET` · `DELETE /cart` · `POST /cart/items` · `PATCH` · `DELETE /cart/items/:id` · `DELETE /cart/items?unavailable=true` |
+| 🏷️ **Ofertas** | 🔑 `POST /offers` · `GET /offers/mine` · `GET /offers/:id` · 👤 `POST /offers/:id/accept` · `/reject` (el vendedor) · `/withdraw` (el comprador) |
+| 🧾 **Pedidos** | 🔑 `POST /checkout` (con `Idempotency-Key`; del carrito, de unos artículos o de una oferta aceptada) · `GET /orders/mine` · 👤 `GET /orders/:id` · `POST /orders/:id/cancel` |
+| 💳 **Pagos** | 🌐 `GET /payments/config` · 👤 `POST /payments/:orderId/intent` · `/confirm` · 🌐 `POST /payments/webhook` (firmado por Stripe) |
 | 🤖 **IA** | 🔑 `POST /ai/chat` · `/ai/listings/draft` · `/ai/questions/:id/suggest-answer` · 🌐 `GET /ai/sellers/:slug/summary` (los atiende el [servicio de IA](secondhand-ai/README.md)) |
 
 <details>
@@ -320,7 +332,8 @@ En cada petición se comprueban la firma, la caducidad, la blacklist, que el usu
 | ⭐ **Valoraciones** | Solo las dos partes de una venta **confirmada**, una vez cada una y en **72 h** · comentario obligatorio con 1 o 2 ★ · se publican las dos a la vez cuando valora el segundo (o al acabar el plazo) · el autor suspendido sale como «Usuario de Revishop» |
 | 💬 **Preguntas** | No en tus anuncios · una sola respuesta, del vendedor · el autor la borra mientras no tenga respuesta · el vendedor puede ocultarla |
 | 🛒 **Carrito** | Solo con sesión · no lo tuyo, ni lo vendido, reservado o retirado (422 con el motivo) · una fila por variante · **pieza única**: `quantity` ≤ unidades disponibles, hoy 1 · lo que deja de estar disponible se queda en gris y no suma |
-| 📅 **Reservas** | Una por vendedor · pedir **no bloquea** · aceptar retiene todas las variantes o ninguna (atómico) y rechaza las demás solicitudes · 48 h para contestar y 7 días de reserva · «Marcar como vendida» crea las ventas de siempre · retirar el anuncio o suspender a una de las partes las cancela |
+| 🏷️ **Ofertas** | No en lo tuyo · entre la **mitad** del precio y el precio · una viva por comprador y variante · hacerla **no bloquea**: aceptarla sí (retiene la variante 24 h y rechaza las demás) · retirar el anuncio o la variante, o suspender una de las cuentas, las cierra con su motivo |
+| 🧾 **Pedidos y pagos** | Pagar **retiene** los artículos 15 min en una **transacción** (todos o ninguno: si otro se te adelanta, `409` con cuál) · el carrito se **bloquea** mientras se crea el pedido (`409` si ya se está creando) y `If-Match` evita pagar un carrito que ha cambiado (`412`) · `Idempotency-Key` obligatoria · el pago lo **confirma la API con Stripe** (por `confirm` y por el webhook, sin cobrar ni vender dos veces) · los pedidos sin pagar caducan solos |
 
 </details>
 
@@ -366,7 +379,8 @@ En cada petición se comprueban la firma, la caducidad, la blacklist, que el usu
 | 👤 **Lo tuyo** | "Editar" y "Retirar" solo en tus anuncios (o en todos si eres admin); el select **Vendedor** solo lo ve el admin |
 | 🚨 **Errores** | En español, junto al campo o en la pantalla con *Reintentar*. Un `401` que no se puede arreglar renovando cierra la sesión y te devuelve después a donde estabas |
 | ⭐ **Valoraciones** | Las reglas las decide la API: cada venta y pregunta trae `can` y el front solo pinta los botones · estrellas que se eligen con radios (teclado y lector de pantalla) · `<dialog>` nativo para valorar · cuenta atrás con una *signal* `now` · `PendingStore` para el aviso del menú |
-| 🛒 **Carrito** | `CartStore` con signals (single-flight, quitar optimista) y el carrito entero de la API en cada respuesta · botón de la ficha, contador del navbar (por un hueco `ng-content`, el navbar no depende de la feature) y `/cart` · lo no disponible en gris con el motivo y anuncios parecidos · reservas en un `<dialog>` y en Mi actividad |
+| 🛒 **Carrito** | `CartStore` con signals (single-flight, quitar optimista) y el carrito entero de la API en cada respuesta · botón de la ficha, contador del navbar (por un hueco `ng-content`, el navbar no depende de la feature) y `/cart` · lo no disponible en gris con el motivo y anuncios parecidos · «Pagar (n)» o «Comprar solo esto» por vendedor |
+| 💳 **Compra** | En la ficha, **Comprar ya**, **Hacer oferta** (Reactive Form en un `<dialog>`) y Añadir al carrito · `CheckoutStore` y `OffersStore` con signals · `/checkout/:orderId` con el **Payment Element** de Stripe (cargado solo ahí), cuenta atrás del apartado y recarga sin perder nada (el estado sale de la API; volver de Stripe con `?payment_intent=` lo confirma solo) · comprobante `/orders/:id` con «Confirmar recepción» · Mi actividad con **Compras**, **Ventas** y **Ofertas** |
 | 🎨 **UX** | Skeletons, estados vacíos y de error, View Transitions, sin scroll horizontal desde 375 px y accesibilidad (labels, `aria-*`, foco al primer error) |
 
 ---
@@ -396,9 +410,10 @@ En cada petición se comprueban la firma, la caducidad, la blacklist, que el usu
 | Solo valora quien **ha comprado de verdad** | La venta la registra el vendedor y la confirma el comprador: sin venta confirmada no hay valoración, y así no se puede inflar la nota |
 | Valoraciones **ciegas, 72 h** | Como Airbnb, pero con un plazo corto: nadie valora «en respuesta» a la otra y no hay represalias. Sin editar después, por lo mismo |
 | Comentario obligatorio con **1 o 2 ★** | Una nota baja sin explicación no ayuda a nadie y no se puede moderar |
-| Carrito **sin pagos** que acaba en **reservas** | En segunda mano el pago y la entrega se acuerdan con cada vendedor: el carrito junta lo que te interesa y pide la reserva a cada uno, y la reserva aceptada acaba en la venta de siempre (y en las valoraciones) |
+| **Comprar ya u ofertar**, sin reservas | Como en las apps de segunda mano: o pagas el precio, o propones otro y el vendedor decide. Pedir una reserva sin pagar no compromete a nadie; una oferta aceptada sí, y caduca si no se paga |
+| El pago lo **confirma la API**, no el navegador | El front solo dice «ya he pagado»: la API lo pregunta a Stripe (y el webhook lo confirma aunque cierres la pestaña). El precio y lo que se compra salen siempre de la base de datos |
 | **Pieza única** en vez de stock | Cada anuncio es un objeto y una venta ocupa la variante entera; en vez de inventar un stock, el carrito enseña **anuncios parecidos** cuando algo ya no está |
-| Pedir reserva **no bloquea**, aceptarla sí | Así nadie «secuestra» anuncios llenando carritos, y puede haber varios interesados: el vendedor elige |
+| Ofertar **no bloquea**, aceptar sí · pagar aparta **15 min** | Así nadie «secuestra» anuncios llenando carritos u ofertando, puede haber varios interesados (el vendedor elige) y quien está pagando no se queda sin el artículo a mitad |
 | La **IA resume, no puntúa** | La media y las barras salen de la base de datos; el modelo solo resume los comentarios, con caché, y si falla el perfil sale igual. La respuesta sugerida **nunca se publica sola** |
 | Al cambiar las fotos, **primero se crean las nuevas** | Sin transacciones (necesitan *replica set*), es la forma de que un fallo no deje un producto sin fotos |
 
@@ -427,9 +442,10 @@ En cada petición se comprueban la firma, la caducidad, la blacklist, que el usu
 | ✅ | Access (15 min) + refresh token rotatorio con detección de reutilización, renovación automática en el front, sincronización entre pestañas y cierre en todos los dispositivos |
 | ✅ | Ventas confirmadas por el comprador, valoraciones ciegas en las dos direcciones, perfil público del vendedor, preguntas en los anuncios y moderación de denuncias |
 | ✅ | IA: resumen de las valoraciones del vendedor y respuesta sugerida a preguntas · seed con ventas, valoraciones y preguntas de ejemplo |
-| ✅ | Carrito con sesión (disponibilidad y precio recalculados, totales por vendedor) y reservas por vendedor que acaban en venta · seed con carrito y reservas de ejemplo |
+| ✅ | Carrito con sesión (disponibilidad y precio recalculados, totales por vendedor) · seed con carrito y ofertas de ejemplo |
+| ✅ | Comprar ya, ofertas y pago con Stripe (modo de prueba): pedidos con artículos apartados, transacciones, idempotencia, webhook y comprobante |
 | 🔜 | Mis anuncios, cambio de contraseña y registro |
-| 🔜 | Carrito, reservas y pagos |
+| 🔜 | Reembolsos desde el panel de admin y pedidos en el panel |
 
 ---
 

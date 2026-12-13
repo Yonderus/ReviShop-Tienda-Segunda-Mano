@@ -1,5 +1,5 @@
 import { IMAGE_OWNER } from "../constants/image.constants.js";
-import { RESERVATION_STATE } from "../constants/reservation.constants.js";
+import { OFFER_STATE } from "../constants/offer.constants.js";
 import {
   REVIEW_WINDOW_HOURS,
   SALE_CLOSE_REASON,
@@ -13,7 +13,8 @@ import { imageRepository } from "../repositories/image.repository.js";
 import { productRepository } from "../repositories/product.repository.js";
 import { productVariantRepository } from "../repositories/productVariant.repository.js";
 import { questionRepository } from "../repositories/question.repository.js";
-import { reservationRepository } from "../repositories/reservation.repository.js";
+import { offerRepository } from "../repositories/offer.repository.js";
+import { orderRepository } from "../repositories/order.repository.js";
 import { reviewRepository } from "../repositories/review.repository.js";
 import { saleRepository } from "../repositories/sale.repository.js";
 import { userRepository } from "../repositories/user.repository.js";
@@ -24,7 +25,7 @@ import { paginationOf, skipFor } from "../utils/pagination.js";
 import { variantLabelOf } from "../utils/productVariant.utils.js";
 import { publicAuthor } from "../utils/publicAuthor.js";
 import { productService } from "./product.service.js";
-import { assertNoAcceptedReservation, expireOverdueReservations } from "./reservationHold.service.js";
+import { assertVariantNotHeld, expireOverdueOffers, expireOverdueOrders } from "./orderHold.service.js";
 import { toOwnReview, toPublicReview } from "./review.service.js";
 import { userService } from "./user.service.js";
 
@@ -132,7 +133,7 @@ async function detailView(id, actor, now) {
 
 /**
  * Crea la venta (`pending`, con la foto del anuncio) y pasa la variante a `vendido`. La comparten el registro por email
- * y el de una reserva. Una variante no se vende dos veces: 409 si ya tiene una venta viva (y el índice único parcial
+ * y el del pago de un pedido. Una variante no se vende dos veces: 409 si ya tiene una venta viva (y el índice único parcial
  * lo garantiza aunque lleguen dos a la vez). Sin transacciones: si marcar la variante falla, se borra la venta.
  */
 async function createSale({ variant, product, buyer, previousVariantStatus, now }) {
@@ -196,36 +197,11 @@ export const saleService = {
     const buyer = await findBuyer(buyerEmail);
     // El vendedor es el del producto (aunque registre la venta un admin): nadie se vende a sí mismo.
     if (sameId(buyer._id, product.sellerId)) throw ValidationError.forField("buyerEmail", SALE_MESSAGES.SELF_SALE);
-    // Retenida por una reserva aceptada: se vende desde la reserva (a ese comprador) o se anula antes.
-    await assertNoAcceptedReservation(variantId);
+    // Retenida por un pedido que se está pagando o por una oferta aceptada: no se vende por otro camino.
+    await assertVariantNotHeld(variantId);
 
     const sale = await createSale({ variant, product, buyer, previousVariantStatus: variant.status, now });
     return detailView(sale._id, actor, now);
-  },
-
-  /**
-   * Para las reservas («Marcar como vendida»): la misma venta que `register`, pero el comprador ya se sabe (el de la
-   * reserva) y la variante, si el comprador la rechaza, vuelve a `disponible` (no a `reservado`: la reserva ya se
-   * ha cerrado). Devuelve la venta. Las reglas son las de siempre: el dueño (o un admin), sin otra venta viva…
-   */
-  async registerForBuyer({ variantId, buyerId }, actor) {
-    const now = new Date();
-    const variant = await productVariantRepository.findById(variantId);
-    if (!variant) throw new NotFoundError("Variante no encontrada");
-    const product = await productRepository.findRawById(variant.productId);
-    if (!product || product.deletedAt) throw new NotFoundError("Producto no encontrado");
-    productService.assertCanModify(actor, product);
-    const buyer = await userRepository.findRawById(buyerId);
-    await userService.assertCanLogIn(buyer);
-    if (sameId(buyer._id, product.sellerId)) throw new ConflictError(SALE_MESSAGES.SELF_SALE);
-    return createSale({ variant, product, buyer, previousVariantStatus: "disponible", now });
-  },
-
-  /** Deshace una venta recién creada por `registerForBuyer` (si otra de la misma reserva falla). */
-  async undoRegistered(sale, variantStatus) {
-    await saleRepository.hardDeleteById(sale._id);
-    await productVariantRepository.updateById(sale.variantId, { status: variantStatus });
-    await productService.recalculateStatus(sale.productId);
   },
 
   /** El comprador dice que sí: se abre la ventana de REVIEW_WINDOW_HOURS horas para valorarse. */
@@ -279,18 +255,22 @@ export const saleService = {
    * - `reviewsToWrite`: ventas confirmadas, aún en su ventana, que no he valorado;
    * - `othersReviewedMe`: de esas, en las que el otro ya me ha valorado (sin decir la nota: el sistema es ciego);
    * - `questionsToAnswer`: preguntas sin responder en mis anuncios;
-   * - `reservationsToAnswer` / `reservationsToComplete`: reservas que me han pedido / que he aceptado y falta vender.
+   * - `offersToAnswer`: ofertas recibidas que tengo que contestar;
+   * - `offersToPay`: ofertas mías aceptadas que me falta pagar;
+   * - `ordersToPay`: pedidos míos esperando el pago (ya con el artículo retenido).
    */
   async pendingFor(actor) {
     const now = new Date();
     await saleRepository.expireOverdue({ buyerId: actor.id }, now);
-    await expireOverdueReservations({ sellerId: actor.id }, now);
-    const [salesToConfirm, reviewable, questionsToAnswer, reservationsToAnswer, reservationsToComplete] = await Promise.all([
+    await expireOverdueOffers(now, { userId: actor.id });
+    await expireOverdueOrders({ buyerId: actor.id }, now);
+    const [salesToConfirm, reviewable, questionsToAnswer, offersToAnswer, offersToPay, ordersToPay] = await Promise.all([
       saleRepository.countPendingToConfirm(actor.id, now),
       saleRepository.findReviewable(actor.id, now),
       questionRepository.countUnansweredForSeller(actor.id),
-      reservationRepository.countForSeller(actor.id, RESERVATION_STATE.PENDING, now),
-      reservationRepository.countForSeller(actor.id, RESERVATION_STATE.ACCEPTED, now),
+      offerRepository.countLiveFor("sellerId", actor.id, OFFER_STATE.PENDING, now),
+      offerRepository.countLiveFor("buyerId", actor.id, OFFER_STATE.ACCEPTED, now),
+      orderRepository.countPendingFor(actor.id, now),
     ]);
     const reviews = await reviewRepository.findBySales(reviewable.map((sale) => sale._id));
     const reviewed = (sale, byMe) =>
@@ -301,9 +281,10 @@ export const saleService = {
       reviewsToWrite: toWrite.length,
       othersReviewedMe: toWrite.filter((sale) => reviewed(sale, false)).length,
       questionsToAnswer,
-      // Reservas (CA3): solicitudes que tengo que contestar y aceptadas que me falta marcar como vendidas.
-      reservationsToAnswer,
-      reservationsToComplete,
+      // Ofertas y pagos (CP6): lo que me toca contestar y lo que me falta pagar.
+      offersToAnswer,
+      offersToPay,
+      ordersToPay,
     };
   },
 };

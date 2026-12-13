@@ -130,10 +130,10 @@ export class HomePageComponent implements OnInit {
       .sort((a, b) => Number(b.images.length > 0) - Number(a.images.length > 0))
       .slice(0, 6);
   });
-  /** Hechos del producto, no eslóganes: lo que de verdad pasa al reservar y al valorar. */
+  /** Hechos del producto, no eslóganes: lo que de verdad pasa al ofertar y al valorar. */
   protected readonly facts = [
     { term: '5 estados', text: 'Del nuevo al mejorable, a la vista.' },
-    { term: '48 h', text: 'Para que el vendedor acepte tu reserva.' },
+    { term: '3 días', text: 'Para que el vendedor conteste tu oferta.' },
     { term: '★ 1–5', text: 'Solo valora quien ha comprado o vendido.' },
   ];
   protected readonly latestError = signal<ApiError | null>(null);

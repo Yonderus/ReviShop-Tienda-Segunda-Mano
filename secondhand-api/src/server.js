@@ -25,7 +25,6 @@ import cartRoutes from "./routes/cart.routes.js";
 import offerRoutes from "./routes/offer.routes.js";
 import orderRoutes from "./routes/order.routes.js";
 import paymentRoutes, { paymentWebhookRoutes } from "./routes/payment.routes.js";
-import reservationRoutes from "./routes/reservation.routes.js";
 import saleRoutes, { meRoutes } from "./routes/sale.routes.js";
 import shopRoutes from "./routes/shop.routes.js";
 import userRoutes, { sellerRoutes } from "./routes/user.routes.js";
@@ -76,9 +75,8 @@ app.use("/api/roles", roleRoutes);
 // Ventas entre usuarios (la prueba que exigen las valoraciones) y lo pendiente del usuario de la sesión.
 app.use("/api/sales", saleRoutes);
 app.use("/api/me", meRoutes);
-// El carrito del usuario de la sesión (solo con login) y las reservas que se piden desde él.
+// El carrito del usuario de la sesión (solo con login).
 app.use("/api/cart", cartRoutes);
-app.use("/api/reservations", reservationRoutes);
 // «Comprar ya» y pedidos: /api/checkout y /api/orders (CP2).
 app.use("/api", orderRoutes);
 app.use("/api/payments", paymentRoutes);

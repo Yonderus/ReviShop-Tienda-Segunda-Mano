@@ -16,7 +16,7 @@ export function publicAuthor(user) {
 }
 
 /**
- * Una persona en el carrito o en una reserva (el vendedor, el comprador): lo de `publicAuthor` más su `_id` y su
+ * Una persona en el carrito o en un pedido o una oferta (el vendedor, el comprador): lo de `publicAuthor` más su `_id` y su
  * foto, que tampoco se enseña si la cuenta ya no está en pie.
  */
 export function publicParty(user) {

@@ -10,7 +10,6 @@ export const parameters = {
   VariantId: { name: "id", in: "path", required: true, schema: objectId },
   SaleId: { name: "id", in: "path", required: true, schema: objectId },
   CartItemId: { name: "id", in: "path", required: true, description: "El `_id` del artículo del carrito (no el de la variante)", schema: objectId },
-  ReservationId: { name: "id", in: "path", required: true, schema: objectId },
   IfMatch: {
     name: "If-Match",
     in: "header",

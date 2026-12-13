@@ -32,23 +32,6 @@ export const productVariantRepository = {
   },
 
   /**
-   * Reservas: retiene una variante (`disponible` → `reservado`) **solo si sigue disponible y activa**, en una sola
-   * operación: si se aceptan dos reservas de la misma variante a la vez, solo una la consigue. true si la ha retenido.
-   */
-  async holdIfAvailable(id) {
-    const { modifiedCount } = await ProductVariant.updateOne({ _id: id, status: "disponible", isActive: true }, { status: "reservado" });
-    return modifiedCount === 1;
-  },
-
-  /**
-   * Reservas: devuelve a `disponible` las que sigan `reservado` (al anular, caducar o deshacer una reserva). Nunca las
-   * que retiene un pedido o una oferta (`holdKind`): esas solo las suelta quien las retiene.
-   */
-  releaseHeld(ids) {
-    return ProductVariant.updateMany({ _id: { $in: ids }, status: "reservado", holdKind: null }, { status: "disponible" });
-  },
-
-  /**
    * ⭐ Checkout (pizarra ①): retiene una variante para un pedido en UNA operación atómica, sin «leer, validar y
    * guardar». Solo si sigue `disponible` y activa o, si se paga una oferta, si la retiene esa oferta. Dos compras a la
    * vez de la misma: una la consigue y la otra recibe null (o, dentro de transacciones, un WriteConflict que se

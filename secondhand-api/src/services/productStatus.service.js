@@ -19,7 +19,7 @@ export async function recalculateProductStatus(productId) {
   return status;
 }
 
-/** El de varios productos (sin repetir), p. ej. los de las variantes de una reserva. */
+/** El de varios productos (sin repetir), p. ej. los de los artículos de un pedido. */
 export async function recalculateProductsStatus(productIds) {
   for (const id of new Set(productIds.map(String))) await recalculateProductStatus(id);
 }

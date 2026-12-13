@@ -18,6 +18,7 @@ const DESCRIBERS: Record<string, Describer> = {
   duplicateValues: (label) => `${label} no puede tener elementos repetidos.`,
   itemMaxLength: (label, v) => `Cada elemento de ${label.toLowerCase()} puede tener como mucho ${v['max']} caracteres.`,
   min: (label, v) => `${label} debe ser mayor o igual que ${v['min']}.`,
+  max: (label, v) => `${label} no puede superar ${v['max']}.`,
   integer: (label) => `${label} debe ser un número entero.`,
   server: (_label, v) => String(v['message'] ?? 'Este valor no es válido.'),
 };

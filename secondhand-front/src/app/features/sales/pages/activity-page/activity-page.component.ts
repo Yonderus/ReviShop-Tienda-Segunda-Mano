@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnChanges, OnDestroy, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { PendingStore } from '../../../../core/activity/pending.store';
+import { PendingStore, offersToDo } from '../../../../core/activity/pending.store';
 import { ApiError, isAbortError, toApiError } from '../../../../core/models/api-error.model';
 import { AlertService } from '../../../../core/services/alert.service';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
@@ -9,29 +9,38 @@ import { PaginationComponent } from '../../../../shared/components/pagination/pa
 import { SkeletonComponent } from '../../../../shared/components/skeleton/skeleton.component';
 import { IconComponent } from '../../../../shared/ui/icon.component';
 import { RelativeTimePipe } from '../../../../shared/utils/relative-time.pipe';
-import { SaleCardComponent } from '../../components/sale-card/sale-card.component';
-import { Sale, SalePage, SaleRole, otherPartyName } from '../../models/sale.model';
-import { SalesService } from '../../services/sales.service';
+import { clockText } from '../../../../shared/utils/time-left';
+import { OrdersPanelComponent } from '../../../checkout/components/orders-panel/orders-panel.component';
+import { Order } from '../../../checkout/models/order.model';
+import { OrdersService } from '../../../checkout/services/orders.service';
+import { OffersPanelComponent } from '../../../offers/components/offers-panel/offers-panel.component';
+import { OfferView } from '../../../offers/models/offer.model';
 import { UnansweredQuestion } from '../../../questions/models/question.model';
 import { QuestionsService } from '../../../questions/services/questions.service';
 import { ReviewDialogComponent } from '../../../reviews/components/review-dialog/review-dialog.component';
 import { OwnReview, PublicReview } from '../../../reviews/models/review.model';
-import { reservationsToDo } from '../../../../core/activity/pending.store';
-import { ReservationsPanelComponent } from '../../../reservations/components/reservations-panel/reservations-panel.component';
-import { ReservationView } from '../../../reservations/models/reservation.model';
+import { SaleCardComponent } from '../../components/sale-card/sale-card.component';
+import { Sale, SalePage, SaleRole, otherPartyName } from '../../models/sale.model';
+import { SalesService } from '../../services/sales.service';
 
-/** Las pestañas van en la URL (`?tab=ventas`, `?tab=reservas&vista=recibidas`): recargar o compartir el enlace deja la misma. */
-type Tab = 'compras' | 'ventas' | 'reservas';
-const ROLE_OF: Record<Exclude<Tab, 'reservas'>, SaleRole> = { compras: 'buyer', ventas: 'seller' };
+/**
+ * Las pestañas y vistas van en la URL (`?tab=ofertas&vista=recibidas`): recargar o compartir el enlace deja la misma.
+ * - Compras: `pedidos` (lo comprado con «Comprar ya» u ofertas, con su comprobante) o `confirmar` (confirmar que lo
+ *   has recibido y valorar: las ventas, como siempre).
+ * - Ventas: lo que has vendido (se crea solo al cobrarse un pedido, o lo registras tú desde el anuncio).
+ * - Ofertas: `enviadas` o `recibidas`.
+ */
+type Tab = 'compras' | 'ventas' | 'ofertas';
+type PurchasesView = 'pedidos' | 'confirmar';
 const PAGE_SIZE = 20;
 
 /**
- * Mi actividad: mis compras, mis ventas y mis reservas. Cada compra o venta es una SaleCardComponent (qué pasa con
- * ella y sus botones) y las reservas van en su propio panel (ReservationsPanelComponent). Aquí, los avisos, las
- * pestañas, la carga y las acciones.
+ * Mi actividad: compras, ventas y ofertas. Cada venta es una SaleCardComponent; los pedidos y las ofertas tienen su
+ * propio panel (OrdersPanelComponent, OffersPanelComponent). Aquí, los avisos, las pestañas, la carga de las ventas y
+ * sus acciones.
  *
- * Qué botones salen lo decide la API (`sale.can`). Después de cada acción se sustituye la venta por la que devuelve
- * la API y se refresca el aviso del menú.
+ * Qué botones salen lo decide la API (`can`). Después de cada acción se sustituye la venta por la que devuelve la API
+ * y se refresca el aviso del menú.
  */
 @Component({
   selector: 'app-activity-page',
@@ -45,43 +54,60 @@ const PAGE_SIZE = 20;
     EmptyStateComponent,
     PaginationComponent,
     ReviewDialogComponent,
-    ReservationsPanelComponent,
     SaleCardComponent,
+    OrdersPanelComponent,
+    OffersPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-page max-w-4xl pb-16 pt-8 sm:pt-10">
       <header class="border-b border-line pb-5">
         <h1 class="page-title">Mi actividad</h1>
-        <p class="mt-1.5 max-w-prose text-[0.9375rem] text-ink-muted">Tus compras, tus ventas y tus reservas. Cuando una venta se confirma, podéis valoraros durante 72 horas.</p>
+        <p class="mt-1.5 max-w-prose text-[0.9375rem] text-ink-muted">Tus compras, tus ventas y tus ofertas. Cuando confirmas que has recibido algo, podéis valoraros durante 72 horas.</p>
       </header>
 
       <!-- Avisos, pestañas y lista llegan juntos: si el aviso de preguntas llegara después, empujaría todo (CLS). -->
       @if (!unansweredChecked()) {
         <div class="mt-6"><app-skeleton variant="table" [count]="4" label="Cargando tu actividad…" /></div>
       } @else {
-      @if (pending.counts()?.reservationsToAnswer; as count) {
-        <a
-          [routerLink]="[]"
-          [queryParams]="{ tab: 'reservas', vista: 'recibidas', page: null }"
-          class="alert alert-warning mt-5 flex items-start gap-3 hover:border-warning"
-        >
-          <app-icon name="calendarCheck" [size]="20" class="mt-0.5 shrink-0" />
+      @if (pendingOrder(); as order) {
+        <a [routerLink]="['/checkout', order._id]" class="alert alert-warning mt-5 flex items-start gap-3 hover:border-warning">
+          <app-icon name="card" [size]="20" class="mt-0.5 shrink-0" />
           <span>
-            {{ count === 1 ? 'Te han pedido 1 reserva.' : 'Te han pedido ' + count + ' reservas.' }}
-            <strong class="underline">Contéstala</strong> antes de que pasen 48 h.
+            Tienes un pago pendiente (<span class="tabular-nums">{{ clock(pendingSeconds()) }}</span>): {{ order.number }}.
+            <strong class="underline">Págalo</strong> antes de que se libere.
+          </span>
+        </a>
+      }
+
+      @if (pending.counts()?.offersToAnswer; as count) {
+        <a [routerLink]="[]" [queryParams]="{ tab: 'ofertas', vista: 'recibidas', page: null }" class="alert alert-warning mt-5 flex items-start gap-3 hover:border-warning">
+          <app-icon name="tag" [size]="20" class="mt-0.5 shrink-0" />
+          <span>
+            {{ count === 1 ? 'Te han hecho 1 oferta.' : 'Te han hecho ' + count + ' ofertas.' }}
+            <strong class="underline">{{ count === 1 ? 'Contéstala' : 'Contéstalas' }}</strong> antes de que caduquen.
+          </span>
+        </a>
+      }
+
+      @if (pending.counts()?.offersToPay; as count) {
+        <a [routerLink]="[]" [queryParams]="{ tab: 'ofertas', vista: 'enviadas', page: null }" class="alert alert-reserve mt-5 flex items-start gap-3">
+          <app-icon name="checkCircle" [size]="20" class="mt-0.5 shrink-0" />
+          <span>
+            {{ count === 1 ? 'Te han aceptado 1 oferta.' : 'Te han aceptado ' + count + ' ofertas.' }}
+            <strong class="underline">{{ count === 1 ? 'Págala' : 'Págalas' }}</strong> antes de que el artículo vuelva a la venta.
           </span>
         </a>
       }
 
       @if (pending.counts()?.salesToConfirm; as count) {
-        <p class="alert alert-warning mt-5 flex items-start gap-3" role="status">
+        <a [routerLink]="[]" [queryParams]="{ tab: null, vista: 'confirmar', page: null }" class="alert alert-warning mt-5 flex items-start gap-3 hover:border-warning">
           <app-icon name="package" [size]="20" class="mt-0.5 shrink-0" />
           <span>
             {{ count === 1 ? 'Tienes 1 compra por confirmar.' : 'Tienes ' + count + ' compras por confirmar.' }}
-            Confírmala si de verdad la has hecho: así podréis valoraros.
+            <strong class="underline">Confírmala</strong> cuando la tengas: así podréis valoraros.
           </span>
-        </p>
+        </a>
       }
 
       <!-- Preguntas sin responder en mis anuncios: cada una lleva a la sección de preguntas de su ficha -->
@@ -107,7 +133,7 @@ const PAGE_SIZE = 20;
         </section>
       }
 
-      <nav class="tabs mt-6" aria-label="Compras, ventas o reservas">
+      <nav class="tabs mt-6" aria-label="Compras, ventas u ofertas">
         @for (item of tabs; track item.id) {
           <a
             [routerLink]="[]"
@@ -117,28 +143,49 @@ const PAGE_SIZE = 20;
             [attr.aria-current]="activeTab() === item.id ? 'page' : null"
           >
             {{ item.label }}
-            @if (item.id === 'compras' && pending.counts()?.salesToConfirm) {
-              <span class="rounded-full bg-warning-soft px-1.5 text-xs font-semibold tabular-nums text-warning">{{ pending.counts()?.salesToConfirm }}</span>
+            @if (item.id === 'compras' && purchasesToDo()) {
+              <span class="rounded-full bg-warning-soft px-1.5 text-xs font-semibold tabular-nums text-warning">{{ purchasesToDo() }}</span>
             }
-            @if (item.id === 'reservas' && reservationsToDo()) {
-              <span class="rounded-full bg-reserve-soft px-1.5 text-xs font-semibold tabular-nums text-reserve-strong">{{ reservationsToDo() }}</span>
+            @if (item.id === 'ofertas' && offersToDo()) {
+              <span class="rounded-full bg-reserve-soft px-1.5 text-xs font-semibold tabular-nums text-reserve-strong">{{ offersToDo() }}</span>
             }
           </a>
         }
       </nav>
 
       <div class="mt-6">
-        @if (activeTab() === 'reservas') {
-          <app-reservations-panel [view]="reservationView()" [page]="pageNumber()" />
+        @if (activeTab() === 'compras') {
+          <nav class="mb-5 flex gap-2" aria-label="Pedidos o compras por confirmar">
+            @for (item of purchaseViews; track item.id) {
+              <a
+                [routerLink]="[]"
+                [queryParams]="{ tab: null, vista: item.id === 'pedidos' ? null : item.id, page: null }"
+                class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors sm:min-h-9"
+                [class]="purchasesView() === item.id ? 'bg-brand-600 text-white' : 'bg-canvas text-ink-muted hover:text-ink'"
+                [attr.aria-current]="purchasesView() === item.id ? 'page' : null"
+              >
+                {{ item.label }}
+                @if (item.id === 'confirmar' && pending.counts()?.salesToConfirm) {
+                  <span class="ml-1 rounded-full bg-warning-soft px-1.5 text-xs font-semibold tabular-nums text-warning">{{ pending.counts()?.salesToConfirm }}</span>
+                }
+              </a>
+            }
+          </nav>
+        }
+
+        @if (activeTab() === 'ofertas') {
+          <app-offers-panel [view]="offerView()" [page]="pageNumber()" />
+        } @else if (activeTab() === 'compras' && purchasesView() === 'pedidos') {
+          <app-orders-panel [page]="pageNumber()" />
         } @else if (error()) {
-          <app-error-state [title]="'No hemos podido cargar tus ' + activeTab()" [error]="error()" (retry)="load()" />
+          <app-error-state [title]="'No hemos podido cargar tus ' + salesNoun()" [error]="error()" (retry)="load()" />
         } @else if (!data()) {
-          <app-skeleton variant="table" [count]="4" [label]="'Cargando tus ' + activeTab() + '…'" />
+          <app-skeleton variant="table" [count]="4" [label]="'Cargando tus ' + salesNoun() + '…'" />
         } @else if (data()!.items.length === 0) {
           @if (activeTab() === 'compras') {
-            <app-empty-state icon="package" title="Aún no tienes compras" message="Cuando un vendedor registre que te ha vendido algo, aparecerá aquí para que lo confirmes." />
+            <app-empty-state icon="package" title="Nada por confirmar" message="Cuando pagues un pedido (o un vendedor registre que te ha vendido algo), aparecerá aquí para que confirmes que lo has recibido y podáis valoraros." />
           } @else {
-            <app-empty-state icon="store" title="Aún no has registrado ventas" message="Cuando vendas algo, regístralo desde tu anuncio con el email de la cuenta del comprador." />
+            <app-empty-state icon="store" title="Aún no has vendido nada" message="Cuando alguien pague uno de tus anuncios, la venta aparecerá aquí. También puedes registrar desde el anuncio una venta hecha en persona." />
           }
         } @else {
           <ul class="space-y-3" [attr.aria-label]="activeTab() === 'compras' ? 'Tus compras' : 'Tus ventas'">
@@ -160,7 +207,7 @@ const PAGE_SIZE = 20;
 
           @if (data()!.pagination.totalPages > 1) {
             <div class="mt-6">
-              <app-pagination [page]="data()!.pagination.page" [totalPages]="data()!.pagination.totalPages" [label]="'Páginas de tus ' + activeTab()" (pageChange)="goToPage($event)" />
+              <app-pagination [page]="data()!.pagination.page" [totalPages]="data()!.pagination.totalPages" [label]="'Páginas de tus ' + salesNoun()" (pageChange)="goToPage($event)" />
             </div>
           }
         }
@@ -175,6 +222,7 @@ const PAGE_SIZE = 20;
 })
 export class ActivityPageComponent implements OnChanges, OnDestroy {
   private readonly sales = inject(SalesService);
+  private readonly orders = inject(OrdersService);
   private readonly alert = inject(AlertService);
   private readonly router = inject(Router);
   private readonly questions = inject(QuestionsService);
@@ -183,35 +231,47 @@ export class ActivityPageComponent implements OnChanges, OnDestroy {
   /** Query params (`withComponentInputBinding`). */
   readonly tab = input<string | undefined>();
   readonly page = input<string | undefined>();
-  /** Dentro de Reservas: 'pedidas' o 'recibidas'. */
+  /** Dentro de Compras: 'pedidos' o 'confirmar'; dentro de Ofertas: 'enviadas' o 'recibidas'. */
   readonly vista = input<string | undefined>();
 
   protected readonly tabs: { id: Tab; label: string }[] = [
     { id: 'compras', label: 'Compras' },
     { id: 'ventas', label: 'Ventas' },
-    { id: 'reservas', label: 'Reservas' },
+    { id: 'ofertas', label: 'Ofertas' },
+  ];
+  protected readonly purchaseViews: { id: PurchasesView; label: string }[] = [
+    { id: 'pedidos', label: 'Pedidos' },
+    { id: 'confirmar', label: 'Confirmar y valorar' },
   ];
 
-  protected readonly activeTab = computed<Tab>(() => (this.tab() === 'ventas' || this.tab() === 'reservas' ? (this.tab() as Tab) : 'compras'));
-  /** Contestar y vender reservas (el número de la pestaña). */
-  protected readonly reservationsToDo = computed(() => reservationsToDo(this.pending.counts()));
-  /** Sin `vista` en la URL: las recibidas si tengo alguna por hacer; si no, las que he pedido. */
-  protected readonly reservationView = computed<ReservationView>(() => {
+  protected readonly activeTab = computed<Tab>(() => (this.tab() === 'ventas' || this.tab() === 'ofertas' ? (this.tab() as Tab) : 'compras'));
+  protected readonly purchasesView = computed<PurchasesView>(() => (this.vista() === 'confirmar' ? 'confirmar' : 'pedidos'));
+  /** Las ventas que se ven: las mías como vendedor (Ventas) o como comprador (Compras → Confirmar y valorar). */
+  private readonly salesRole = computed<SaleRole | null>(() => {
+    if (this.activeTab() === 'ventas') return 'seller';
+    return this.activeTab() === 'compras' && this.purchasesView() === 'confirmar' ? 'buyer' : null;
+  });
+  protected readonly salesNoun = computed(() => (this.salesRole() === 'seller' ? 'ventas' : 'compras'));
+
+  protected readonly offersToDo = computed(() => offersToDo(this.pending.counts()));
+  protected readonly purchasesToDo = computed(() => (this.pending.counts()?.salesToConfirm ?? 0) + (this.pending.counts()?.ordersToPay ?? 0));
+  /** Sin `vista` en la URL: las recibidas si tengo alguna por contestar; si no, las que he hecho. */
+  protected readonly offerView = computed<OfferView>(() => {
     const vista = this.vista();
-    if (vista === 'pedidas' || vista === 'recibidas') return vista;
-    return this.defaultView() ?? (this.reservationsToDo() > 0 ? 'recibidas' : 'pedidas');
+    if (vista === 'enviadas' || vista === 'recibidas') return vista;
+    return this.defaultOfferView() ?? ((this.pending.counts()?.offersToAnswer ?? 0) > 0 ? 'recibidas' : 'enviadas');
   });
   /**
-   * La vista por defecto se decide UNA vez al entrar en Reservas (cuando ya se sabe si hay algo por hacer) y se
-   * mantiene: si no, al contestar la última reserva el contador baja a 0 y la pantalla saltaría sola a «Pedidas».
+   * La vista por defecto se decide UNA vez al entrar en Ofertas (cuando ya se sabe si hay algo por contestar) y se
+   * mantiene: si no, al contestar la última el contador baja a 0 y la pantalla saltaría sola a «Enviadas».
    */
-  private readonly defaultView = signal<ReservationView | null>(null);
+  private readonly defaultOfferView = signal<OfferView | null>(null);
   private readonly fixDefaultView = effect(() => {
-    const onReservations = this.activeTab() === 'reservas';
+    const onOffers = this.activeTab() === 'ofertas';
     const counts = this.pending.counts();
     untracked(() => {
-      if (!onReservations) this.defaultView.set(null);
-      else if (!this.defaultView() && counts) this.defaultView.set(reservationsToDo(counts) > 0 ? 'recibidas' : 'pedidas');
+      if (!onOffers) this.defaultOfferView.set(null);
+      else if (!this.defaultOfferView() && counts) this.defaultOfferView.set(counts.offersToAnswer > 0 ? 'recibidas' : 'enviadas');
     });
   });
   protected readonly pageNumber = computed(() => Math.max(1, Number.parseInt(this.page() ?? '1', 10) || 1));
@@ -225,14 +285,42 @@ export class ActivityPageComponent implements OnChanges, OnDestroy {
   protected readonly unansweredChecked = signal(false);
   /** La venta que se está valorando (abre el diálogo). */
   protected readonly reviewing = signal<Sale | null>(null);
-  /** La hora, refrescada cada minuto: las cuentas atrás («Quedan 41 h») de las tarjetas se mantienen al día solas. */
+
+  /** El pedido pendiente de pago (el aviso «Tienes un pago pendiente (12:34)»), con su cuenta atrás. */
+  protected readonly pendingOrder = signal<Order | null>(null);
+  private readonly pendingOrderAt = signal(0);
+  protected readonly clock = clockText;
+  protected readonly pendingSeconds = computed(() => {
+    const order = this.pendingOrder();
+    return order ? Math.max(0, order.secondsLeft - Math.floor((this.tick() - this.pendingOrderAt()) / 1000)) : 0;
+  });
+  private readonly loadPendingOrder = effect(() => {
+    const count = this.pending.counts()?.ordersToPay ?? 0;
+    untracked(() => void this.findPendingOrder(count));
+  });
+
+  /** La hora: cada minuto para las tarjetas («Quedan 41 h») y cada segundo para la cuenta atrás del pago. */
   protected readonly now = signal(Date.now());
-  private readonly clock = setInterval(() => this.now.set(Date.now()), 60_000);
+  private readonly tick = signal(Date.now());
+  private readonly clockTimer = setInterval(() => {
+    this.tick.set(Date.now());
+    if (this.tick() - this.now() >= 60_000) this.now.set(this.tick());
+    // Se acabó el tiempo: el aviso desaparece y se pregunta a la API cómo queda.
+    if (this.pendingOrder() && this.pendingSeconds() === 0) {
+      this.pendingOrder.set(null);
+      void this.pending.refresh();
+    }
+  }, 1000);
   private controller: AbortController | null = null;
 
   ngOnChanges(): void {
     void this.load();
     void this.loadUnanswered();
+  }
+
+  ngOnDestroy(): void {
+    this.controller?.abort();
+    clearInterval(this.clockTimer);
   }
 
   private async loadUnanswered(): Promise<void> {
@@ -245,9 +333,16 @@ export class ActivityPageComponent implements OnChanges, OnDestroy {
     }
   }
 
-  ngOnDestroy(): void {
-    this.controller?.abort();
-    clearInterval(this.clock);
+  private async findPendingOrder(count: number): Promise<void> {
+    if (!count) return this.pendingOrder.set(null);
+    try {
+      const page = await this.orders.mine({ status: 'pending_payment', limit: 1 });
+      const order = page.items.find((item) => item.can.pay) ?? null;
+      this.pendingOrderAt.set(Date.now());
+      this.pendingOrder.set(order);
+    } catch {
+      this.pendingOrder.set(null); // un aviso: si falla, no se enseña
+    }
   }
 
   /**
@@ -275,11 +370,11 @@ export class ActivityPageComponent implements OnChanges, OnDestroy {
     this.data.set(null);
     this.error.set(null);
     void this.pending.refresh();
-    const tab = this.activeTab();
-    // Las reservas las carga su panel.
-    if (tab === 'reservas') return;
+    const role = this.salesRole();
+    // Pedidos y ofertas los carga su panel.
+    if (!role) return;
     try {
-      const page = await this.sales.mine({ as: ROLE_OF[tab], page: this.pageNumber(), limit: PAGE_SIZE }, controller.signal);
+      const page = await this.sales.mine({ as: role, page: this.pageNumber(), limit: PAGE_SIZE }, controller.signal);
       // Las que esperan algo de mí, arriba (dentro de la página; el orden de la API es por fecha).
       page.items = [...page.items].sort((a, b) => Number(needsMe(b)) - Number(needsMe(a)));
       this.data.set(page);

@@ -23,15 +23,15 @@ import { StarRatingComponent } from '../../../reviews/components/star-rating/sta
 import { formatRating } from '../../../reviews/models/review.model';
 import { ProductQuestionsComponent } from '../../../questions/components/product-questions/product-questions.component';
 import { responseTimeText } from '../../../questions/models/question.model';
-import { AddToCartButtonComponent } from '../../../cart/components/add-to-cart-button/add-to-cart-button.component';
+import { PurchaseActionsComponent } from '../../../checkout/components/purchase-actions/purchase-actions.component';
 
 type Status = 'loading' | 'ready' | 'not-found' | 'error';
 
 /**
  * Details de la tienda (`/shop/:slug`): el producto y sus variantes, con los dos endpoints del details pedidos
  * en paralelo. Solo productos a la venta (uno inactivo da 404; su vendedor lo ve en `/products/:slug`).
- * Vendedor, categoría y ubicación llevan al shop filtrado. La variante elegida es la que se añade al carrito
- * (y desde el carrito se pide la reserva al vendedor).
+ * Vendedor, categoría y ubicación llevan al shop filtrado. Con la variante elegida: «Comprar ya», «Hacer oferta» o
+ * «Añadir al carrito» (PurchaseActionsComponent).
  */
 @Component({
   selector: 'app-shop-detail-page',
@@ -51,7 +51,7 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
     SkeletonComponent,
     ErrorStateComponent,
     PageNotFoundComponent,
-    AddToCartButtonComponent,
+    PurchaseActionsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -121,7 +121,7 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                   <div class="card flex flex-col gap-3 p-5 [&_.btn]:w-full">
                     <!-- Lo tuyo no se compra: el vendedor ve sus botones de gestión. -->
                     @if (!isOwner()) {
-                      <app-add-to-cart-button [variant]="selectedVariant()" />
+                      <app-purchase-actions [product]="p" [variant]="selectedVariant()" />
                     }
                     @if (canManage()) {
                       <a [routerLink]="['/products', p.slug, 'edit']" class="btn btn-secondary">
@@ -136,7 +136,7 @@ type Status = 'loading' | 'ready' | 'not-found' | 'error';
                       </a>
                     }
                     @if (!isOwner()) {
-                      <p class="text-[0.8125rem] leading-relaxed text-ink-muted">El pago y la entrega se acuerdan con el vendedor: desde el carrito podrás pedirle la reserva, y tendrá 48 h para aceptarla.</p>
+                      <p class="text-[0.8125rem] leading-relaxed text-ink-muted">Pago seguro con tarjeta (Stripe): mientras pagas, el artículo queda apartado para ti. ¿Te parece caro? Haz una oferta: el vendedor tiene 3 días para contestar.</p>
                     }
                   </div>
 

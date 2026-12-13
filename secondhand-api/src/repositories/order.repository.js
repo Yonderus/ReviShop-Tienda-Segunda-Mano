@@ -12,12 +12,24 @@ import { OrderItem } from "../models/orderItem.model.js";
 const PARTY_FIELDS = "name slug isActive status deletedAt";
 const WITH_DELETED = { withDeleted: true };
 const DETAIL_POPULATE = [
-  { path: "items", populate: { path: "sellerId", select: PARTY_FIELDS, options: WITH_DELETED } },
+  {
+    path: "items",
+    populate: [
+      { path: "sellerId", select: PARTY_FIELDS, options: WITH_DELETED },
+      // El estado de la venta de cada artículo (comprobante: «Confirmar recepción»).
+      { path: "saleId", select: "status" },
+    ],
+  },
   { path: "payment", select: "-idempotencyKey" },
   { path: "buyerId", select: PARTY_FIELDS, options: WITH_DELETED },
 ];
 
 export const orderRepository = {
+  /** Pedidos de un comprador esperando el pago y aún en plazo (el aviso del menú). */
+  countPendingFor(buyerId, now = new Date()) {
+    return Order.countDocuments({ buyerId, status: ORDER_STATE.PENDING_PAYMENT, expiresAt: { $gt: now } });
+  },
+
   /** ⭐ RV-2026-000123: el contador del año se incrementa de forma atómica (dos pedidos a la vez, dos números). */
   async nextNumber(date = new Date(), session = null) {
     const year = date.getUTCFullYear();

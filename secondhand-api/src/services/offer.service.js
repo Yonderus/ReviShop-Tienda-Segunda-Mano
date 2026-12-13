@@ -26,7 +26,7 @@ import { expireOverdueOffers, expireOverdueOrders } from "./orderHold.service.js
 import { recalculateProductStatus } from "./productStatus.service.js";
 
 /*
- * Ofertas (CP5): como en Wallapop, el comprador propone otro precio. Sustituyen a las solicitudes de reserva.
+ * Ofertas (CP5): como en Wallapop, el comprador propone otro precio.
  *
  *   POST /offers ──▶ pending ──accept (vendedor)──▶ accepted ──checkout { offerId }──▶ used ──pago──▶ (venta)
  *                      │  ├─reject (vendedor) ─▶ rejected    │  └─ OFFER_PAY_HOURS sin pagar ─▶ expired

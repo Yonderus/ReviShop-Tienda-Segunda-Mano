@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { LIVE_OFFER_STATES, OFFER_CLOSE_REASONS, OFFER_STATE, OFFER_STATES } from "../constants/offer.constants.js";
 
 /**
- * Offer: un comprador propone otro precio por una variante, como en Wallapop. Sustituye a las solicitudes de reserva.
+ * Offer: un comprador propone otro precio por una variante, como en Wallapop.
  *
  * Colección `offers`. Relaciones: N Offer → 1 ProductVariant · 1 Product · 1 User (comprador) · 1 User (vendedor) ·
  * 0..1 Order (al pagarse).

@@ -12,15 +12,16 @@ export interface PendingCounts {
   othersReviewedMe: number;
   /** Preguntas sin responder en sus anuncios. */
   questionsToAnswer: number;
-  /** Reservas que le han pedido y tiene que contestar (CA4). */
-  reservationsToAnswer?: number;
-  /** Reservas que ha aceptado y le falta marcar como vendidas. */
-  reservationsToComplete?: number;
+  /** Ofertas que le han hecho y tiene que contestar. */
+  offersToAnswer: number;
+  /** Ofertas suyas aceptadas que le falta pagar. */
+  offersToPay: number;
+  /** Pedidos suyos esperando el pago (con el artículo retenido unos minutos). */
+  ordersToPay: number;
 }
 
-/** Lo que tiene que hacer en Reservas (contestar y vender). */
-export const reservationsToDo = (counts: PendingCounts | null): number =>
-  (counts?.reservationsToAnswer ?? 0) + (counts?.reservationsToComplete ?? 0);
+/** Lo que tiene que hacer en Ofertas (contestar y pagar). */
+export const offersToDo = (counts: PendingCounts | null): number => (counts?.offersToAnswer ?? 0) + (counts?.offersToPay ?? 0);
 
 /**
  * El contador de "Mi actividad" del menú de usuario. Está en `core` (y no en la feature de ventas) porque lo usa el
@@ -37,12 +38,12 @@ export class PendingStore {
   private readonly _counts = signal<PendingCounts | null>(null);
   readonly counts = this._counts.asReadonly();
   /**
-   * Lo que se cuenta en el aviso: lo que el usuario tiene que hacer él (confirmar compras, valorar, responder, y
-   * contestar o vender reservas).
+   * Lo que se cuenta en el aviso: lo que el usuario tiene que hacer él (confirmar compras, valorar, responder,
+   * contestar o pagar ofertas y terminar un pago).
    */
   readonly total = computed(() => {
     const counts = this._counts();
-    return counts ? counts.salesToConfirm + counts.reviewsToWrite + (counts.questionsToAnswer ?? 0) + reservationsToDo(counts) : 0;
+    return counts ? counts.salesToConfirm + counts.reviewsToWrite + (counts.questionsToAnswer ?? 0) + offersToDo(counts) + counts.ordersToPay : 0;
   });
 
   private inFlight: Promise<void> | null = null;

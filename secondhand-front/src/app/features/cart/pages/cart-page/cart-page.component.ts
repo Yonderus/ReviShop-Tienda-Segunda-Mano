@@ -7,10 +7,9 @@ import { SkeletonComponent } from '../../../../shared/components/skeleton/skelet
 import { AvatarComponent } from '../../../../shared/ui/avatar.component';
 import { IconComponent } from '../../../../shared/ui/icon.component';
 import { PricePipe } from '../../../../shared/utils/price.pipe';
-import { PendingStore } from '../../../../core/activity/pending.store';
-import type { Reservation } from '../../../reservations/models/reservation.model';
+import { ApiError } from '../../../../core/models/api-error.model';
+import { CheckoutStore } from '../../../checkout/store/checkout.store';
 import { CartItemComponent } from '../../components/cart-item/cart-item.component';
-import { ReservationRequestDialogComponent } from '../../components/reservation-request-dialog/reservation-request-dialog.component';
 import { CartItem, SellerGroup } from '../../models/cart.model';
 import { CartStore } from '../../store/cart.store';
 
@@ -20,6 +19,9 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
  * PageCart (`/cart`, solo con sesión): un bloque por vendedor con sus artículos y su subtotal, y el resumen con el
  * total. Al entrar se vuelve a pedir el carrito: la API lo recalcula (si algo se ha vendido o ha cambiado de precio
  * desde la última vez, aquí se ve).
+ *
+ * «Pagar (n)» compra todo lo disponible en un pedido (cada vendedor cobra lo suyo); con varios vendedores, cada
+ * bloque tiene además «Comprar solo esto». Los dos llevan a la página de pago (CheckoutStore).
  */
 @Component({
   selector: 'app-cart-page',
@@ -33,7 +35,6 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
     SkeletonComponent,
     ErrorStateComponent,
     EmptyStateComponent,
-    ReservationRequestDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -52,16 +53,6 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
           </button>
         }
       </header>
-
-      @if (sentTo(); as names) {
-        <div class="alert alert-success mb-6 flex flex-wrap items-center justify-between gap-3" role="status">
-          <p class="flex items-center gap-2">
-            <app-icon name="checkCircle" [size]="18" />
-            <span>{{ sentCount() === 1 ? 'Reserva enviada' : 'Reservas enviadas' }} a <strong>{{ names }}</strong>. Lo verás en Mi actividad cuando {{ sentCount() === 1 ? 'conteste' : 'contesten' }}.</span>
-          </p>
-          <a routerLink="/activity" [queryParams]="{ tab: 'reservas' }" class="font-semibold text-success underline">Ver mis reservas</a>
-        </div>
-      }
 
       @if (!store.loaded() && store.error()) {
         <app-error-state title="No hemos podido cargar tu carrito" [error]="store.error()" (retry)="store.load(true)" />
@@ -118,11 +109,11 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
                 </ul>
 
                 <footer class="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-                  <p class="text-xs text-ink-muted">{{ group.availableCount > 0 ? 'Le pides la reserva a ' + group.seller.name + ' y, si la acepta, acordáis el pago y la entrega.' : 'Nada de este vendedor se puede comprar ahora.' }}</p>
-                  @if (group.availableCount > 0) {
-                    <button type="button" class="btn btn-reserve btn-sm" [disabled]="busy()" (click)="requesting.set([group])">
-                      <app-icon name="calendarCheck" [size]="16" />
-                      Pedir reserva
+                  <p class="text-xs text-ink-muted">{{ group.availableCount > 0 ? 'Pagas con tarjeta y ' + group.seller.name + ' lo prepara para la entrega.' : 'Nada de este vendedor se puede comprar ahora.' }}</p>
+                  @if (group.availableCount > 0 && payable().length > 1) {
+                    <button type="button" class="btn btn-secondary btn-sm" [disabled]="busy() || checkout.starting() !== null" (click)="payGroup(group)">
+                      <app-icon name="card" [size]="16" />
+                      {{ checkout.starting() === targetOf(group) ? 'Preparando…' : 'Comprar solo esto' }}
                     </button>
                   }
                 </footer>
@@ -152,14 +143,17 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
                 <dd class="text-[1.75rem] font-semibold tabular-nums tracking-tight text-ink">{{ store.total() | price }}</dd>
               </div>
             </dl>
-            @if (reservable().length > 1) {
-              <button type="button" class="btn btn-reserve mt-5 w-full" [disabled]="busy()" (click)="requesting.set(reservable())">
-                <app-icon name="calendarCheck" [size]="18" />
-                Pedir todo ({{ reservable().length }} reservas)
+            @if (store.totalItems() > 0) {
+              <button type="button" class="btn btn-primary btn-lg mt-5 w-full" [disabled]="busy() || checkout.starting() !== null" [attr.aria-busy]="checkout.starting() === 'cart'" (click)="payAll()">
+                <app-icon name="card" [size]="18" />
+                {{ checkout.starting() === 'cart' ? 'Preparando el pago…' : 'Pagar (' + itemsText(store.totalItems()) + ')' }}
               </button>
             }
+            @if (payError(); as text) {
+              <p class="mt-3 text-sm font-medium text-danger" role="alert">{{ text }}</p>
+            }
             <p class="mt-4 text-xs leading-relaxed text-ink-muted">
-              En Revishop no se paga desde la web: cada vendedor acepta tu reserva y acordáis el pago y la entrega.
+              Pago seguro con tarjeta (Stripe). Mientras pagas, los artículos quedan apartados para ti unos minutos.
               Los precios se comprueban cada vez que abres el carrito.
             </p>
           </aside>
@@ -170,15 +164,12 @@ const items = (n: number) => (n === 1 ? '1 artículo' : `${n} artículos`);
       }
     </div>
 
-    @if (requesting(); as groups) {
-      <app-reservation-request-dialog [groups]="groups" (requested)="onRequested($event)" (closed)="requesting.set(null)" />
-    }
   `,
 })
 export class CartPageComponent implements OnInit {
   protected readonly store = inject(CartStore);
   private readonly alert = inject(AlertService);
-  private readonly pending = inject(PendingStore);
+  protected readonly checkout = inject(CheckoutStore);
 
   /** Una operación de todo el carrito en marcha (vaciar, quitar los no disponibles). */
   protected readonly busy = signal(false);
@@ -186,21 +177,31 @@ export class CartPageComponent implements OnInit {
   protected readonly countText = computed(() => `${items(this.store.count())} de ${this.store.groups().length === 1 ? '1 vendedor' : `${this.store.groups().length} vendedores`}`);
   protected readonly unavailableText = computed(() => items(this.store.unavailableCount()));
 
-  /** Los bloques a los que se les está pidiendo la reserva (abre el diálogo). */
-  protected readonly requesting = signal<SellerGroup[] | null>(null);
-  /** A quién se ha enviado la última (el aviso verde con el enlace a Mi actividad). */
-  protected readonly sentTo = signal<string | null>(null);
-  protected readonly sentCount = signal(0);
-  /** Los bloques con algo que se pueda reservar. */
-  protected readonly reservable = computed(() => this.store.groups().filter((group) => group.availableCount > 0));
+  /** Los bloques con algo que se pueda comprar. */
+  protected readonly payable = computed(() => this.store.groups().filter((group) => group.availableCount > 0));
+  /** Por qué no se ha podido empezar el pago (algo ya no está libre, el carrito cambió…). */
+  protected readonly payError = signal<string | null>(null);
 
-  protected onRequested(reservations: Reservation[]): void {
-    const names = reservations.map((reservation) => reservation.seller.name);
-    const text = names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names.at(-1)}` : names[0];
-    this.sentTo.set(text);
-    this.sentCount.set(names.length);
-    void this.alert.success(names.length > 1 ? `Reservas enviadas a ${text}` : `Reserva enviada a ${text}`);
-    void this.pending.refresh();
+  /** Lo que se compra de un vendedor: sus artículos disponibles. */
+  private readonly itemsOf = (group: SellerGroup) => group.items.filter((item) => item.available).map((item) => item.variantId);
+  protected readonly targetOf = (group: SellerGroup) => `cart:${this.itemsOf(group).join(',')}`;
+
+  /** ⭐ «Pagar»: todo lo disponible, en un pedido, y a la página de pago. */
+  protected payAll(): Promise<void> {
+    return this.pay(() => this.checkout.payCart());
+  }
+
+  protected payGroup(group: SellerGroup): Promise<void> {
+    return this.pay(() => this.checkout.payCart(this.itemsOf(group)));
+  }
+
+  private async pay(action: () => Promise<void>): Promise<void> {
+    this.payError.set(null);
+    try {
+      await action();
+    } catch (error) {
+      this.payError.set(error instanceof ApiError ? (error.errors[0]?.message ?? error.message) : 'No se ha podido preparar el pago. Inténtalo de nuevo.');
+    }
   }
 
   ngOnInit(): void {

@@ -1,13 +1,10 @@
-import { randomUUID } from "node:crypto";
 import {
-  CART_LOCK_MS,
   CART_MAX_ITEMS,
   CART_MESSAGES,
   CART_UNITS_PER_LISTING,
   UNAVAILABLE_REASON,
   UNAVAILABLE_REASON_LABELS,
 } from "../constants/cart.constants.js";
-import { RESERVATION_MESSAGES } from "../constants/reservation.constants.js";
 import { cartRepository } from "../repositories/cart.repository.js";
 import { productRepository } from "../repositories/product.repository.js";
 import { productVariantRepository } from "../repositories/productVariant.repository.js";
@@ -16,13 +13,11 @@ import { sameId } from "../utils/ids.js";
 import { money } from "../utils/money.js";
 import { variantLabelOf } from "../utils/productVariant.utils.js";
 import { isActiveAccount, publicParty } from "../utils/publicAuthor.js";
-import { reservationService } from "./reservation.service.js";
 import { expireOverdueOffers, expireOverdueOrders } from "./orderHold.service.js";
-import { expireOverdueReservations } from "./reservationHold.service.js";
 
 /*
- * El carrito: solo con sesión y uno por usuario. No reserva nada (eso llega con las reservas): lo que tienes en el
- * carrito lo puede comprar otra persona. Por eso, cada vez que se lee, se vuelve a comprobar cada artículo contra el
+ * El carrito: solo con sesión y uno por usuario. No retiene nada (eso lo hace el checkout, al crear el pedido): lo que
+ * tienes en el carrito lo puede comprar otra persona. Por eso, cada vez que se lee, se vuelve a comprobar cada artículo contra el
  * catálogo (`recalculate`): si sigue a la venta, su precio actual y cuántas unidades quedan.
  */
 
@@ -114,7 +109,7 @@ function recalculateItem(item, catalog, user) {
  * - `total` (€) y `totalItems` (unidades);
  * - `availableCount` / `unavailableCount` (artículos);
  * - `bySeller`: un grupo por vendedor (en el orden en que aparecen) con sus artículos, su subtotal y sus unidades. Es
- *   como se trata en segunda mano: cada vendedor por su cuenta (y por él se pedirán las reservas).
+ *   como se trata en segunda mano: cada vendedor por su cuenta (y cada uno cobra lo suyo).
  */
 export function totals(items) {
   const groups = new Map();
@@ -143,10 +138,9 @@ export function totals(items) {
 async function recalculate(cart, user) {
   const items = await cartRepository.findItems(cart._id);
   if (!items.length) return [];
-  // Una reserva aceptada o un pedido sin pagar que ya caducaron dejan de retener su variante: que el carrito no la
+  // Una oferta aceptada o un pedido sin pagar que ya caducaron dejan de retener su variante: que el carrito no la
   // siga viendo «Reservado».
   const variantIds = items.map((item) => item.variantId);
-  await expireOverdueReservations({ "items.variantId": { $in: variantIds } });
   await expireOverdueOrders({ variantIds });
   await expireOverdueOffers(new Date(), { variantIds });
   const catalog = await cartRepository.findCatalogFor(items);
@@ -166,7 +160,7 @@ const tooManyUnits = (units) => ValidationError.forField("quantity", CART_MESSAG
  * ⭐ Antes de escribir: sube la versión del carrito **solo si** sigue siendo `expectedVersion` (la que conocía el
  * cliente; sin ella no se comprueba) y no lo tiene bloqueado otro (concurrencia optimista + respeto al bloqueo
  * pesimista del checkout). Si no se puede, se dice por qué:
- * - bloqueado por un checkout en marcha → 409 «Ya se están enviando tus reservas»;
+ * - bloqueado por un checkout en marcha → 409 «Ya estamos preparando tu pedido»;
  * - otra versión (lo cambiaste en otra pestaña) → 412 «Tu carrito ha cambiado».
  * Se llama después de validar: un 422 no gasta versión.
  */
@@ -257,33 +251,6 @@ export const cartService = {
       removed = await cartRepository.deleteItems(cart._id, unavailable);
     }
     return { ...(await this.find(user)), removed };
-  },
-
-  /**
-   * ⭐ «Pedir reserva»: lo **disponible** del carrito (de un vendedor con `sellerId`, o de todos) pasa a reservas
-   * `pending`, una por vendedor, y sale del carrito. Lo no disponible se queda. Si no hay nada que reservar, 422.
-   *
-   * **Concurrencia pesimista:** mientras se hace, el carrito está **bloqueado** (CART_LOCK_MS como mucho): un segundo
-   * «Pedir reserva» a la vez (doble clic, otra pestaña) recibe 409 en vez de crear reservas repetidas, y nadie puede
-   * añadir ni quitar artículos a mitad. El bloqueo se libera al terminar, vaya bien o mal.
-   */
-  async checkout(user, { sellerId, message } = {}, expectedVersion) {
-    const cart = await cartRepository.findOrCreateByUser(user.id);
-    const lockId = randomUUID();
-    const locked = await cartRepository.lock(cart._id, lockId, CART_LOCK_MS);
-    if (!locked) throw new ConflictError(CART_MESSAGES.LOCKED);
-    try {
-      if (expectedVersion !== undefined && locked.version !== expectedVersion) throw new PreconditionFailedError(CART_MESSAGES.CHANGED);
-      const chosen = (await recalculate(cart, user)).filter((item) => item.available && (!sellerId || item.seller._id === sellerId));
-      if (!chosen.length) throw new ValidationError(RESERVATION_MESSAGES.NOTHING_TO_RESERVE);
-
-      const reservations = await reservationService.createFromCart(user, chosen, message);
-      await commit(cart, undefined, { lockId });
-      await cartRepository.deleteItems(cart._id, chosen.map((item) => item._id));
-      return { reservations, cart: await this.find(user) };
-    } finally {
-      await cartRepository.unlock(cart._id, lockId);
-    }
   },
 
   /** Vacía el carrito. */

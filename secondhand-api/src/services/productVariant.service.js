@@ -3,9 +3,9 @@ import { imageRepository } from "../repositories/image.repository.js";
 import { productRepository } from "../repositories/product.repository.js";
 import { productVariantRepository } from "../repositories/productVariant.repository.js";
 import { saleRepository } from "../repositories/sale.repository.js";
-import { RESERVATION_CLOSE_REASON } from "../constants/reservation.constants.js";
+import { OFFER_CLOSE_REASON } from "../constants/offer.constants.js";
 import { SALE_CLOSE_REASON } from "../constants/sale.constants.js";
-import { cancelLiveReservations } from "./reservationHold.service.js";
+import { closeLiveOffers } from "./orderHold.service.js";
 import { ConflictError, NotFoundError, ValidationError } from "../utils/AppError.js";
 import { DEFAULT_OPTIONS_KEY, buildOptionsKey, buildSku, variantSlugBase } from "../utils/productVariant.utils.js";
 import { withNumericSuffix } from "../utils/slugify.js";
@@ -110,7 +110,7 @@ export const productVariantService = {
       const date = new Date();
       await productVariantRepository.softDeleteByIds(defaults, date, actor.id);
       await imageRepository.softDeleteByOwners(IMAGE_OWNER.PRODUCT_VARIANT, defaults, date, actor.id);
-      await cancelLiveReservations({ "items.variantId": { $in: defaults } }, RESERVATION_CLOSE_REASON.VARIANT_UNAVAILABLE, date);
+      await closeLiveOffers({ variantId: { $in: defaults } }, OFFER_CLOSE_REASON.VARIANT_UNAVAILABLE, date);
     }
 
     await productService.recalculateStatus(productId);
@@ -135,8 +135,8 @@ export const productVariantService = {
   async setActive(id, isActive, actor) {
     await findVariantToModify(id, actor);
     await productVariantRepository.updateById(id, { isActive });
-    // Retirada: sus reservas vivas ya no pueden seguir (si estaba retenida, vuelve a disponible).
-    if (!isActive) await cancelLiveReservations({ "items.variantId": id }, RESERVATION_CLOSE_REASON.VARIANT_UNAVAILABLE);
+    // Retirada: sus ofertas vivas ya no pueden seguir (si una aceptada la retenía, vuelve a disponible).
+    if (!isActive) await closeLiveOffers({ variantId: id }, OFFER_CLOSE_REASON.VARIANT_UNAVAILABLE);
     return productVariantRepository.findById(id);
   },
 
@@ -152,7 +152,7 @@ export const productVariantService = {
     await imageRepository.softDeleteByOwners(IMAGE_OWNER.PRODUCT_VARIANT, [variant._id], date, actor.id);
     // Su venta pendiente ya no se puede confirmar; una confirmada se queda (el historial no se borra).
     await saleRepository.cancelPending({ variantId: variant._id }, SALE_CLOSE_REASON.VARIANT_DELETED, date);
-    await cancelLiveReservations({ "items.variantId": variant._id }, RESERVATION_CLOSE_REASON.VARIANT_UNAVAILABLE, date);
+    await closeLiveOffers({ variantId: variant._id }, OFFER_CLOSE_REASON.VARIANT_UNAVAILABLE, date);
     await productService.recalculateStatus(variant.productId);
   },
 };

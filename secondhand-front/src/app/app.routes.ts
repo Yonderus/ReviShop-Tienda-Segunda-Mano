@@ -4,6 +4,7 @@ import { APP_NAME } from './core/config/app.constants';
 import AUTH_ROUTES from './features/auth/auth.routes';
 import { DEV_ROUTES } from './dev/dev.routes';
 import CART_ROUTES from './features/cart/cart.routes';
+import CHECKOUT_ROUTES from './features/checkout/checkout.routes';
 import PROFILE_ROUTES from './features/profile/profile.routes';
 import REVIEWS_ROUTES from './features/reviews/reviews.routes';
 import SALES_ROUTES from './features/sales/sales.routes';
@@ -30,6 +31,7 @@ export const routes: Routes = [
       ...PROFILE_ROUTES,
       ...SALES_ROUTES,
       ...CART_ROUTES,
+      ...CHECKOUT_ROUTES,
       ...REVIEWS_ROUTES,
       ...DEV_ROUTES,
       { path: '', loadChildren: () => import('./features/products/products.routes') },

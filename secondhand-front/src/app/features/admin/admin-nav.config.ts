@@ -47,7 +47,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
 /** Para activar un módulo: crear features/<entidad>/, añadir su ruta y moverlo a ADMIN_NAV. */
 export const PLATFORM_MODULES: PlatformModule[] = [
   { label: 'Mensajes', icon: 'message', description: 'Conversaciones entre usuarios', enabled: false },
-  { label: 'Reservas', icon: 'calendarCheck', description: 'Productos apartados para un comprador', enabled: false },
-  { label: 'Pagos', icon: 'card', description: 'Cobros y reembolsos', enabled: false },
+  { label: 'Pedidos y pagos', icon: 'card', description: 'Pedidos, cobros con Stripe y reembolsos', enabled: false },
   { label: 'Envíos', icon: 'truck', description: 'Seguimiento de paquetes', enabled: false },
 ];

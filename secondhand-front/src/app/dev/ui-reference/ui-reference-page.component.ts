@@ -53,7 +53,7 @@ interface Swatch {
       <!-- Color -->
       <section id="color" class="mt-12" aria-labelledby="h-color">
         <h2 id="h-color" class="text-lg font-semibold">Color</h2>
-        <p class="mt-1 text-sm text-ink-muted">Un color, un trabajo. El azul es solo para reservar.</p>
+        <p class="mt-1 text-sm text-ink-muted">Un color, un trabajo. El azul es solo para lo reservado.</p>
         <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           @for (c of swatches; track c.token) {
             <li class="card overflow-hidden">
@@ -223,11 +223,11 @@ interface Swatch {
         </div>
         <dialog #dialog class="dialog" aria-labelledby="ui-dialog-title">
           <div class="p-5 sm:p-6">
-            <h3 id="ui-dialog-title" class="text-lg font-semibold">Pedir reserva</h3>
-            <p class="mt-2 text-sm text-ink-muted">El vendedor tiene 48 h para aceptarla. No se paga nada todavía.</p>
+            <h3 id="ui-dialog-title" class="text-lg font-semibold">Hacer una oferta</h3>
+            <p class="mt-2 text-sm text-ink-muted">El vendedor tiene 3 días para contestar. Si la acepta, el artículo queda reservado para ti.</p>
             <div class="mt-6 flex justify-end gap-3">
               <button type="button" class="btn btn-secondary" (click)="closeDialog()">Cancelar</button>
-              <button type="button" class="btn btn-reserve" (click)="closeDialog()">Pedir reserva</button>
+              <button type="button" class="btn btn-primary" (click)="closeDialog()">Enviar oferta</button>
             </div>
           </div>
         </dialog>
@@ -311,7 +311,7 @@ export class UiReferencePageComponent {
     { value: 2, label: 'Aceptable' },
     { value: 1, label: 'Mejorable' },
   ];
-  protected readonly tabNames = ['Compras', 'Ventas', 'Reservas'];
+  protected readonly tabNames = ['Compras', 'Ventas', 'Ofertas'];
 
   protected fakeBusy(): void {
     this.busy.set(true);

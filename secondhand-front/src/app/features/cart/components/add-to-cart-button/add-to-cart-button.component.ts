@@ -6,17 +6,16 @@ import { AlertService } from '../../../../core/services/alert.service';
 import { IconComponent } from '../../../../shared/ui/icon.component';
 import { ProductVariant } from '../../../products/models/product-variant.model';
 import { STATUS_LABELS } from '../../../products/models/product.model';
-import { ReservationsStore } from '../../../reservations/store/reservations.store';
 import { CartStore } from '../../store/cart.store';
 
 /**
- * Details: «Añadir al carrito» con la variante elegida en la ficha.
+ * Details: «Añadir al carrito» con la variante elegida en la ficha. Es la tercera acción, después de «Comprar ya» y
+ * «Hacer oferta» (PurchaseActionsComponent), salvo con `appearance="primary"`.
  *
  * - Sin sesión: lleva al login y vuelve a la ficha (sin login no hay carrito).
  * - Tu propio anuncio: no sale (lo decide la ficha con `hidden`), y la API también lo impide.
  * - Vendido o reservado: desactivado, diciendo por qué.
  * - Ya en el carrito: «En tu carrito» y enlace al carrito.
- * - Reservado para mí (una reserva mía aceptada): «Reservado para ti» y enlace a la reserva.
  * - Si la API lo rechaza (lo ha comprado otro mientras mirabas…), el motivo sale debajo, sin modal.
  */
 @Component({
@@ -31,18 +30,13 @@ import { CartStore } from '../../store/cart.store';
           <app-icon name="checkCircle" [size]="18" class="text-success" />
           En tu carrito · Ver carrito
         </a>
-      } @else if (heldForMe()) {
-        <a routerLink="/activity" [queryParams]="{ tab: 'reservas', vista: 'pedidas' }" class="btn btn-secondary">
-          <app-icon name="calendarCheck" [size]="18" class="text-ink-muted" />
-          Reservado para ti · Ver reserva
-        </a>
       } @else if (unavailableText()) {
-        <button type="button" class="btn btn-primary" disabled>
+        <button type="button" class="btn" [class]="buttonClass()" disabled>
           <app-icon name="cart" [size]="18" />
           {{ unavailableText() }}
         </button>
       } @else {
-        <button type="button" class="btn btn-primary" [disabled]="adding()" [attr.aria-busy]="adding()" (click)="add()">
+        <button type="button" class="btn" [class]="buttonClass()" [disabled]="adding()" [attr.aria-busy]="adding()" (click)="add()">
           <app-icon name="cart" [size]="18" />
           {{ adding() ? 'Añadiendo…' : 'Añadir al carrito' }}
         </button>
@@ -56,23 +50,19 @@ import { CartStore } from '../../store/cart.store';
 export class AddToCartButtonComponent {
   private readonly auth = inject(AuthStore);
   private readonly cart = inject(CartStore);
-  private readonly reservations = inject(ReservationsStore);
   private readonly alert = inject(AlertService);
   private readonly router = inject(Router);
 
   /** La variante elegida en la ficha (la única, si no hay opciones). */
   readonly variant = input<ProductVariant | undefined>(undefined);
+  /** Cómo de destacado: 'primary' si es la acción principal; 'ghost' junto a «Comprar ya». */
+  readonly appearance = input<'primary' | 'ghost'>('primary');
+  protected readonly buttonClass = computed(() => (this.appearance() === 'primary' ? 'btn-primary' : 'btn-ghost'));
 
   protected readonly adding = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected readonly inCart = computed(() => this.cart.inCart(this.variant()?._id));
-
-  /** Reservada… ¿para mí? (una reserva mía aceptada). Solo se pregunta si la variante está reservada. */
-  protected readonly heldForMe = computed(() => {
-    const variant = this.variant();
-    return variant?.status === 'reservado' && this.reservations.isHeldForMe(variant._id);
-  });
 
   /** Por qué no se puede añadir (o null si se puede). La API lo vuelve a comprobar al añadir. */
   protected readonly unavailableText = computed(() => {

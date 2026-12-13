@@ -33,6 +33,7 @@ export const OFFER_CLOSE_REASON = Object.freeze({
   EXPIRED: "expired",
   NOT_PAID: "not_paid",
   VARIANT_UNAVAILABLE: "variant_unavailable",
+  USER_UNAVAILABLE: "user_unavailable",
 });
 export const OFFER_CLOSE_REASONS = Object.freeze(Object.values(OFFER_CLOSE_REASON));
 
@@ -62,6 +63,7 @@ export const OFFER_CLOSE_REASON_LABELS = Object.freeze({
   [OFFER_CLOSE_REASON.EXPIRED]: "El vendedor no contestó a tiempo",
   [OFFER_CLOSE_REASON.NOT_PAID]: "No se pagó a tiempo",
   [OFFER_CLOSE_REASON.VARIANT_UNAVAILABLE]: "El artículo ya no está disponible",
+  [OFFER_CLOSE_REASON.USER_UNAVAILABLE]: "Una de las cuentas ya no está activa",
 });
 
 export const OFFER_MESSAGES = Object.freeze({

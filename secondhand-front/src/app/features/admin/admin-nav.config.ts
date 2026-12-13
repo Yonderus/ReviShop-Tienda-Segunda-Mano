@@ -34,6 +34,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   {
+    title: 'Ventas',
+    // Pedidos y su pago con Stripe; el reembolso está en el detalle de cada pedido (CP7).
+    links: [{ label: 'Pedidos', icon: 'card', path: '/admin/orders' }],
+  },
+  {
     title: 'Personas',
     links: [{ label: 'Usuarios', icon: 'users', path: '/admin/users' }],
   },
@@ -47,6 +52,5 @@ export const ADMIN_NAV: AdminNavGroup[] = [
 /** Para activar un módulo: crear features/<entidad>/, añadir su ruta y moverlo a ADMIN_NAV. */
 export const PLATFORM_MODULES: PlatformModule[] = [
   { label: 'Mensajes', icon: 'message', description: 'Conversaciones entre usuarios', enabled: false },
-  { label: 'Pedidos y pagos', icon: 'card', description: 'Pedidos, cobros con Stripe y reembolsos', enabled: false },
   { label: 'Envíos', icon: 'truck', description: 'Seguimiento de paquetes', enabled: false },
 ];

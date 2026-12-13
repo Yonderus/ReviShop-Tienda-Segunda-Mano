@@ -11,6 +11,7 @@ import { primaryImage } from '../../products/models/product.utils';
 import { ProductsStore } from '../../products/store/products.store';
 import { PLATFORM_MODULES } from '../admin-nav.config';
 import { AdminThumbComponent } from '../components/admin-thumb/admin-thumb.component';
+import { AdminOrdersService, OrderStats } from '../orders/admin-orders.service';
 import { ModerationService } from '../reports/moderation.service';
 
 const STATUS_BAR: Record<ProductStatus, string> = {
@@ -40,6 +41,7 @@ const pct = (part: number, total: number) => (total ? Math.round((part / total) 
 export class AdminDashboardPageComponent implements OnInit {
   protected readonly store = inject(ProductsStore);
   private readonly moderation = inject(ModerationService);
+  private readonly orders = inject(AdminOrdersService);
 
   protected readonly modules = PLATFORM_MODULES;
   protected readonly primaryImage = primaryImage;
@@ -82,14 +84,39 @@ export class AdminDashboardPageComponent implements OnInit {
   /** Ya se sabe cuántas hay: el resumen no se pinta antes, para que el aviso no empuje lo de debajo al llegar (CLS). */
   protected readonly reportsChecked = signal(false);
 
+  /**
+   * Pedidos y pagos del mes (CP7). null si no se pudieron pedir: esa sección dice que no se ha podido cargar y el
+   * resto del resumen sale igual.
+   */
+  protected readonly orderStats = signal<OrderStats | null>(null);
+  protected readonly ordersChecked = signal(false);
+  /** «diciembre»: el mes de las cifras. */
+  protected readonly monthName = computed(() => {
+    const since = this.orderStats()?.since;
+    return since ? new Intl.DateTimeFormat('es-ES', { month: 'long' }).format(new Date(since)) : '';
+  });
+  protected readonly euros = (amount: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(amount);
+
   ngOnInit(): void {
     void this.store.loadCollections();
     void this.loadReports();
+    void this.loadOrderStats();
   }
 
   protected retry(): void {
     void this.store.loadCollections({ force: true });
     void this.loadReports();
+    void this.loadOrderStats();
+  }
+
+  private async loadOrderStats(): Promise<void> {
+    try {
+      this.orderStats.set(await this.orders.stats());
+    } catch {
+      this.orderStats.set(null);
+    } finally {
+      this.ordersChecked.set(true);
+    }
   }
 
   private async loadReports(): Promise<void> {

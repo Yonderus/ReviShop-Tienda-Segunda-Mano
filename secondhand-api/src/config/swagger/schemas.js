@@ -578,9 +578,60 @@ export const schemas = {
         description: "Solo para el comprador y un admin",
         properties: { status: { type: "string", enum: PAYMENT_STATES }, paidAt: nullableDate, lastError: { type: "string", nullable: true } },
       },
-      can: { type: "object", properties: { pay: { type: "boolean" }, cancel: { type: "boolean" } } },
+      can: {
+        type: "object",
+        properties: { pay: { type: "boolean" }, cancel: { type: "boolean" }, refund: { type: "boolean", description: "Solo admin, si está pagado" } },
+      },
+      admin: {
+        type: "object",
+        description: "Solo para un admin (panel, CP7)",
+        properties: {
+          payment: {
+            type: "object",
+            nullable: true,
+            properties: {
+              _id: objectId,
+              status: { type: "string", enum: PAYMENT_STATES },
+              amount: { type: "number", example: 85 },
+              currency: { type: "string", example: "eur" },
+              stripePaymentIntentId: { type: "string", nullable: true, example: "pi_3Q…" },
+              stripeRefundId: { type: "string", nullable: true, example: "re_3Q…" },
+              paidAt: nullableDate,
+              refundedAt: nullableDate,
+              lastError: { type: "string", nullable: true },
+              createdAt: { type: "string", format: "date-time" },
+            },
+          },
+          stripeDashboardUrl: { type: "string", nullable: true, description: "El pago en el dashboard de Stripe (modo de prueba)" },
+          sellers: { type: "array", items: { $ref: "#/components/schemas/Party" } },
+        },
+      },
     },
   },
+  OrderStats: {
+    type: "object",
+    description: "Resumen del panel: el mes en curso y ahora mismo",
+    properties: {
+      since: { type: "string", format: "date-time", description: "Primer día del mes" },
+      month: {
+        type: "object",
+        properties: {
+          sales: { type: "integer", description: "Artículos vendidos (pedidos cobrados y no devueltos)", example: 12 },
+          paidOrders: { type: "integer", example: 9 },
+          collected: { type: "number", description: "Importe cobrado, sin lo devuelto", example: 845.5 },
+          refunded: { type: "number", example: 60 },
+          refundedOrders: { type: "integer", example: 1 },
+          expiredOrders: { type: "integer", example: 3 },
+        },
+      },
+      now: {
+        type: "object",
+        properties: { pendingOrders: { type: "integer", example: 2 }, acceptedOffers: { type: "integer", example: 1 } },
+      },
+      currency: { type: "string", example: "eur" },
+    },
+  },
+  OrderStatsResponse: success({ $ref: "#/components/schemas/OrderStats" }),
   OrderResponse: success({ $ref: "#/components/schemas/Order" }),
   OrderPageResponse: success({
     type: "object",

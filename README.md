@@ -268,7 +268,7 @@ Base: `http://localhost:3000/api` · Documentación interactiva en **`/api/docs`
 | 🛡️ **Moderación** | 🛡️ `GET /reports` · `PATCH /reports/:id` (descartar u ocultar) |
 | 🛒 **Carrito** | 🔑 `GET` · `DELETE /cart` · `POST /cart/items` · `PATCH` · `DELETE /cart/items/:id` · `DELETE /cart/items?unavailable=true` |
 | 🏷️ **Ofertas** | 🔑 `POST /offers` · `GET /offers/mine` · `GET /offers/:id` · 👤 `POST /offers/:id/accept` · `/reject` (el vendedor) · `/withdraw` (el comprador) |
-| 🧾 **Pedidos** | 🔑 `POST /checkout` (con `Idempotency-Key`; del carrito, de unos artículos o de una oferta aceptada) · `GET /orders/mine` · 👤 `GET /orders/:id` · `POST /orders/:id/cancel` |
+| 🧾 **Pedidos** | 🔑 `POST /checkout` (con `Idempotency-Key`; del carrito, de unos artículos o de una oferta aceptada) · `GET /orders/mine` · 👤 `GET /orders/:id` · `POST /orders/:id/cancel` · 🛡️ `GET /orders` (filtros) · `GET /orders/stats` · `POST /orders/:id/refund` |
 | 💳 **Pagos** | 🌐 `GET /payments/config` · 👤 `POST /payments/:orderId/intent` · `/confirm` · 🌐 `POST /payments/webhook` (firmado por Stripe) |
 | 🤖 **IA** | 🔑 `POST /ai/chat` · `/ai/listings/draft` · `/ai/questions/:id/suggest-answer` · 🌐 `GET /ai/sellers/:slug/summary` (los atiende el [servicio de IA](secondhand-ai/README.md)) |
 
@@ -444,8 +444,8 @@ En cada petición se comprueban la firma, la caducidad, la blacklist, que el usu
 | ✅ | IA: resumen de las valoraciones del vendedor y respuesta sugerida a preguntas · seed con ventas, valoraciones y preguntas de ejemplo |
 | ✅ | Carrito con sesión (disponibilidad y precio recalculados, totales por vendedor) · seed con carrito y ofertas de ejemplo |
 | ✅ | Comprar ya, ofertas y pago con Stripe (modo de prueba): pedidos con artículos apartados, transacciones, idempotencia, webhook y comprobante |
+| ✅ | Pedidos y pagos en el panel de admin: listado con filtros, detalle con sus ventas y su PaymentIntent, cifras del mes y **reembolso** idempotente |
 | 🔜 | Mis anuncios, cambio de contraseña y registro |
-| 🔜 | Reembolsos desde el panel de admin y pedidos en el panel |
 
 ---
 

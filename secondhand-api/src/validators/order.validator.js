@@ -27,3 +27,28 @@ export const myOrdersQuerySchema = z.object({
     .max(ORDER_PAGE.MAX_LIMIT, `limit no puede superar ${ORDER_PAGE.MAX_LIMIT}`)
     .default(ORDER_PAGE.DEFAULT_LIMIT),
 });
+
+/** Una fecha del filtro del panel: AAAA-MM-DD (lo que da un `<input type="date">`). */
+const dayDate = (name) =>
+  z
+    .string({ error: `${name} debe ser una fecha` })
+    .regex(/^\d{4}-\d{2}-\d{2}$/, `${name} debe tener el formato AAAA-MM-DD`)
+    .transform((text, ctx) => {
+      const date = new Date(`${text}T00:00:00`);
+      if (Number.isNaN(date.getTime())) {
+        ctx.addIssue({ code: "custom", message: `${name} no es una fecha válida` });
+        return z.NEVER;
+      }
+      return date;
+    });
+
+/** Panel (CP7): todos los pedidos, con filtros. Comprador y vendedor se buscan por nombre o email. */
+export const adminOrdersQuerySchema = myOrdersQuerySchema
+  .extend({
+    number: z.string().trim().max(30, "number: como mucho 30 caracteres").optional(),
+    buyer: z.string().trim().min(2, "buyer: al menos 2 caracteres").max(100, "buyer: como mucho 100 caracteres").optional(),
+    seller: z.string().trim().min(2, "seller: al menos 2 caracteres").max(100, "seller: como mucho 100 caracteres").optional(),
+    from: dayDate("from").optional(),
+    to: dayDate("to").optional(),
+  })
+  .refine((query) => !(query.from && query.to && query.from > query.to), { message: "from no puede ser posterior a to", path: ["to"] });

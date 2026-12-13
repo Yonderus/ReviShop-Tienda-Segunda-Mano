@@ -43,6 +43,11 @@ export const offerRepository = {
   },
 
   /** Las vivas que cumplen `filter` (integridad: un anuncio que se retira, una cuenta que ya no puede entrar…). */
+  /** Panel (CP7): ofertas aceptadas que aún esperan el pago. */
+  countAcceptedLive(now = new Date()) {
+    return Offer.countDocuments({ status: OFFER_STATE.ACCEPTED, expiresAt: { $gt: now } });
+  },
+
   findLiveWhere(filter) {
     return Offer.find({ ...filter, ...LIVE }).lean();
   },

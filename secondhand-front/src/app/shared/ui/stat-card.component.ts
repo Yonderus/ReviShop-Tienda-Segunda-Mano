@@ -12,7 +12,7 @@ const DOTS: Record<StatTone, string> = {
   retired: 'border border-dashed border-line-strong bg-transparent',
 };
 
-/** Una cifra real con su etiqueta; si recibe `link` toda la tarjeta navega a esa sección. */
+/** Una cifra real con su etiqueta (o un texto ya formateado, como un importe); con `link`, toda la tarjeta navega. */
 @Component({
   selector: 'app-stat-card',
   standalone: true,
@@ -21,7 +21,7 @@ const DOTS: Record<StatTone, string> = {
   host: { class: 'block' },
   template: `
     @if (link(); as href) {
-      <a [routerLink]="href" class="stat group block h-full rounded-xl p-4 transition-colors duration-150 hover:bg-canvas sm:p-5">
+      <a [routerLink]="href" [queryParams]="queryParams()" class="stat group block h-full rounded-xl p-4 transition-colors duration-150 hover:bg-canvas sm:p-5">
         <ng-container *ngTemplateOutlet="body" />
       </a>
     } @else {
@@ -42,10 +42,11 @@ const DOTS: Record<StatTone, string> = {
 })
 export class StatCardComponent {
   readonly label = input.required<string>();
-  readonly value = input.required<number>();
+  readonly value = input.required<number | string>();
   readonly hint = input<string>();
   readonly tone = input<StatTone>('primary');
   readonly link = input<string>();
+  readonly queryParams = input<Record<string, string> | null>(null);
 
   protected readonly dot = computed(() => DOTS[this.tone()]);
 }

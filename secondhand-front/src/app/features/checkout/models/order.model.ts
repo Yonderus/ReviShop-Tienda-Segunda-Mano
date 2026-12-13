@@ -28,6 +28,15 @@ export const ORDER_STATE_TONES: Record<OrderState, BadgeTone> = {
   refunded: 'info',
 };
 
+/** El estado de la venta de cada artículo (panel y comprobante). */
+export const SALE_STATE_LABELS: Record<SaleState, string> = {
+  pending: 'Por confirmar',
+  confirmed: 'Recibido',
+  rejected: 'No recibido',
+  cancelled: 'Cancelada',
+  expired: 'Sin confirmar (caducada)',
+};
+
 export const PAYMENT_STATE_LABELS: Record<PaymentState, string> = {
   pending: 'Pendiente',
   paid: 'Cobrado con tarjeta',
@@ -83,7 +92,29 @@ export interface Order {
   closeReason: string | null;
   closeReasonText: string | null;
   payment: { status: PaymentState; paidAt: string | null; lastError: string | null } | null;
-  can: { pay: boolean; cancel: boolean };
+  /** `refund`: solo para un admin, si está pagado (panel). */
+  can: { pay: boolean; cancel: boolean; refund?: boolean };
+  /** Solo para un admin (panel, CP7). */
+  admin?: AdminOrderDetails;
+}
+
+/** Lo que solo ve el admin: el pago con sus ids de Stripe, el enlace al dashboard (modo de prueba) y los vendedores. */
+export interface AdminOrderDetails {
+  payment: {
+    _id: string;
+    status: PaymentState;
+    amount: number;
+    currency: string;
+    stripePaymentIntentId: string | null;
+    stripeRefundId: string | null;
+    paidAt: string | null;
+    refundedAt: string | null;
+    lastError: string | null;
+    createdAt: string;
+  } | null;
+  /** null con el Stripe simulado de las pruebas. */
+  stripeDashboardUrl: string | null;
+  sellers: OrderParty[];
 }
 
 export interface OrderPage {

@@ -217,10 +217,11 @@ Los dos tokens viven en cookies que pone la API (`HttpOnly`, `SameSite=Strict`):
 | `/admin/products` · `/inactive` · `/trash` | Productos: interruptor de visibilidad y estado de venta **optimistas**, editor de variantes, papelera restaurable |
 | `/admin/categories` · `/inactive` · `/trash` | Categorías en árbol, con borrador y atributos heredados |
 | `/admin/users` · `/inactive` · `/trash` | Usuarios con foto, rol, estado y **Avatar (URL)** en el formulario |
+| `/admin/orders` · `/:id` | **Pedidos**: filtros por estado, número, comprador, vendedor y fechas (en la URL); el detalle con cada artículo y su venta, el pago con su PaymentIntent (enlace al dashboard de Stripe de prueba) y **Reembolsar** con confirmación. El Resumen muestra las ventas del mes |
 | `/admin/reports` · `/resolved` | **Denuncias** de valoraciones y preguntas, con lo denunciado completo: ocultar, descartar o volver a mostrar. El Resumen avisa de las abiertas |
 | `…/new` · `…/:slug/edit` | Crear y editar cada entidad |
 
-Mensajes, Pedidos y pagos, y Envíos aparecen en el menú como **Próximamente** (`PLATFORM_MODULES` en `features/admin/admin-nav.config.ts`): sin rutas ni datos todavía.
+Mensajes y Envíos aparecen en el menú como **Próximamente** (`PLATFORM_MODULES` en `features/admin/admin-nav.config.ts`): sin rutas ni datos todavía.
 
 ---
 
@@ -239,6 +240,7 @@ Base: `environment.apiUrl` · respuestas `{ success: true, data }` o `{ success:
 | 🛒 **Carrito** | `GET` · `DELETE /cart` · `POST /cart/items` · `PATCH` · `DELETE /cart/items/:id` · `DELETE /cart/items?unavailable=true` | El carrito, el botón de la ficha y el contador del navbar (`CartService`, `CartStore`) |
 | 🏷️ **Ofertas** | `POST /offers` · `GET /offers/mine` · `POST /offers/:id/accept` · `/reject` · `/withdraw` | El diálogo de la ficha y Mi actividad → Ofertas (`OffersService`, `OffersStore`) |
 | 🧾 **Pedidos y pagos** | `POST /checkout` · `GET /orders/mine` · `GET /orders/:id` · `POST /orders/:id/cancel` · `GET /payments/config` · `POST /payments/:orderId/intent` · `/confirm` | Comprar ya, pagar el carrito, la página de pago y el comprobante (`OrdersService`, `PaymentsService`, `CheckoutStore`) |
+| 🛡️ **Pedidos (admin)** | `GET /orders` · `GET /orders/stats` · `GET /orders/:id` · `POST /orders/:id/refund` | Listado, detalle, reembolso y cifras del Resumen (`AdminOrdersService`) |
 | 👤 **Perfil** | `GET` · `PATCH /profile/me` | Mi perfil |
 | 🛍️ **Tienda** | `GET /shop/categories` · `/shop/sellers` · `/shop/locations` · `/shop/products` · `/shop/products/:slug` · `/:slug/variants` | Home, shop y ficha (`ShopService`) |
 | 📦 **Productos** | `GET /products/slug/:slug` | Ficha de gestión |

@@ -87,6 +87,23 @@ export const saleRepository = {
     );
   },
 
+  /**
+   * Reembolso del admin (CP7): las ventas aún pendientes de un pedido se cancelan, dentro de la transacción. Devuelve
+   * las que se han cancelado (sus variantes vuelven a estar a la venta). Las confirmadas se quedan: el comprador ya lo
+   * tenía y sus valoraciones siguen valiendo.
+   */
+  async cancelPendingOfOrder(orderId, reason, now, session = null) {
+    const pending = await Sale.find({ orderId, status: SALE_STATE.PENDING }).session(session).lean();
+    if (pending.length) {
+      await Sale.updateMany(
+        { _id: { $in: pending.map((sale) => sale._id) }, status: SALE_STATE.PENDING },
+        { status: SALE_STATE.CANCELLED, closedAt: now, closeReason: reason },
+        { session },
+      );
+    }
+    return pending;
+  },
+
   /** Integridad: al borrar un producto o una variante, sus ventas pendientes se cancelan (las confirmadas se quedan). */
   cancelPending(filter, reason, now) {
     return Sale.updateMany({ ...filter, status: SALE_STATE.PENDING }, { status: SALE_STATE.CANCELLED, closedAt: now, closeReason: reason });

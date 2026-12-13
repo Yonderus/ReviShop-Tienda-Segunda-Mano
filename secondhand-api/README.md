@@ -441,6 +441,9 @@ Todo con sesión (sin login no hay carrito). Cada respuesta del carrito es el ca
 | 🔑 | `GET` | `/api/orders/mine?status=` | Mis pedidos, con `secondsLeft` (cuenta atrás) y `can` |
 | 🔑 | `GET` | `/api/orders/:id` | El comprador y un admin, entero; el vendedor de alguno de sus artículos, solo lo suyo |
 | 👤 | `POST` | `/api/orders/:id/cancel` | El comprador, mientras esté pendiente de pago: suelta lo retenido (y cancela su intent en Stripe) |
+| 🛡️ | `GET` | `/api/orders?status=&number=&buyer=&seller=&from=&to=` | Todos los pedidos, los recientes primero. `buyer`/`seller`: parte del nombre (sin importar tildes) o del email; `from`/`to`: `AAAA-MM-DD`, las dos incluidas. Cada pedido lleva `admin`: el pago con sus ids de Stripe, el enlace al dashboard de prueba y los vendedores |
+| 🛡️ | `GET` | `/api/orders/stats` | Este mes: artículos vendidos, pedidos e importe cobrados, devuelto y caducados; ahora: pedidos pendientes de pago y ofertas aceptadas sin pagar |
+| 🛡️ | `POST` | `/api/orders/:id/refund` | **Reembolsar** un pedido pagado (idempotente: si ya está devuelto, 200 con el pedido). 409 si no está pagado, 503 si Stripe no responde |
 | 🔑 | `POST` | `/api/offers` | **Hacer una oferta** `{ variantId, amount, message? }`: entre el 50 % y el 100 % del precio; una viva por artículo · 30/h |
 | 🔑 | `GET` | `/api/offers/mine?as=buyer|seller&status=` | Hechas o recibidas, con `can` y `secondsLeft` |
 | 🔑 | `GET` | `/api/offers/:id` | Su comprador o su vendedor |
@@ -638,6 +641,7 @@ sequenceDiagram
 | 🧾 **Stripe no manda** | El importe sale del pedido; al confirmar se pregunta a Stripe y el intent tiene que ser de ese pedido y por ese importe (si no, 409) |
 | 🔁 **Idempotente** | El front, sus reintentos y el webhook pueden llegar a la vez: la transacción relee el pedido y el segundo encuentra `paid`. Una sola venta por artículo |
 | ⌛ **Pago tardío** | Si el pedido caducó pero Stripe cobró: si el artículo sigue libre se vende igual; si ya es de otro, **reembolso automático** (idempotente) y `refunded` con el motivo |
+| 🛡️ **Reembolso del admin** | `POST /orders/:id/refund`, solo en un pedido `paid`. Primero Stripe (`refunds.create` con la misma clave de idempotencia `refund-<pedido>` que el pago tardío), luego una transacción: pedido y pago `refunded`, las ventas aún **sin confirmar** se cancelan (`order_refunded`) y sus artículos vuelven a la venta; las ya confirmadas se quedan. Dos admins a la vez → una sola devolución (transición condicional) |
 | 🧹 **Al cerrar un pedido** | Cancelar o caducar también cancela su intent en Stripe. Si Stripe no responde, la caducidad periódica lo reintenta; si resulta que estaba cobrado, lo confirma ella (se vende o se devuelve) |
 | 🔐 **Secretos** | Claves solo de prueba; la publicable se sirve en `/payments/config`; el `client_secret` nunca se guarda ni se loguea |
 

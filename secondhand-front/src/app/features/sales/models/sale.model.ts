@@ -8,7 +8,7 @@ export type SaleState = (typeof SALE_STATES)[number];
 /** Desde qué lado se mira: mis ventas o mis compras. */
 export type SaleRole = 'seller' | 'buyer';
 
-export type SaleCloseReason = 'buyer_rejected' | 'seller_cancelled' | 'product_deleted' | 'variant_deleted' | 'expired';
+export type SaleCloseReason = 'buyer_rejected' | 'seller_cancelled' | 'product_deleted' | 'order_refunded' | 'variant_deleted' | 'expired';
 
 export const SALE_STATE_LABELS: Record<SaleState, string> = {
   pending: 'Pendiente',
@@ -30,6 +30,7 @@ export const SALE_STATE_TONES: Record<SaleState, BadgeTone> = {
 export const CLOSE_REASON_TEXT: Record<SaleCloseReason, Record<SaleRole, string>> = {
   buyer_rejected: { seller: 'El comprador dijo que no había sido él.', buyer: 'Dijiste que no habías sido tú.' },
   seller_cancelled: { seller: 'La cancelaste.', buyer: 'El vendedor la canceló.' },
+  order_refunded: { seller: 'Revishop devolvió el dinero al comprador: el artículo vuelve a estar a la venta.', buyer: 'Revishop te devolvió el dinero.' },
   product_deleted: { seller: 'Se retiró el anuncio.', buyer: 'El vendedor retiró el anuncio.' },
   variant_deleted: { seller: 'Se borró esa variante.', buyer: 'El vendedor borró esa variante.' },
   expired: { seller: 'El comprador no la confirmó a tiempo.', buyer: 'No la confirmaste a tiempo.' },

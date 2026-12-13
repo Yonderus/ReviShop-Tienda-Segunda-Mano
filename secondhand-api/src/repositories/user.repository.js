@@ -1,6 +1,7 @@
 import { USER_STATUS } from "../constants/user.constants.js";
 import { AVATAR_MATCH } from "../models/profile.model.js";
 import { User } from "../models/user.model.js";
+import { accentInsensitivePattern, escapeRegex } from "../utils/search.js";
 
 // Los eliminados ya los oculta el plugin de soft delete. `passwordHash` no sale nunca: es `select: false`.
 const ACTIVE = { isActive: true };
@@ -118,6 +119,15 @@ export const userRepository = {
   },
 
   /** Incluye eliminados: el service decide qué hacer con ellos (404, 409, restaurar…). */
+  /**
+   * Panel de pedidos (CP7): los ids de quienes coinciden por nombre (sin tildes) o email con `text`, también los
+   * borrados (sus pedidos siguen ahí). El texto se escapa: no se puede inyectar una expresión regular.
+   */
+  async findIdsMatching(text, limit = 200) {
+    const or = [{ name: { $regex: accentInsensitivePattern(text), $options: "i" } }, { email: { $regex: escapeRegex(text.toLowerCase()), $options: "i" } }];
+    return (await User.find({ $or: or }).select("_id").limit(limit).setOptions(WITH_DELETED).lean()).map((user) => user._id);
+  },
+
   findRawById(id) {
     return User.findById(id).setOptions(WITH_DELETED).lean();
   },

@@ -4,7 +4,7 @@ import { getStripe, toCents } from "../config/stripe.js";
 import { OFFER_CLOSE_REASON, OFFER_STATE } from "../constants/offer.constants.js";
 import { ORDER_CLOSE_REASON, ORDER_MESSAGES, ORDER_STATE } from "../constants/order.constants.js";
 import { CURRENCY, PAYMENT_MESSAGES, PAYMENT_RESULT, PAYMENT_STATE } from "../constants/payment.constants.js";
-import { SALE_CONFIRM_DAYS } from "../constants/sale.constants.js";
+import { SALE_CLOSE_REASON, SALE_CONFIRM_DAYS } from "../constants/sale.constants.js";
 import { DAY_MS } from "../constants/time.constants.js";
 import { offerRepository } from "../repositories/offer.repository.js";
 import { orderRepository } from "../repositories/order.repository.js";
@@ -174,6 +174,52 @@ async function refundLate(order, intent, now) {
 }
 
 /**
+ * ⭐ Reembolso del admin (CP7, pizarra ⑤): devuelve un pedido **pagado**. Idempotente de punta a punta:
+ * - en Stripe, con la misma idempotency key que el pago tardío (`refund-<pedido>`): dos clics, una devolución;
+ * - aquí, con cambios de estado condicionados: si ya estaba `refunded`, se devuelve tal cual (200, no error).
+ * En una transacción: pedido y pago → `refunded`; las ventas aún **pendientes** se cancelan y sus artículos vuelven a
+ * la venta. Las ya confirmadas se quedan (el comprador lo tenía; sus valoraciones siguen valiendo).
+ * Primero Stripe y después la base de datos: si la transacción fallara, repetirlo es seguro (Stripe da la misma).
+ */
+async function refundPaid(orderId, now = new Date()) {
+  const order = await orderRepository.findById(orderId);
+  if (!order) throw new NotFoundError(ORDER_MESSAGES.NOT_FOUND);
+  if (order.status === ORDER_STATE.REFUNDED) return false;
+  if (order.status !== ORDER_STATE.PAID) throw new ConflictError(ORDER_MESSAGES.NOT_REFUNDABLE);
+  const payment = await paymentRepository.findByOrder(order._id);
+  if (!payment?.stripePaymentIntentId) throw new ConflictError(ORDER_MESSAGES.NO_INTENT_TO_REFUND);
+
+  const stripe = requireStripe();
+  const refund = await callStripe("refund", () =>
+    stripe.refunds.create(
+      { payment_intent: payment.stripePaymentIntentId, metadata: { orderId: String(order._id), reason: "admin_refund" } },
+      { idempotencyKey: `refund-${order._id}` },
+    ),
+  );
+
+  const productIds = await runInTransaction(async (session) => {
+    const closed = await orderRepository.transition(
+      order._id,
+      [ORDER_STATE.PAID],
+      { status: ORDER_STATE.REFUNDED, closeReason: ORDER_CLOSE_REASON.ADMIN_REFUND, closedAt: now },
+      session,
+    );
+    if (!closed) return null; // otro admin lo devolvió a la vez: ya está
+    await paymentRepository.transition(
+      payment._id,
+      [PAYMENT_STATE.PAID],
+      { status: PAYMENT_STATE.REFUNDED, refundedAt: now, stripeRefundId: refund.id },
+      session,
+    );
+    const cancelled = await saleRepository.cancelPendingOfOrder(order._id, SALE_CLOSE_REASON.ORDER_REFUNDED, now, session);
+    await productVariantRepository.releaseSold(cancelled.map((sale) => sale.variantId), session);
+    return cancelled.map((sale) => sale.productId);
+  });
+  if (productIds?.length) await recalculateProductsStatus(productIds);
+  return Boolean(productIds);
+}
+
+/**
  * ⭐ Confirmar (pizarra ④), lo comparten el front y el webhook. Pregunta a Stripe y actúa según lo que dice:
  * succeeded → `settle` · processing → «en proceso» · rechazado → pago `failed` con el motivo (el pedido sigue
  * pendiente y se puede reintentar mientras no caduque) · cancelado → `cancelled`.
@@ -281,6 +327,12 @@ export const paymentService = {
   async confirm(orderId, actor) {
     const result = await confirmOrder(orderId, actor);
     return { result, order: await orderService.findById(orderId, actor) };
+  },
+
+  /** Panel: «Reembolsar» un pedido pagado (solo admin; idempotente). Devuelve el pedido como queda. */
+  async refund(orderId, actor) {
+    await refundPaid(orderId);
+    return orderService.findById(orderId, actor);
   },
 
   /**

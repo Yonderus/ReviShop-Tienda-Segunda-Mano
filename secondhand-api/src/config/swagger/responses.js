@@ -33,4 +33,8 @@ export const responses = {
     success: false,
     message: "Tu carrito ha cambiado (quizá en otra pestaña). Lo hemos actualizado: revísalo y vuelve a intentarlo",
   }),
+  ServiceUnavailable: errorResponse("Un servicio externo no responde o no está configurado (Stripe, o MongoDB sin replica set)", {
+    success: false,
+    message: "No hemos podido hablar con Stripe. Inténtalo de nuevo en unos segundos",
+  }),
 };

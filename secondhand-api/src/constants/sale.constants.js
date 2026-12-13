@@ -32,6 +32,8 @@ export const SALE_CLOSE_REASON = Object.freeze({
   PRODUCT_DELETED: "product_deleted",
   VARIANT_DELETED: "variant_deleted",
   EXPIRED: "expired",
+  // El admin devolvió el dinero del pedido antes de que el comprador confirmara la entrega.
+  ORDER_REFUNDED: "order_refunded",
 });
 export const SALE_CLOSE_REASONS = Object.freeze(Object.values(SALE_CLOSE_REASON));
 

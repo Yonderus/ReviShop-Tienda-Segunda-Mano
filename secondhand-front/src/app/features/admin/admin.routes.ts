@@ -9,6 +9,7 @@ const PRODUCTS_CRUMB = { label: 'Productos', link: '/admin/products' };
 const CATEGORIES_CRUMB = { label: 'Categorías', link: '/admin/categories' };
 const USERS_CRUMB = { label: 'Usuarios', link: '/admin/users' };
 const REPORTS_CRUMB = { label: 'Denuncias', link: '/admin/reports' };
+const ORDERS_CRUMB = { label: 'Pedidos', link: '/admin/orders' };
 
 /**
  * En cada sección, `<x>/new` va antes que `<x>/:slug/edit`, y `<x>/inactive` y `<x>/trash` no chocan con él
@@ -126,6 +127,18 @@ const ADMIN_ROUTES: Routes = [
         title: title('Denuncias resueltas'),
         data: { ...meta({ crumbs: [{ label: 'Admin', link: '/admin' }, REPORTS_CRUMB, { label: 'Resueltas' }] }), view: 'resolved' },
         loadComponent: () => import('./reports/admin-reports-page.component').then((m) => m.AdminReportsPageComponent),
+      },
+      {
+        path: 'orders',
+        title: title('Pedidos'),
+        data: meta({ crumbs: [{ label: 'Admin', link: '/admin' }, { label: 'Pedidos' }] }),
+        loadComponent: () => import('./orders/admin-orders-page.component').then((m) => m.AdminOrdersPageComponent),
+      },
+      {
+        path: 'orders/:id',
+        title: title('Pedido'),
+        data: meta({ crumbs: [{ label: 'Admin', link: '/admin' }, ORDERS_CRUMB, { label: 'Detalle' }] }),
+        loadComponent: () => import('./orders/admin-order-page.component').then((m) => m.AdminOrderPageComponent),
       },
       // La papelera era una sección suelta; ahora es una pestaña de Productos.
       { path: 'trash', redirectTo: 'products/trash', pathMatch: 'full' },

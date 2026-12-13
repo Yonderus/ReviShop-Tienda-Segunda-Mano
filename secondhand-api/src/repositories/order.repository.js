@@ -77,6 +77,33 @@ export const orderRepository = {
     return { items, total };
   },
 
+  /** Panel: los pedidos con algún artículo de estos vendedores. */
+  findIdsWithSellers(sellerIds) {
+    return OrderItem.distinct("orderId", { sellerId: { $in: sellerIds } });
+  },
+
+  /**
+   * ⭐ Las cifras del resumen del panel (CP7) desde `since`: los cobrados (pagados en ese tiempo y no devueltos: pedidos,
+   * artículos e importe), los devueltos y los caducados (por la fecha en que se cerraron) y los pendientes aún en plazo.
+   */
+  async statsSince(since, now = new Date()) {
+    const [paid, refunded, expired, pending] = await Promise.all([
+      Order.aggregate([
+        { $match: { status: ORDER_STATE.PAID, paidAt: { $gte: since } } },
+        { $group: { _id: null, count: { $sum: 1 }, amount: { $sum: "$total" }, items: { $sum: "$totalItems" } } },
+      ]),
+      Order.aggregate([{ $match: { status: ORDER_STATE.REFUNDED, closedAt: { $gte: since } } }, { $group: { _id: null, count: { $sum: 1 }, amount: { $sum: "$total" } } }]),
+      Order.countDocuments({ status: ORDER_STATE.EXPIRED, closedAt: { $gte: since } }),
+      Order.countDocuments({ status: ORDER_STATE.PENDING_PAYMENT, expiresAt: { $gt: now } }),
+    ]);
+    return {
+      paid: { count: paid[0]?.count ?? 0, amount: paid[0]?.amount ?? 0, items: paid[0]?.items ?? 0 },
+      refunded: { count: refunded[0]?.count ?? 0, amount: refunded[0]?.amount ?? 0 },
+      expired,
+      pending,
+    };
+  },
+
   /** Para el panel: todos, con filtros (estado, comprador, fechas). */
   async findPage(filter, { skip, limit }) {
     const [items, total] = await Promise.all([

@@ -43,6 +43,9 @@ export const CHECKOUT_RATE_LIMIT = Object.freeze({ WINDOW_MS: 60 * 60 * 1000, PE
 
 export const ORDER_PAGE = Object.freeze({ DEFAULT_LIMIT: 20, MAX_LIMIT: 50 });
 
+/** Enlace a un pago en el dashboard de Stripe (modo de prueba) para el panel de admin. */
+export const STRIPE_TEST_DASHBOARD_URL = "https://dashboard.stripe.com/test/payments";
+
 /** Lo que se enseña al comprador por cada motivo de cierre. */
 export const ORDER_CLOSE_REASON_LABELS = Object.freeze({
   [ORDER_CLOSE_REASON.BUYER_CANCELLED]: "Lo cancelaste antes de pagar",
@@ -63,5 +66,7 @@ export const ORDER_MESSAGES = Object.freeze({
   NOT_CANCELLABLE: "Solo se puede cancelar un pedido pendiente de pago",
   TOO_MANY: "Has intentado comprar demasiadas veces. Espera un poco",
   VARIANT_IN_CHECKOUT: "Alguien está pagando este artículo ahora mismo: no se puede cambiar ni vender por otro camino",
+  NOT_REFUNDABLE: "Solo se puede reembolsar un pedido pagado",
+  NO_INTENT_TO_REFUND: "Este pedido no tiene un pago de Stripe que devolver",
   VARIANT_IN_OFFER: "Este artículo está reservado por una oferta aceptada: no se puede cambiar ni vender por otro camino",
 });

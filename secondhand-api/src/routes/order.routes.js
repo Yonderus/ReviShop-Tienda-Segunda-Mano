@@ -1,14 +1,16 @@
 import { Router } from "express";
-import { cancelOrder, checkout, getMyOrders, getOrder } from "../controllers/order.controller.js";
+import { cancelOrder, checkout, getMyOrders, getOrder, getOrderStats, getOrders, refundOrder } from "../controllers/order.controller.js";
+import { adminOnly } from "../middlewares/admin.middleware.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import { idempotent } from "../middlewares/idempotency.middleware.js";
 import { checkoutRateLimit } from "../middlewares/rateLimit.middleware.js";
 import { validate } from "../middlewares/validate.js";
 import { idParamsSchema } from "../validators/common.validator.js";
-import { checkoutOrderSchema, myOrdersQuerySchema } from "../validators/order.validator.js";
+import { adminOrdersQuerySchema, checkoutOrderSchema, myOrdersQuerySchema } from "../validators/order.validator.js";
 
 /**
- * «Comprar ya» y los pedidos: se monta en /api (rutas /checkout y /orders). **Todo con sesión.**
+ * «Comprar ya» y los pedidos: se monta en /api (rutas /checkout y /orders). **Todo con sesión.** El panel (CP7) usa
+ * además `GET /orders`, `GET /orders/stats` y `POST /orders/:id/refund`, solo para admin.
  */
 const router = Router();
 
@@ -59,6 +61,55 @@ router.post(
   idempotent("POST /checkout", { required: true }),
   checkout,
 );
+
+/**
+ * @openapi
+ * /orders:
+ *   get:
+ *     tags: [Pedidos]
+ *     summary: Todos los pedidos (panel de admin)
+ *     security: [{ cookieAuth: [] }]
+ *     description: |
+ *       **Solo admin.** Los más recientes primero, con filtros: `status`, `number` (parte del número), `buyer` y `seller`
+ *       (parte del nombre, sin tildes, o del email) y fechas de creación `from`/`to` (AAAA-MM-DD, ambas incluidas).
+ *       Cada pedido trae el bloque `admin` (pago con sus ids de Stripe, enlace al dashboard y vendedores) y `can.refund`.
+ *     parameters:
+ *       - { name: status, in: query, schema: { type: string, enum: [pending_payment, paid, expired, cancelled, refunded] } }
+ *       - { name: number, in: query, schema: { type: string, example: "RV-2026-0001" } }
+ *       - { name: buyer, in: query, schema: { type: string, example: "juan" } }
+ *       - { name: seller, in: query, schema: { type: string, example: "lucia@revishop.test" } }
+ *       - { name: from, in: query, schema: { type: string, format: date, example: "2026-12-01" } }
+ *       - { name: to, in: query, schema: { type: string, format: date, example: "2026-12-31" } }
+ *       - { $ref: '#/components/parameters/Page' }
+ *       - { $ref: '#/components/parameters/Limit' }
+ *     responses:
+ *       200:
+ *         description: Una página de pedidos
+ *         content: { application/json: { schema: { $ref: '#/components/schemas/OrderPageResponse' } } }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       422: { $ref: '#/components/responses/ValidationError' }
+ */
+router.get("/orders", adminOnly, validate({ query: adminOrdersQuerySchema }), getOrders);
+
+/**
+ * @openapi
+ * /orders/stats:
+ *   get:
+ *     tags: [Pedidos]
+ *     summary: Resumen de pedidos y pagos (panel de admin)
+ *     security: [{ cookieAuth: [] }]
+ *     description: |
+ *       **Solo admin.** Del mes en curso: artículos vendidos, pedidos cobrados e importe cobrado (sin lo devuelto), lo
+ *       devuelto y los pedidos caducados. Ahora mismo: pedidos pendientes de pago y ofertas aceptadas esperando el pago.
+ *     responses:
+ *       200:
+ *         description: Las cifras
+ *         content: { application/json: { schema: { $ref: '#/components/schemas/OrderStatsResponse' } } }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ */
+router.get("/orders/stats", adminOnly, getOrderStats);
 
 /**
  * @openapi
@@ -119,5 +170,30 @@ router.get("/orders/:id", authenticate, validate({ params: idParamsSchema }), ge
  *       409: { $ref: '#/components/responses/Conflict' }
  */
 router.post("/orders/:id/cancel", authenticate, validate({ params: idParamsSchema }), cancelOrder);
+
+/**
+ * @openapi
+ * /orders/{id}/refund:
+ *   post:
+ *     tags: [Pedidos]
+ *     summary: Reembolsar un pedido pagado (panel de admin)
+ *     security: [{ cookieAuth: [] }]
+ *     description: |
+ *       **Solo admin.** Devuelve el dinero en Stripe (idempotency key `refund-<pedido>`: dos clics, una devolución) y, en
+ *       una transacción, pasa el pedido y el pago a `refunded`. Las ventas aún pendientes de confirmar se cancelan y sus
+ *       artículos vuelven a la venta; las confirmadas se quedan. **Idempotente**: si ya estaba devuelto, 200 con el pedido.
+ *       **409** si no está pagado (o no tiene pago de Stripe); **503** si Stripe no responde o no está configurado.
+ *     parameters: [{ $ref: '#/components/parameters/OrderId' }]
+ *     responses:
+ *       200:
+ *         description: El pedido devuelto
+ *         content: { application/json: { schema: { $ref: '#/components/schemas/OrderResponse' } } }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ *       409: { $ref: '#/components/responses/Conflict' }
+ *       503: { $ref: '#/components/responses/ServiceUnavailable' }
+ */
+router.post("/orders/:id/refund", adminOnly, validate({ params: idParamsSchema }), refundOrder);
 
 export default router;

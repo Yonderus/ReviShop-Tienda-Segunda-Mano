@@ -2,7 +2,7 @@
   <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
     <div>
       <h1 class="page-title">Resumen</h1>
-      <p class="mt-1 text-sm text-ink-muted">Estado del catálogo de Revishop en tiempo real.</p>
+      <p class="mt-1 text-sm text-ink-muted">Ventas, catálogo y lo que está pendiente en Revishop, en tiempo real.</p>
     </div>
     <button type="button" class="btn btn-secondary min-h-11 sm:min-h-9 px-3" (click)="retry()" [disabled]="!store.statsReady() && !error()">
       <app-icon name="refresh" [size]="17" />
@@ -27,12 +27,31 @@
 
   @if (error(); as err) {
     <app-error-state title="No hemos podido cargar el resumen" [error]="err" (retry)="retry()" />
-  } @else if (!store.statsReady() || !reportsChecked()) {
+  } @else if (!store.statsReady() || !reportsChecked() || !ordersChecked()) {
     <div class="space-y-6">
       <app-skeleton variant="stats" [count]="4" label="Cargando resumen…" />
       <app-skeleton variant="table" [count]="5" label="Cargando últimos productos…" />
     </div>
   } @else {
+    <!-- Ventas del mes (CP7): pedidos y pagos con Stripe -->
+    <section class="mb-6 rounded-lg border border-line bg-surface" aria-labelledby="sales-title">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-5 pt-5">
+        <h2 id="sales-title" class="text-sm font-semibold text-ink">Ventas{{ monthName() ? ' de ' + monthName() : '' }}</h2>
+        <a routerLink="/admin/orders" class="tap text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">Ver pedidos</a>
+      </div>
+      @if (orderStats(); as s) {
+        <div class="grid grid-cols-2 gap-1 p-1.5 sm:grid-cols-3 xl:grid-cols-5">
+          <app-stat-card label="Ventas del mes" [value]="s.month.sales" tone="success" [hint]="s.month.paidOrders === 1 ? 'En 1 pedido cobrado' : 'En ' + s.month.paidOrders + ' pedidos cobrados'" link="/admin/orders" [queryParams]="{ status: 'paid' }" />
+          <app-stat-card label="Importe cobrado" [value]="euros(s.month.collected)" tone="primary" [hint]="s.month.refunded ? 'Sin ' + euros(s.month.refunded) + ' devueltos' : 'Sin devoluciones'" />
+          <app-stat-card label="Pendientes de pago" [value]="s.now.pendingOrders" tone="warning" hint="Ahora, con el artículo apartado" link="/admin/orders" [queryParams]="{ status: 'pending_payment' }" />
+          <app-stat-card label="Caducados" [value]="s.month.expiredOrders" tone="neutral" hint="Este mes, sin pagar a tiempo" link="/admin/orders" [queryParams]="{ status: 'expired' }" />
+          <app-stat-card label="Ofertas aceptadas" [value]="s.now.acceptedOffers" tone="primary" hint="Esperando a que el comprador pague" />
+        </div>
+      } @else {
+        <p class="px-5 pb-5 pt-3 text-sm text-ink-muted">No hemos podido cargar las ventas. Pulsa «Actualizar» para reintentarlo.</p>
+      }
+    </section>
+
     <!-- Inventario -->
     <section class="rounded-lg border border-line bg-surface" aria-labelledby="inv-title">
       <div class="flex items-center justify-between px-5 pt-5">

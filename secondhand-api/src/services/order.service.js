@@ -3,7 +3,7 @@ import { env } from "../config/env.js";
 import { randomUUID } from "node:crypto";
 import { CART_LOCK_MS, CART_MESSAGES, UNAVAILABLE_REASON_LABELS } from "../constants/cart.constants.js";
 import { OFFER_STATE } from "../constants/offer.constants.js";
-import { ORDER_CLOSE_REASON, ORDER_CLOSE_REASON_LABELS, ORDER_MESSAGES, ORDER_STATE } from "../constants/order.constants.js";
+import { ORDER_CLOSE_REASON, ORDER_CLOSE_REASON_LABELS, ORDER_MESSAGES, ORDER_STATE, STRIPE_TEST_DASHBOARD_URL } from "../constants/order.constants.js";
 import { ROLE } from "../constants/role.constants.js";
 import { cartRepository } from "../repositories/cart.repository.js";
 import { offerRepository } from "../repositories/offer.repository.js";
@@ -11,10 +11,12 @@ import { orderRepository } from "../repositories/order.repository.js";
 import { paymentRepository } from "../repositories/payment.repository.js";
 import { productRepository } from "../repositories/product.repository.js";
 import { productVariantRepository } from "../repositories/productVariant.repository.js";
+import { userRepository } from "../repositories/user.repository.js";
 import { ConflictError, NotFoundError, PreconditionFailedError, ValidationError } from "../utils/AppError.js";
 import { sameId } from "../utils/ids.js";
 import { money } from "../utils/money.js";
 import { paginationOf, skipFor } from "../utils/pagination.js";
+import { escapeRegex } from "../utils/search.js";
 import { variantLabelOf } from "../utils/productVariant.utils.js";
 import { publicParty } from "../utils/publicAuthor.js";
 import { runInTransaction } from "../utils/transaction.js";
@@ -98,7 +100,8 @@ async function chooseVariants(user, { items, offerId }, cart, cartView) {
 /** El pedido tal y como lo ve `actor`: el comprador y un admin, entero; un vendedor, solo sus artículos. */
 function toView(order, actor, now = new Date()) {
   const isBuyer = sameId(order.buyerId?._id ?? order.buyerId, actor.id);
-  const seesAll = isBuyer || actor.role === ROLE.ADMIN;
+  const isAdmin = actor.role === ROLE.ADMIN;
+  const seesAll = isBuyer || isAdmin;
   const items = (order.items ?? [])
     .filter((item) => seesAll || sameId(item.sellerId?._id ?? item.sellerId, actor.id))
     .map((item) => ({
@@ -135,9 +138,39 @@ function toView(order, actor, now = new Date()) {
     closeReason: order.closeReason,
     closeReasonText: order.closeReason ? ORDER_CLOSE_REASON_LABELS[order.closeReason] : null,
     payment: seesAll && order.payment ? { status: order.payment.status, paidAt: order.payment.paidAt, lastError: order.payment.lastError } : null,
-    can: { pay: isBuyer && pending, cancel: isBuyer && pending },
+    can: { pay: isBuyer && pending, cancel: isBuyer && pending, refund: isAdmin && order.status === ORDER_STATE.PAID },
+    // Solo para el panel (CP7): el pago con sus ids de Stripe (nunca el client_secret, que no se guarda).
+    ...(isAdmin && { admin: adminDetails(order) }),
   };
 }
+
+/** Lo que solo ve el admin: el pago entero, el enlace al dashboard de Stripe (modo de prueba) y el reembolso. */
+function adminDetails(order) {
+  const payment = order.payment;
+  const intentId = payment?.stripePaymentIntentId ?? null;
+  return {
+    payment: payment
+      ? {
+          _id: payment._id,
+          status: payment.status,
+          amount: payment.amount,
+          currency: payment.currency,
+          stripePaymentIntentId: intentId,
+          stripeRefundId: payment.stripeRefundId ?? null,
+          paidAt: payment.paidAt,
+          refundedAt: payment.refundedAt,
+          lastError: payment.lastError,
+          createdAt: payment.createdAt,
+        }
+      : null,
+    // Con el Stripe simulado de las pruebas (STRIPE_API_URL) no hay dashboard al que enlazar.
+    stripeDashboardUrl: intentId && !env.STRIPE_API_URL ? `${STRIPE_TEST_DASHBOARD_URL}/${intentId}` : null,
+    sellers: [...new Map((order.items ?? []).map((item) => [String(item.sellerId?._id ?? item.sellerId), publicParty(item.sellerId)])).values()],
+  };
+}
+
+/** El primer día del mes de `now` (hora del servidor), para el resumen del panel. */
+const startOfMonth = (now) => new Date(now.getFullYear(), now.getMonth(), 1);
 
 /** El pedido, si `actor` puede verlo: su comprador, el vendedor de alguno de sus artículos o un admin. Si no, 404. */
 async function findVisible(id, actor) {
@@ -242,6 +275,51 @@ export const orderService = {
     await expireOverdueOrders({ buyerId: actor.id }, now);
     const { items, total } = await orderRepository.findPageForBuyer(actor.id, { status, skip: skipFor(page, limit), limit });
     return { items: items.map((order) => toView(order, actor, now)), pagination: paginationOf(total, page, limit) };
+  },
+
+  /**
+   * ⭐ Panel (CP7): todos los pedidos, los más recientes primero, con filtros: estado, número, comprador y vendedor
+   * (por nombre o email) y fechas (`from` ≤ creado < `to` + 1 día). Antes, los pendientes vencidos se cierran.
+   */
+  async listAll(actor, { status, number, buyer, seller, from, to, page, limit }) {
+    const now = new Date();
+    await expireOverdueOrders({}, now);
+    const filter = { ...(status && { status }) };
+    if (number) filter.number = { $regex: escapeRegex(number.trim().toUpperCase()), $options: "i" };
+    if (buyer) filter.buyerId = { $in: await userRepository.findIdsMatching(buyer.trim()) };
+    if (seller) filter._id = { $in: await orderRepository.findIdsWithSellers(await userRepository.findIdsMatching(seller.trim())) };
+    if (from || to) {
+      filter.createdAt = {
+        ...(from && { $gte: from }),
+        ...(to && { $lt: new Date(to.getTime() + 24 * 60 * MINUTE_MS) }),
+      };
+    }
+    const { items, total } = await orderRepository.findPage(filter, { skip: skipFor(page, limit), limit });
+    return { items: items.map((order) => toView(order, actor, now)), pagination: paginationOf(total, page, limit) };
+  },
+
+  /**
+   * Las tarjetas del resumen del panel (pizarra ⑤), del mes en curso: lo cobrado (pedidos, artículos e importe, sin
+   * lo devuelto), lo devuelto y lo caducado; y ahora mismo, los pedidos pendientes de pago y las ofertas aceptadas
+   * esperando el pago.
+   */
+  async stats() {
+    const now = new Date();
+    const since = startOfMonth(now);
+    const [orders, acceptedOffers] = await Promise.all([orderRepository.statsSince(since, now), offerRepository.countAcceptedLive(now)]);
+    return {
+      since,
+      month: {
+        sales: orders.paid.items,
+        paidOrders: orders.paid.count,
+        collected: money(orders.paid.amount),
+        refunded: money(orders.refunded.amount),
+        refundedOrders: orders.refunded.count,
+        expiredOrders: orders.expired,
+      },
+      now: { pendingOrders: orders.pending, acceptedOffers },
+      currency: "eur",
+    };
   },
 
   async findById(id, actor) {

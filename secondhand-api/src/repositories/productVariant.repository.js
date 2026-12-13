@@ -73,6 +73,17 @@ export const productVariantRepository = {
     ).lean();
   },
 
+  /** Reembolso (CP7): las vendidas por un pedido devuelto vuelven a la venta (solo si siguen `vendido`). */
+  async releaseSold(ids, session = null) {
+    if (!ids.length) return 0;
+    const { modifiedCount } = await ProductVariant.updateMany(
+      { _id: { $in: ids }, status: "vendido" },
+      { $set: { status: "disponible", holdKind: null, holdRef: null, holdUntil: null } },
+      { session },
+    ).setOptions(WITH_DELETED);
+    return modifiedCount;
+  },
+
   /** Pasa lo que retiene `holdRef` (y solo eso) a otro dueño o lo suelta. Cuántas ha cambiado. */
   async moveHold(holdRef, set, session = null) {
     const { modifiedCount } = await ProductVariant.updateMany({ holdRef, status: "reservado" }, { $set: set }, { session }).setOptions(WITH_DELETED);
